@@ -35,13 +35,13 @@ Both take their arguments held (`HoldRest`), so the expression is evaluated insi
 
 @region tests/runTests.wl | testFiles = Join[ | Exit[If[nFail == 0
 
-The test files are plain `.wl` files read with `Get` ([[Get]]) one after the other, in alphabetical order, in one kernel: they share global variables. Heavy setups (`tests/reference/ShallowWaterSetup.wl`, about 85 s) are therefore built once, behind `If[! ValueQ[...]]`, and reused by every file that needs them (CLAUDE.md, Gotchas).
+The test files are plain `.wl` files read with `Get` ([[Get]]) one after the other, in alphabetical order, in one kernel: they share global variables. Heavy setups (`tests/reference/ShallowWaterSetup.wl`, about 85 s) are therefore built once, behind `If[! ValueQ[...]]`, and reused by every file that needs them (AGENTS.md, Gotchas).
 
 ## 3. A unit test file
 
 @file tests/unit/TheoryTest.wl
 
-Each check of lesson 01 has an `expectFail`. That is the rule of the library (CLAUDE.md, Where to change X): a new check is a named `FRGAssert`/`assertCheck`, and it comes with an `expectFail[..., "Module.check"]` test. A check that is never seen failing might never fail.
+Each check of lesson 01 has an `expectFail`. That is the rule of the library (AGENTS.md, Where to change X): a new check is a named `FRGAssert`/`assertCheck`, and it comes with an `expectFail[..., "Module.check"]` test. A check that is never seen failing might never fail.
 
 :::why Tests that name the failure
 `expectFail` compares the *name* of the check that aborted, which is possible only because every check has a unique name and records it in `$FRGLastFailure` (lesson 00, section 3). The same names appear on the cards, in the FAIL blocks, in `docs/MODULES.md` and in the tests: one vocabulary for the user, the documentation and the test suite. In the notebooks of these lessons, `showFailure` plays the same role as `expectFail`: it returns the name, so a cell can be checked by eye.

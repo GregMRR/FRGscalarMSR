@@ -43,7 +43,7 @@ The residue of a pole of order a at z is the (a−1)-th derivative of (ω − z)
 ```
 
 :::mma Numerator, Denominator and radicals | `Numerator[r]` and `Denominator[r]` split a rational expression; a square root is `Power[x, 1/2]`, so `FreeQ[r, Power[_, _Rational]]` tests for radicals.
-`r` is made even in β by multiplying numerator and denominator by the denominator with β → −β; then both contain only even powers of β, and β → √x followed by x → its value leaves no root. `FrequencyIntegration.rational` asserts that no `Power[_, _Rational]` is left (CLAUDE.md, Conventions: no radicals).
+`r` is made even in β by multiplying numerator and denominator by the denominator with β → −β; then both contain only even powers of β, and β → √x followed by x → its value leaves no root. `FrequencyIntegration.rational` asserts that no `Power[_, _Rational]` is left (AGENTS.md, Conventions: no radicals).
 ```wl
 {Numerator[(a + b)/c2], Denominator[(a + b)/c2], FullForm[Sqrt[x]], FreeQ[Sqrt[x], Power[_, _Rational]]}
 ```

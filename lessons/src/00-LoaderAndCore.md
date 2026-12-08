@@ -104,7 +104,7 @@ Length[Names["FRGscalarMSR`Private`*"]]
 `Names["pattern"]` returns the names of all symbols matching a string pattern.
 
 :::why Three layers of names
-The user's symbols (`h`, `nuk`, `Dim`) live in `` Global` ``, the API in `` FRGscalarMSR` ``, the shared plumbing in `` FRGscalarMSR`Internal` ``, and the implementation in `` FRGscalarMSR`Private` ``. A helper called `rank` never clashes with a coupling you call `rank`. The library made one compromise: a single private context for all modules instead of one per module (`` FRGscalarMSR`Ansatz`Private` ``, ...). It is simpler, but a helper defined in one module is visible to, and can be overwritten by, every other. That is why CLAUDE.md asks for distinctive helper names (the Regulator's `sq` is the example given there).
+The user's symbols (`h`, `nuk`, `Dim`) live in `` Global` ``, the API in `` FRGscalarMSR` ``, the shared plumbing in `` FRGscalarMSR`Internal` ``, and the implementation in `` FRGscalarMSR`Private` ``. A helper called `rank` never clashes with a coupling you call `rank`. The library made one compromise: a single private context for all modules instead of one per module (`` FRGscalarMSR`Ansatz`Private` ``, ...). It is simpler, but a helper defined in one module is visible to, and can be overwritten by, every other. That is why AGENTS.md asks for distinctive helper names (the Regulator's `sq` is the example given there).
 :::
 
 ## 3. Failing loudly: FRGAssert
@@ -294,7 +294,7 @@ A random point can hit a pole (`1/0`). `valueAt` then returns `$Failed` without 
 ```
 
 :::why Random rationals instead of Simplify
-`Simplify[expr] == 0` is the obvious test, and the library forbids it (CLAUDE.md, Conventions). On expressions with 10^5 to 10^6 leaves, `Simplify` can run for hours, and when it returns something non-zero that proves nothing: it may simply have failed to find the simplification. Evaluating at random rational points is fast, has no rounding error, and is reliable: a non-zero rational function of degree D vanishes at a random point drawn from M values with probability at most D/M (the Schwartz-Zippel bound), so three independent points make an accidental pass negligible. Giving each function atom its own value tests the identity for arbitrary shape functions, not for one particular regulator.
+`Simplify[expr] == 0` is the obvious test, and the library forbids it (AGENTS.md, Conventions). On expressions with 10^5 to 10^6 leaves, `Simplify` can run for hours, and when it returns something non-zero that proves nothing: it may simply have failed to find the simplification. Evaluating at random rational points is fast, has no rounding error, and is reliable: a non-zero rational function of degree D vanishes at a random point drawn from M values with probability at most D/M (the Schwartz-Zippel bound), so three independent points make an accidental pass negligible. Giving each function atom its own value tests the identity for arbitrary shape functions, not for one particular regulator.
 :::
 
 ## 6. User symbols

@@ -1007,7 +1007,7 @@ instead of one per module (",
   FontColor->RGBColor[0.6, 0.12, 0.1],
   Background->GrayLevel[0.92]],
  ", ...). It is simpler, but a helper defined in one module is visible to, \
-and can be overwritten by, every other. That is why CLAUDE.md asks for \
+and can be overwritten by, every other. That is why AGENTS.md asks for \
 distinctive helper names (the Regulator's ",
  StyleBox["sq",
   FontFamily->"Source Code Pro",
@@ -2395,7 +2395,7 @@ Cell[TextData[{
   FontFamily->"Source Code Pro",
   FontColor->RGBColor[0.6, 0.12, 0.1],
   Background->GrayLevel[0.92]],
- " is the obvious test, and the library forbids it (CLAUDE.md, Conventions). \
+ " is the obvious test, and the library forbids it (AGENTS.md, Conventions). \
 On expressions with 10^5 to 10^6 leaves, ",
  StyleBox["Simplify",
   FontFamily->"Source Code Pro",

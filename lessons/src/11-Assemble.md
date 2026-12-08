@@ -82,7 +82,7 @@ TimeConstrained[Pause[3]; "finished", 0.5, "timed out"]
 :::
 
 :::why The one place where Simplify is allowed
-CLAUDE.md forbids `Simplify` on large expressions and as a zero test (lesson 00, section 5). Here it is used for presentation only, on small expressions, with a time limit, as one candidate among several, and the winner is checked exactly against the canonical form (`Assemble.compactExact`, with `ExactlyZeroQ`). If `Simplify` is slow, or makes things worse, nothing is lost. This is how the library uses heuristics in general: never trusted, always checked, never needed for correctness.
+AGENTS.md forbids `Simplify` on large expressions and as a zero test (lesson 00, section 5). Here it is used for presentation only, on small expressions, with a time limit, as one candidate among several, and the winner is checked exactly against the canonical form (`Assemble.compactExact`, with `ExactlyZeroQ`). If `Simplify` is slow, or makes things worse, nothing is lost. This is how the library uses heuristics in general: never trusted, always checked, never needed for correctness.
 :::
 
 `atomLeaves` counts each `ScaleAtom` and `dsR` as a single leaf, so the compact `LeafCount` on the card is comparable with the script's hand-made compact forms.

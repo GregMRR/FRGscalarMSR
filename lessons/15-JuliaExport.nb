@@ -672,7 +672,7 @@ hand-off spec in ",
   FontFamily->"Source Code Pro",
   FontColor->RGBColor[0.6, 0.12, 0.1],
   Background->GrayLevel[0.92]],
- " (CLAUDE.md, Where to change X), so the two sides cannot drift silently. On \
+ " (AGENTS.md, Where to change X), so the two sides cannot drift silently. On \
 this side, ",
  StyleBox["tests/reference/JuliaRoundTrip.wl",
   FontFamily->"Source Code Pro",

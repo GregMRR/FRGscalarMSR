@@ -1,6 +1,6 @@
 # Handoff — two FlowRG interface extensions requested by FRGscalarMSR
 
-For a fresh agent working in `~/sources/FlowRG.jl`. Read that repo's `CLAUDE.md` first (golden rules, traps) and
+For a fresh agent working in `~/sources/FlowRG.jl`. Read that repo's `AGENTS.md` first (golden rules, traps) and
 `docs/equations-interface.md` (the contract). Nothing here changes behaviour for existing equations files.
 
 ## Why
@@ -56,7 +56,7 @@ aq = 1, i.e. an interface change). Do not choose silently.
 
 ## Constraints
 
-- Follow FlowRG's `CLAUDE.md` traps: `Base.invokelatest` around module bindings, fixed-eta rows masked with `ifelse`,
+- Follow FlowRG's `AGENTS.md` traps: `Base.invokelatest` around module bindings, fixed-eta rows masked with `ifelse`,
   static sizes through `Val`.
 - Do not edit generated equations files or any Mathematica notebook.
 - Do not loosen test tolerances. Run the full test suite (`julia --project -e 'using Pkg; Pkg.test()'`) at the end.

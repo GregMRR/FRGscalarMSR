@@ -369,7 +369,7 @@ global variables. Heavy setups (",
   FontFamily->"Source Code Pro",
   FontColor->RGBColor[0.6, 0.12, 0.1],
   Background->GrayLevel[0.92]],
- ", and reused by every file that needs them (CLAUDE.md, Gotchas)."
+ ", and reused by every file that needs them (AGENTS.md, Gotchas)."
 }], "Text",ExpressionUUID->"0a7ba9e5-8d53-4b84-b285-5b153783dba9"],
 
 Cell["3. A unit test file", "Section",ExpressionUUID->"3b2a884b-dd23-43b9-97bd-e0a85eb1a610"],
@@ -436,7 +436,7 @@ Cell[TextData[{
   FontFamily->"Source Code Pro",
   FontColor->RGBColor[0.6, 0.12, 0.1],
   Background->GrayLevel[0.92]],
- ". That is the rule of the library (CLAUDE.md, Where to change X): a new \
+ ". That is the rule of the library (AGENTS.md, Where to change X): a new \
 check is a named ",
  StyleBox["FRGAssert",
   FontFamily->"Source Code Pro",

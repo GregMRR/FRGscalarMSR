@@ -530,7 +530,7 @@ Cell[TextData[{
  " is a private helper symbol standing for q",
  StyleBox["\.b2",
   FontFamily->"Noto Sans"],
- ". It is the example of the shared-private-context gotcha in CLAUDE.md: \
+ ". It is the example of the shared-private-context gotcha in AGENTS.md: \
 every module's helpers live in `",
  StyleBox["FRGscalarMSR",
   FontFamily->"Source Code Pro",

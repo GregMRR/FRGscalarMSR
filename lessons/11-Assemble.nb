@@ -565,7 +565,7 @@ Cell[TextData[{
  StyleBox["Why it's built this way: The one place where Simplify is allowed",
   FontWeight->Bold],
  "\n\n",
- "CLAUDE.md forbids ",
+ "AGENTS.md forbids ",
  StyleBox["Simplify",
   FontFamily->"Source Code Pro",
   FontColor->RGBColor[0.6, 0.12, 0.1],

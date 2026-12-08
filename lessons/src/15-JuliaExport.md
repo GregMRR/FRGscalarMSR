@@ -80,7 +80,7 @@ showFailure[ExportJulia[adim, "Dimension" -> d, "File" -> FileNameJoin[{$Tempora
 ```
 
 :::why A file format owned by someone else
-The library generates code for a program it does not control. The contract is written down in the FlowRG repository, and any change to it goes through a hand-off spec in `docs/handoff/` (CLAUDE.md, Where to change X), so the two sides cannot drift silently. On this side, `tests/reference/JuliaRoundTrip.wl` evaluates each exported file in plain Julia with smooth test shapes and compares it with Mathematica at a random point (relative 10⁻¹¹), then loads it with FlowRG's `load_model`; without Julia those tests print SKIP, and `runTests.wl --require-julia` turns a SKIP into a failure (lesson 16). One file per dimension, because FlowRG takes d as fixed.
+The library generates code for a program it does not control. The contract is written down in the FlowRG repository, and any change to it goes through a hand-off spec in `docs/handoff/` (AGENTS.md, Where to change X), so the two sides cannot drift silently. On this side, `tests/reference/JuliaRoundTrip.wl` evaluates each exported file in plain Julia with smooth test shapes and compares it with Mathematica at a random point (relative 10⁻¹¹), then loads it with FlowRG's `load_model`; without Julia those tests print SKIP, and `runTests.wl --require-julia` turns a SKIP into a failure (lesson 16). One file per dimension, because FlowRG takes d as fixed.
 :::
 
 ## Exercises

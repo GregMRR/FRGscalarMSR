@@ -68,7 +68,7 @@ The entries are written with *your* symbols `q` and `k`. In these lessons they l
 showFailure[DefineRegulator[ansatz, {hbar, h} -> nuk q^2 rn[q/k], "Shapes" -> {rn}]]
 ```
 
-`sq` is a private helper symbol standing for q². It is the example of the shared-private-context gotcha in CLAUDE.md: every module's helpers live in ``FRGscalarMSR`Private`` (lesson 00, section 2), so a helper called `sq` in another module would be the same symbol.
+`sq` is a private helper symbol standing for q². It is the example of the shared-private-context gotcha in AGENTS.md: every module's helpers live in ``FRGscalarMSR`Private`` (lesson 00, section 2), so a helper called `sq` in another module would be the same symbol.
 
 ```wl
 Context[FRGscalarMSR`Private`sq]

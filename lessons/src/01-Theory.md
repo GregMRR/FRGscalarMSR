@@ -85,7 +85,7 @@ The offending expression is `{1}`, not `{uu}`: Mathematica evaluated the argumen
 ### Making the response fields
 
 :::mma Symbol and SymbolName | `Symbol["name"]` returns the symbol with that name, creating it if needed; `SymbolName[s]` and `Context[s]` give its short name and its context.
-`Symbol[Context[#] <> SymbolName[#] <> "bar"] & /@ phis` turns `{h}` into `{hbar}`. Passing the full name `` "Global`hbar" `` puts the new symbol in the same context as `h`, whatever `$Context` is when the library runs. `Context` has the attribute `HoldFirst` ([[Hold attributes]]): it looks at the expression as written. `Context[#] &` works because the pure function puts `h` itself in place of `#` before `Context` runs; on a computed expression, write `Context @@ {expr}` (CLAUDE.md, Gotchas).
+`Symbol[Context[#] <> SymbolName[#] <> "bar"] & /@ phis` turns `{h}` into `{hbar}`. Passing the full name `` "Global`hbar" `` puts the new symbol in the same context as `h`, whatever `$Context` is when the library runs. `Context` has the attribute `HoldFirst` ([[Hold attributes]]): it looks at the expression as written. `Context[#] &` works because the pure function puts `h` itself in place of `#` before `Context` runs; on a computed expression, write `Context @@ {expr}` (AGENTS.md, Gotchas).
 ```wl
 {Attributes[Context], Context @@ {First[{h}]}, Quiet[Check[Context[First[{h}]], "error: Context saw First[{h}], not h"]]}
 ```
