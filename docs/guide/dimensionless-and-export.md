@@ -55,10 +55,9 @@ ExportJulia[adim, "Dimension" -> 2, "File" -> FileNameJoin[{Dir, "eqs", "Equatio
 ## Limits
 
 - Regulator prefactors may contain reference couplings only (`nk q^2 arnh`, not `nk (1 + Ak) q^2 arnh`): ∂sR would otherwise
-  contain a β itself. Lifting this is planned ([status](../STATUS.md)).
+  contain a β itself.
 - Flows of momentum-derivative couplings (DE4plus g2, D2φ) need r″, written `D2armh(aq^2)`. FlowRG binds it for every
-  shipped regulator except Litim ([docs/handoff/FlowRG-MUST_FIX.md](../handoff/FlowRG-MUST_FIX.md), which also specifies
-  the `MUST_FIX` guard): use a smooth regulator for these files.
+  shipped regulator except Litim. Use a smooth regulator for these files.
 - Large files (DE4plus, ~1 MB) take minutes for Julia to compile on first use.
 
 Checks: KPZ reproduces Canet's Eq. (20) exactly after adimensionalisation (`tests/acceptance/KPZAdimensional.wl`); DE4plus agrees

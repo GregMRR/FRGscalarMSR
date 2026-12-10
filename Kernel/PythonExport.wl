@@ -1,7 +1,7 @@
 (* ::Package:: *)
 
 (* PythonExport.wl -- ExportPython: write an LO Adimensional stage as a Python module for BMWflow's generic adapter
-   (contract: docs/handoff/BMWflow_LO.md = design/LOPIPELINE.md section 6). Pure numpy + math, elementwise, no state, no
+   (contract: design/LOPIPELINE.md section 6). Pure numpy + math, elementwise, no state, no
    value-dependent branching. The loop measure is not in the module: the adapter applies it.
    Objective, assumptions and checks: docs/MODULES.md section "PythonExport". *)
 
@@ -9,7 +9,7 @@ BeginPackage["FRGscalarMSR`", {"FRGscalarMSR`Internal`"}];
 
 ExportPython::usage = "ExportPython[adim, \"G\" -> alamk^2, \"Model\" -> \"KPZ\", \"File\" -> \".../eqs/KPZ_LO.py\"] writes the LO \
 (or NLO: APPROXIMATION \"NLO\", loop and linear with the external frequency w, contract v4) Adimensional stage as a Python module (constants CONTRACT_VERSION, FUNCTIONS, ETAS, COUPLINGS, SHAPES, P2_DIVIDED, FIXED_DIMENSION, \
-APPROXIMATION, MODEL; functions linear, loop, eta_matrix, eta_vector, beta; docs/handoff/BMWflow_LO.md) and returns its path. \"G\" is \
+APPROXIMATION, MODEL; functions linear, loop, eta_matrix, eta_vector, beta; design/LOPIPELINE.md section 6) and returns its path. \"G\" is \
 BMWflow's scalar coupling g in terms of the single exported coupling: every kernel is written in g (COUPLINGS = (\"g\",)) and beta is \
 d_s g. \"Model\" is a label (MODEL).";
 PythonParts::usage = "PythonParts[adim] gives the exported expressions with the Python argument names as placeholders \

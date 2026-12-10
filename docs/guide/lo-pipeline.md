@@ -67,7 +67,7 @@ exactly at every d.
 
 ## 5. The BMWflow module
 
-`ExportPython` writes the module of the contract [docs/handoff/BMWflow_LO.md](../handoff/BMWflow_LO.md): FUNCTIONS, ETAS,
+`ExportPython` writes the module specified by the [LO pipeline design](../../design/LOPIPELINE.md), §6: FUNCTIONS, ETAS,
 COUPLINGS, P2_DIVIDED and the functions `linear`, `loop`, `eta_matrix`, `eta_vector`, `beta`. The loop measure is not in the
 kernels (the BMWflow adapter applies it). `"G" -> alamk^2` writes every kernel in BMWflow's coupling g = alamk².
 

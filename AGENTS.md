@@ -1,4 +1,4 @@
-<!-- verified: 33e790e + branch NLO 2026-11-12; BMWflow handoff v4 2026-11-12 -->
+<!-- verified: fc0bf56 2026-12-10 -->
 # FRGscalarMSR
 Mathematica library: an MSR ansatz for Γ_k of N scalars → checked one-loop Wetterich flow equations (derivative expansion) →
 dimensionless β functions → FlowRG (Julia) equations file. Second pipeline (LO): couplings that are functions of p² (`fn[f, X]`) →
@@ -17,7 +17,8 @@ NLO, functions of (ϖ, p) with `BuildLOEquations[…, "ExternalFrequency" -> Tru
 - Lessons: edit `lessons/src/NN-Name.md`, then `math -script lessons/makeLessons.wl`; check one headless with
   `math -script examples/runNotebook.wl lessons/NN-Name.nb`.
 - Docs: `python3 tools/docgen.py reference` (regenerate `docs/reference/`; the pre-commit hook in `.githooks/` runs it),
-  `python3 tools/docgen.py check` (stale reference or broken relative link → exit 1; CI runs it). Site: `/project-docs publish`.
+  `python3 tools/docgen.py check` (stale reference or broken relative link → exit 1; CI runs it).
+  Build the site: `python3 tools/build_docs.py "$(mktemp -d)"` (dependencies in `docs/requirements.txt`).
 
 ## Layout
 - `FRGscalarMSR.wl` - loader; `$FRGModules` lists `Kernel/*.wl` in load order (each module uses only those above it).
@@ -28,7 +29,7 @@ NLO, functions of (ϖ, p) with `BuildLOEquations[…, "ExternalFrequency" -> Tru
 - `README.md` - landing page (install, quickstart, links). `docs/README.md` - docs index + `verified` stamp; `docs/STATUS.md` -
   implemented, checks, limitations, future directions; `docs/guide/` - how-tos (DE parts 1–2, LO, stages, development).
 - `docs/reference/` - GENERATED from the `::usage` strings (`docs/docgen.toml` lists the sources in load order): edit the usage
-  string, never the page. `tools/docgen.py` - vendored copy of `~/.claude/skills/project-docs/docgen.py`.
+  string, never the page. `tools/docgen.py` - vendored copy of the `project-docs` extractor.
 - `docs/MODULES.md` - per module: objective, assumptions, manipulations, checks, Show commands. `docs/CONVENTIONS.md`.
 - `design/` - decision records with their adversarial reviews: `FRGDESIGN.md` (v1), `LEVICIVITA.md` (`jac`), `ADIMENSIONAL.md`
   (dimensions, export), `MOMENTUMPROJECTION.md` (p^{2n} projection, any n), `CAUSALITY.md` (causal-pole conditions exported as

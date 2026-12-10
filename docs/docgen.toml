@@ -1,4 +1,4 @@
-# docgen config: python3 tools/docgen.py reference | check | html OUT
+# API reference and explicitly selected documentation site files.
 
 [reference]
 # Page order = load order ($FRGModules in FRGscalarMSR.wl).
@@ -14,3 +14,34 @@ notes = "docs/MODULES.md"
 [site]
 title = "FRGscalarMSR"
 extra = ["design/*.md", "docs/handoff/*.md", "benchmarks/*/README.md", "benchmarks/README.md", "lessons/README.md", "lessons/src/*.md"]
+repository = "GregMRR/FRGscalarMSR"
+branch = "main"
+pages = [
+  "README.md",
+  "docs/guide/flow-equations.md",
+  "docs/guide/dimensionless-and-export.md",
+  "docs/guide/lo-pipeline.md",
+  "docs/guide/inspecting-stages.md",
+  "docs/CONVENTIONS.md",
+  "docs/MODULES.md",
+  "docs/reference/README.md",
+  "docs/reference/Core.md",
+  "docs/reference/Theory.md",
+  "docs/reference/Ansatz.md",
+  "docs/reference/Vertices.md",
+  "docs/reference/Regulator.md",
+  "docs/reference/Propagator.md",
+  "docs/reference/Symmetries.md",
+  "docs/reference/Loops.md",
+  "docs/reference/Projection.md",
+  "docs/reference/FrequencyIntegration.md",
+  "docs/reference/Closure.md",
+  "docs/reference/Assemble.md",
+  "docs/reference/ExternalMomentum.md",
+  "docs/reference/Oracle.md",
+  "docs/reference/Stages.md",
+  "docs/reference/Dimensions.md",
+  "docs/reference/Adimensional.md",
+  "docs/reference/JuliaExport.md",
+  "docs/reference/PythonExport.md",
+]

@@ -928,8 +928,7 @@ expressions.
 
 **Checks.** `JuliaExport.noUnits` (no k, references, q, symbolic `Dim`), `knownSymbols`, `systemHeads` (only + × ^ and
 sqrt/exp/log/abs), `linearNoMomentum`, `shapeDerivative` (only r, r′, r″: p⁴ flows need r‴/r⁗ and a FlowRG interface
-extension, docs/STATUS.md). A file that uses r″ gets a warning: FlowRG must bind `D2<shape>` (handoff
-`docs/handoff/FlowRG-MUST_FIX.md`, task 2).
+extension). A file that uses r″ gets a warning. FlowRG must bind `D2<shape>`.
 
 **Tests.** `tests/reference/JuliaRoundTrip.wl`, used by the acceptance tests: the file is evaluated in plain Julia with smooth
 test shapes and compared with Mathematica at a random point (relative 1e-11); then FlowRG's `load_model` must accept it and give
@@ -943,7 +942,7 @@ times (2π)^{−2} (the old file lacks the (2π)^{−d}) at η_h = η_φ (the ol
 ## PythonExport (`Kernel/PythonExport.wl`) — `ExportPython`
 
 **Objective.** Write an LO Adimensional stage as a Python module for BMWflow's generic adapter (`ModelGenerated`). The contract
-(version 3, design/LOFLAMBDA.md F5) is `docs/handoff/BMWflow_LO.md` (= design/LOPIPELINE.md §6). Every model-specific step is done here, so the
+(version 3, design/LOFLAMBDA.md F5) is in `design/LOPIPELINE.md`, §6. Every model-specific step is done here, so the
 module describes itself.
 
 **Output.** `ExportPython[adim, "G" -> alamk^2, "Model" -> "KPZ", "File" -> ".../KPZ_LO.py"]`: constants `CONTRACT_VERSION`,

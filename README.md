@@ -11,13 +11,11 @@ dimensionless and exports them for numerical integration.
 Every step returns an immutable *stage* and prints a summary card with one PASS line per check. A failed check prints a red
 FAIL block with a hint and stops the evaluation.
 
-What is implemented, what is checked and what is planned: [docs/STATUS.md](docs/STATUS.md).
-
 ## Install
 
 - Mathematica (Wolfram Language 14 or later). The tests use the `math` command-line kernel (Wolfram 15).
-- Nothing to build. Clone the repository and load the library from a notebook or a script:
-  `Get["/path/to/FRGscalarMSR/FRGscalarMSR.wl"]`.
+- Nothing to build. Clone the repository and set the notebook or script working directory to the checkout.
+  Load the library with `Get[FileNameJoin[{Directory[], "FRGscalarMSR.wl"}]]`.
 - Optional: Julia and FlowRG to run the exported flows; Python 3 with NumPy and BMWflow for the LO modules.
 
 ## Quickstart: KPZ from the ansatz to the FlowRG file
@@ -25,7 +23,7 @@ What is implemented, what is checked and what is planned: [docs/STATUS.md](docs/
 The KPZ equation ∂t h = ν ∇²h + λ/2 (∇h)² + noise (variance 2D), about 5 s:
 
 ```mathematica
-Get["/path/to/FRGscalarMSR/FRGscalarMSR.wl"]
+Get[FileNameJoin[{Directory[], "FRGscalarMSR.wl"}]]
 
 (* part 1: flow equations *)
 theory     = DefineTheory["Scalars" -> {h}, "Dimension" -> Dim];
@@ -54,11 +52,12 @@ ShowBeta[adim, lamk]
 ExportJulia[adim, "Dimension" -> 2, "File" -> FileNameJoin[{$TemporaryDirectory, "kpz", "Equations2D.jl"}]]
 ```
 
-and in Julia:
+Use the file written by `ExportJulia` in Julia:
 
 ```julia
 using FlowRG
-m = load_model("/tmp/kpz/Equations2D.jl"; regulator = Litim)
+equations_file = joinpath(tempdir(), "kpz", "Equations2D.jl")
+m = load_model(equations_file; regulator = Litim)
 etas(m, [0.7]), beta(m, [0.7])          # (nu = 9.5e-5, D = 0.0197), [-0.00679]
 ```
 
@@ -68,12 +67,10 @@ All documentation is in [docs/](docs/README.md):
 
 - Guides: [flow equations](docs/guide/flow-equations.md), [dimensionless flows and export](docs/guide/dimensionless-and-export.md),
   [LO pipeline](docs/guide/lo-pipeline.md), [inspecting stages](docs/guide/inspecting-stages.md),
-  [development](docs/guide/development.md).
+  and [conventions](docs/CONVENTIONS.md).
 - [API reference](docs/reference/README.md), generated from the `::usage` strings of `Kernel/*.wl`.
-- [Modules](docs/MODULES.md) (assumptions, manipulations and checks of each module), [conventions](docs/CONVENTIONS.md),
-  [design records](design/).
-- Worked examples: `examples/*.nb`. Teaching notebooks, one per module: [lessons/](lessons/README.md).
-  Literature benchmarks: [benchmarks/](benchmarks/README.md).
+- [Modules](docs/MODULES.md) lists the assumptions and checks for each module.
+- Worked examples: [notebooks in the repository](examples/).
 
 ## Tests
 
@@ -81,7 +78,7 @@ All documentation is in [docs/](docs/README.md):
 math -script tests/runTests.wl          # unit + acceptance, ~6 min; exit code 0 means every test passed
 ```
 
-More commands: [docs/guide/development.md](docs/guide/development.md).
+Find more contributor resources in the [documentation index](docs/README.md).
 
 ## License
 
