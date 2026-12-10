@@ -63,7 +63,7 @@ etas(m, [0.7]), beta(m, [0.7])          # (nu = 9.5e-5, D = 0.0197), [-0.00679]
 
 ## Documentation
 
-All documentation is in [docs/](docs/README.md):
+Browse the [documentation site](https://gregmrr.github.io/FRGscalarMSR/). The [documentation index](docs/README.md) lists the repository pages.
 
 - Guides: [flow equations](docs/guide/flow-equations.md), [dimensionless flows and export](docs/guide/dimensionless-and-export.md),
   [LO pipeline](docs/guide/lo-pipeline.md), [inspecting stages](docs/guide/inspecting-stages.md),
