@@ -8,7 +8,8 @@ BeginPackage["FRGscalarMSR`", {"FRGscalarMSR`Internal`"}];
 
 SaveStage::usage = "SaveStage[stage, file] writes a stage (with every stage it embeds) to file (.wdx) and returns the file name.";
 LoadStage::usage = "LoadStage[file, \"Expect\" -> {stage1, ...}] reads a stage saved by SaveStage, checks its fingerprint and that it was \
-built from every stage listed in \"Expect\" (e.g. the current theory, ansatz, regulator and symmetries); a mismatch aborts.";
+built from every valid stage listed in \"Expect\" (e.g. the current theory, ansatz, regulator and symmetries); a mismatch aborts. Use the original \
+upstream stages with Expect. Rebuilding equivalent stages can change their fingerprints.";
 StageFingerprints::usage = "StageFingerprints[stage] lists the fingerprints of the stage, of every stage it embeds and of their upstream stages.";
 
 Begin["`Private`"];
@@ -28,7 +29,9 @@ LoadStage[file_String, OptionsPattern[]] := Block[{$FRGModule = "Stages"},
    s = Import[file, "WDX"];
    FRGAssert["Stages.input", AssociationQ[s] && KeyExistsQ[s, "Stage"], Head[s], "the file does not contain a stage"];
    validateStage[s, s["Stage"]];
-   FRGAssert["Stages.expect", AllTrue[exp, AssociationQ[#] && KeyExistsQ[#, "Fingerprint"] &], exp, "\"Expect\" -> {stage, ...}"];
+   FRGAssert["Stages.expect", ListQ[exp] && AllTrue[exp, AssociationQ[#] && StringQ[Lookup[#, "Stage"]] && KeyExistsQ[#, "Fingerprint"] &],
+    exp, "\"Expect\" -> {stage, ...}"];
+   Scan[validateStage[#, #["Stage"]] &, exp];
    fps = StageFingerprints[s];
    stale = Select[exp, ! MemberQ[fps, #Fingerprint] &];
    FRGAssert["Stages.stale", stale === {}, #Stage & /@ stale,

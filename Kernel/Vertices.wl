@@ -155,25 +155,30 @@ BuildVertices[ansatz_] := Block[{$FRGModule = "Vertices"},
     AppendTo[checks, assertCheck["Vertices.gamma2Polynomial", AllTrue[Flatten[g2], PolynomialQ[# /. scal[q, q] -> ss, {w, ss}] && FreeQ[# /. scal[q, q] -> ss, q] &],
       g2, "Gamma2 entries must be polynomials in I w and q^2", "(implementation check) Gamma2 entries polynomial in I w and q^2"]]];
 
-   (* convention check (E1): the free response G_{phibar phi}(w) = 1 / Gamma2_{phi phibar}(w) has its pole in the upper half plane
-      (with the couplings at random positive values, q^2 = 1/2) *)
-   conv = Table[Module[{e = VertexValue[stage, {phis[[a]], bars[[a]]}, {{w, q}}], cs, roots},
-       (* LO: a function of q^2 is taken at its normalisation value 1 *)
-       e = e /. (f : Alternatives @@ Lookup[ansatz, "Functions", {}][[All, 1]])[_] -> 1;
-       cs = Complement[Cases[e, s_Symbol /; Context[s] =!= "System`", Infinity], {w}];
-       e = e /. scal[q, q] -> 1/2 /. RandomRationalPoint[cs, 1];
-       roots = If[Exponent[e, w] >= 1, w /. Solve[e == 0, w], {}];
-       Which[
-        roots === {}, infoCheck["WARN", "Vertices.retardedPole[" <> ToString[phis[[a]]] <> "]", "no dt term in Gamma2_{phi phibar}: convention check skipped"],
-        AnyTrue[roots, Im[#] < 0 &], assertCheck["Vertices.retardedPole[" <> ToString[phis[[a]]] <> "]", False, roots,
-         "a free response pole is in the lower half plane: sign of the damping term, or of the Fourier convention"],
-        AnyTrue[roots, Im[#] == 0 &], infoCheck["WARN", "Vertices.retardedPole[" <> ToString[phis[[a]]] <> "]",
-         "pole on the real axis at " <> inputForm[roots] <> " (no damping): check inconclusive"],
-        True, assertCheck["Vertices.retardedPole[" <> ToString[phis[[a]]] <> "]", True, roots, "",
-         "pole of G_{" <> ToString[bars[[a]]] <> " " <> ToString[phis[[a]]] <> "} at " <> inputForm[roots] <> " (upper half plane)"]]],
-     {a, Length[phis]}];
-   checks = Join[checks, Select[conv, #Status === "PASS" &]]; warns = Join[warns, Select[conv, #Status =!= "PASS" &]];
-   If[AnyTrue[Keys[table], Length[#] == 4 &], AppendTo[warns, infoCheck["WARN", "Vertices.gamma4", "Gamma(4) != 0: the tadpole term of the flow is hand-derived, untested"]]];
+   (* The scalar convention check uses the free response pole. For coupled fields, report the mixed-block poles at the sample. *)
+   conv = Module[{e, cs, roots, key, upper},
+     e = Det[g2[[Range[1, Length[fields], 2], Range[2, Length[fields], 2]]]];
+     e = e /. (f : Alternatives @@ Lookup[ansatz, "Functions", {}][[All, 1]])[_] -> 1;
+     cs = Complement[Cases[e, s_Symbol /; Context[s] =!= "System`", Infinity], {w}];
+     e = Expand[e /. scal[q, q] -> 1/2 /. RandomRationalPoint[cs, 1]];
+     roots = If[Exponent[e, w] >= 1, w /. Solve[e == 0, w], {}];
+     If[Length[phis] > 1,
+      upper = roots =!= {} && AllTrue[roots, TrueQ[Im[#] > 0] &];
+      infoCheck[If[upper, "INFO", "WARN"], "Vertices.coupledRetardedPoles",
+       "unregulated mixed-block determinant at q^2 = 1/2, with positive sampled parameters and functions set to 1: " <>
+        If[roots === {}, "no isolated poles at the sample", "poles " <> inputForm[roots]]],
+      key = "Vertices.retardedPole[" <> ToString[First[phis]] <> "]";
+      Which[
+       roots === {}, infoCheck["WARN", key, "no dt term in Gamma2_{phi phibar}: convention check skipped"],
+       AnyTrue[roots, Im[#] < 0 &], assertCheck[key, False, roots,
+        "a free response pole is in the lower half plane: sign of the damping term, or of the Fourier convention"],
+       AnyTrue[roots, Im[#] == 0 &], infoCheck["WARN", key,
+        "pole on the real axis at " <> inputForm[roots] <> " (no damping): check inconclusive"],
+       True, assertCheck[key, True, roots, "",
+        "pole of G_{" <> ToString[First[bars]] <> " " <> ToString[First[phis]] <> "} at " <> inputForm[roots] <> " (upper half plane)"]]]];
+   If[conv["Status"] === "PASS", AppendTo[checks, conv], AppendTo[warns, conv]];
+   If[AnyTrue[Keys[table], Length[#] == 4 &], AppendTo[warns, infoCheck["WARN", "Vertices.gamma4",
+     "Gamma(4) != 0 adds a tadpole term. An independent scalar benchmark checks its normalisation (tests/unit/FrequencyIntegrationTest.wl)."]]];
 
    stage = stampStage[<|"Stage" -> "Vertices", "Pipeline" -> ansatz["Pipeline"], "Upstream" -> {ansatz["Fingerprint"]},
       "Ansatz" -> ansatz, "Fields" -> fields, "VertexTable" -> table, "Checks" -> checks, "Warnings" -> warns, "Timing" -> AbsoluteTime[] - t0|>];

@@ -5,26 +5,14 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[    119907,       3237]
-NotebookOptionsPosition[    105761,       3074]
-NotebookOutlinePosition[    106098,       3089]
-CellTagsIndexPosition[    106055,       3086]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 00 - The loader and Core", "Title",ExpressionUUID->"4c0639fc-3b31-46f7-8e9b-cb04239d0625"],
 
-Cell["\<\
-This is the first of a series of lessons, one per module, in the order the \
-library loads them. Each lesson explains how its module works inside: which \
-Mathematica tools it uses, how, and why the code is organised that way.\
-\>", "Text",ExpressionUUID->"61bc53c3-028f-4d6b-9a7e-591aa91176f8"],
+Cell[TextData[{"This is the first of a series of lessons, one per module, \
+in the order the library loads them. Each lesson explains how its module \
+works inside: which Mathematica tools it uses, how, and why the code is \
+organised that way."}], "Text"],
 
 Cell[TextData[{
  "Three kinds of boxes recur. A blue ",
@@ -131,42 +119,31 @@ Cell[TextData[{
 
 Cell["Get[FileNameJoin[{$FRGRoot, \"lessons\", \"LessonSetup.wl\"}]]", "Input",ExpressionUUID->"41d0d178-0d8e-4d07-bebc-0130e059fbd3"],
 
-Cell["Here is the loader in full:", "Text",ExpressionUUID->"acccddea-fc2f-4a73-b86f-9a1666bfade6"],
+Cell[TextData[{"Here is the loader in full:"}], "Text"],
 
-Cell["\<\
-(* FRGscalarMSR.wl:1-22 *)
-(* ::Package:: *)
-
-(* FRGscalarMSR -- Wetterich flow equations for N MSR scalars, \
-derivative-expansion pipeline.
-   Load from a notebook or a script with
-       Get[\"~/sources/FRGscalarMSR/FRGscalarMSR.wl\"]
-   Modules are documented in docs/MODULES.md, conventions in \
-docs/CONVENTIONS.md. *)
-
-(* reloading: drop the previous definitions (several symbols are Protected) \
-*)
-If[MemberQ[Contexts[], \"FRGscalarMSR`\"],
-  Unprotect[\"FRGscalarMSR`*\", \"FRGscalarMSR`Internal`*\"];
-  ClearAll[\"FRGscalarMSR`*\", \"FRGscalarMSR`Internal`*\"]];
-
-FRGscalarMSR`$FRGRoot = DirectoryName[$InputFileName];
-FRGscalarMSR`$FRGVersion = \"1.0.0\";
-
-(* load order matters: each module only uses the ones above it *)
-FRGscalarMSR`$FRGModules = {\"Core\", \"Theory\", \"Ansatz\", \"Vertices\", \
-\"Regulator\", \"Propagator\", \"Symmetries\", \"Loops\", \"Projection\", \
-\"FrequencyIntegration\", \"Closure\", \"Assemble\", \"ExternalMomentum\", \
-\"Oracle\", \"Stages\", \"Dimensions\", \"Adimensional\", \"JuliaExport\", \
-\"PythonExport\"};
-
-Scan[Get[FileNameJoin[{FRGscalarMSR`$FRGRoot, \"Kernel\", # <> \".wl\"}]] &, \
-FRGscalarMSR`$FRGModules];
-
-Print[\"FRGscalarMSR \", FRGscalarMSR`$FRGVersion, \" -- modules: \", \
-StringRiffle[FRGscalarMSR`$FRGModules, \", \"]];
-Print[\"WARNING: Ward identities are assumed (user-declared), not derived.\"];\
-\>", "Program",ExpressionUUID->"6c6838fa-a35a-47dd-9330-856346c814ac"],
+Cell["(* FRGscalarMSR.wl:1-22 *)\n(* ::Package:: *)\n\n(* FRGscalarMSR -- \
+Wetterich flow equations for N MSR scalars: derivative-expansion and LO \
+(functions of p^2) pipelines.\n   Load from a notebook or a script with\n     \
+  Get[\"~/sources/FRGscalarMSR/FRGscalarMSR.wl\"]\n   Modules are documented \
+in docs/MODULES.md, conventions in docs/CONVENTIONS.md. *)\n\n(* reloading: \
+drop the previous definitions (several symbols are Protected) \
+*)\nIf[MemberQ[Contexts[], \"FRGscalarMSR`\"],\n  \
+Unprotect[\"FRGscalarMSR`*\", \"FRGscalarMSR`Internal`*\"];\n  \
+ClearAll[\"FRGscalarMSR`*\", \
+\"FRGscalarMSR`Internal`*\"]];\n\nFRGscalarMSR`$FRGRoot = \
+DirectoryName[$InputFileName];\nFRGscalarMSR`$FRGVersion = \"1.0.0\";\n\n(* \
+load order matters: each module only uses the ones above it \
+*)\nFRGscalarMSR`$FRGModules = {\"Core\", \"Theory\", \"Ansatz\", \
+\"Vertices\", \"Regulator\", \"Propagator\", \"Symmetries\", \"Loops\", \
+\"Projection\", \"FrequencyIntegration\", \"Closure\", \"Assemble\", \
+\"ExternalMomentum\", \"Oracle\", \"Stages\", \"Dimensions\", \
+\"Adimensional\", \"JuliaExport\", \
+\"PythonExport\"};\n\nScan[Get[FileNameJoin[{FRGscalarMSR`$FRGRoot, \
+\"Kernel\", # <> \".wl\"}]] &, \
+FRGscalarMSR`$FRGModules];\n\nPrint[\"FRGscalarMSR \", \
+FRGscalarMSR`$FRGVersion, \" -- modules: \", \
+StringRiffle[FRGscalarMSR`$FRGModules, \", \"]];\nPrint[\"WARNING: Ward \
+identities are assumed (user-declared), not derived.\"];", "Program"],
 
 Cell[TextData[{
  "The first line, ",
@@ -658,69 +635,58 @@ it (",
 
 Cell["2. Packages: public, internal and private names", "Section",ExpressionUUID->"1221946e-14c1-44f0-9f75-14c431ec47aa"],
 
-Cell["\<\
-Every module starts and ends the same way. This is the top of Core:\
-\>", "Text",ExpressionUUID->"9dff0c5e-41cb-4394-bf09-1fc7155963d3"],
+Cell[TextData[
+    {"Every module starts and ends the same way. This is the top of Core:"}],
+   "Text"],
 
-Cell["\<\
-(* Kernel/Core.wl:7-38 *)
-BeginPackage[\"FRGscalarMSR`Internal`\"];
-assertCheck::usage = \"assertCheck[name, cond, details, hint, summary] runs \
-FRGAssert and returns a check record for a stage card.\";
-infoCheck::usage = \"infoCheck[status, name, summary] is a non-failing card \
-line (\\\"WARN\\\", \\\"INFO\\\", \\\"ASSUMPTION\\\").\";
-stampStage::usage = \"stampStage[assoc] adds the \\\"Fingerprint\\\" key \
-(hash of the stage content).\";
-validateStage::usage = \"validateStage[stage, name] asserts the stage key and \
-fingerprint of an upstream stage.\";
-reservedNames::usage = \"reservedNames: symbol names the user may not use for \
-fields or couplings.\";
-assertFreshSymbols::usage = \"assertFreshSymbols[check, syms, what] asserts \
-that user symbols are usable as fields / couplings.\";
-inputForm::usage = \"inputForm[e, n] is a short one-line InputForm string of \
-e.\";
-displayString::usage = \"displayString[e] is a full one-line InputForm string \
-of e without package contexts; scal[a, a] -> a^2, scal[a, b] -> a.b, \\
-wedge[a, b] -> wedge(a,b).\";
-reduceWedge2D::usage = \"reduceWedge2D[e] rewrites every product of two \
-wedges by the d = 2 identity \\
-wedge[a,b] wedge[c,d] = scal[a,c] scal[b,d] - scal[a,d] scal[b,c] until each \
-term of the expanded e has at most one wedge.\";
-EndPackage[];
-
-BeginPackage[\"FRGscalarMSR`\", {\"FRGscalarMSR`Internal`\"}];
-
-FRGAssert::usage = \"FRGAssert[name, cond, details, hint] returns name if \
-cond is True; otherwise prints a red FAIL block \\
-(check, module, short offending expression, hint), sets $FRGLastFailure = \
-name and aborts (Exit[2] in a math -script run).\";
-$FRGLastFailure::usage = \"$FRGLastFailure is the name of the last check that \
-failed (diagnostic only).\";
-$FRGModule::usage = \"$FRGModule is the module name printed in FAIL blocks \
-(set with Block by each constructor).\";
-$FRGExitOnFail::usage = \"$FRGExitOnFail: if True a failed check calls \
-Exit[2] instead of Abort[] (default: True in math -script runs).\";
-ExactlyZeroQ::usage = \"ExactlyZeroQ[expr] is True iff expr vanishes exactly \
-at several random rational points: every non-System \\
-symbol (couplings, q, k, Dim, ...) gets an independent random rational, and \
-every remaining function atom r[y], r'[y], r''[y], \\
-f[...], f[a][y], Derivative[k][f[a]][y] (as a whole) gets its own independent \
-random rational (same atom, same value). Option \\\"Seeds\\\" -> {1, 2, \
-3}.\";
-RandomRationalPoint::usage = \"RandomRationalPoint[syms, seed] gives rules \
-sym -> random rational in (0, 1), reproducible from seed.\";
-PrintCard::usage = \"PrintCard[stage] prints the stage summary card: \
-PASS/WARN/INFO/ASSUMPTION lines, LeafCount, timing, fingerprint.\";
-scal::usage = \"scal[a, b] is the scalar product of the vectors a, b (bare \
-symbols). Orderless; linear over sums and over \\
-explicit numbers only (not over couplings).\";
-wedge::usage = \"wedge[a, b] = eps_ij a_i b_j (d = 2, eps_12 = +1) of the \
-vectors a, b (bare symbols). Antisymmetric (canonical \\
-order, not Orderless), wedge[a, a] = 0; linear over sums and over explicit \
-numbers only.\";
-
-Begin[\"`Private`\"];\
-\>", "Program",ExpressionUUID->"619f0fa6-fda2-4bdc-ac41-dada1cb61fad"],
+Cell["(* Kernel/Core.wl:7-39 \
+*)\nBeginPackage[\"FRGscalarMSR`Internal`\"];\nassertCheck::usage = \
+\"assertCheck[name, cond, details, hint, summary] runs FRGAssert and returns \
+a check record for a stage card.\";\ninfoCheck::usage = \"infoCheck[status, \
+name, summary] is a non-failing card line (\\\"WARN\\\", \\\"INFO\\\", \
+\\\"ASSUMPTION\\\").\";\nstampStage::usage = \"stampStage[assoc] adds the \
+\\\"Fingerprint\\\" key (hash of the stage content).\";\nvalidateStage::usage \
+= \"validateStage[stage, name] asserts the stage key and fingerprint of an \
+upstream stage.\";\nreservedNames::usage = \"reservedNames: symbol names the \
+user may not use for fields or couplings.\";\nassertFreshSymbols::usage = \
+\"assertFreshSymbols[check, syms, what] asserts that user symbols are usable \
+as fields / couplings.\";\nfreshNamedSymbol::usage = \
+\"freshNamedSymbol[check, qualifiedName, conflicting] checks a symbol's \
+definitions before evaluation and returns it if distinct from conflicting \
+symbols.\";\ninputForm::usage = \"inputForm[e, n] is a short one-line \
+InputForm string of e.\";\ndisplayString::usage = \"displayString[e] is a \
+full one-line InputForm string of e without package contexts; scal[a, a] -> \
+a^2, scal[a, b] -> a.b, \\\nwedge[a, b] -> \
+wedge(a,b).\";\nreduceWedge2D::usage = \"reduceWedge2D[e] rewrites every \
+product of two wedges by the d = 2 identity \\\nwedge[a,b] wedge[c,d] = \
+scal[a,c] scal[b,d] - scal[a,d] scal[b,c] until each term of the expanded e \
+has at most one wedge.\";\nEndPackage[];\n\nBeginPackage[\"FRGscalarMSR`\", \
+{\"FRGscalarMSR`Internal`\"}];\n\nFRGAssert::usage = \"FRGAssert[name, cond, \
+details, hint] returns name if cond is True; otherwise prints a red FAIL \
+block \\\n(check, module, short offending expression, hint), sets \
+$FRGLastFailure = name and aborts (Exit[2] in a math -script \
+run).\";\n$FRGLastFailure::usage = \"$FRGLastFailure is the name of the last \
+check that failed (diagnostic only).\";\n$FRGModule::usage = \"$FRGModule is \
+the module name printed in FAIL blocks (set with Block by each \
+constructor).\";\n$FRGExitOnFail::usage = \"$FRGExitOnFail: if True a failed \
+check calls Exit[2] instead of Abort[] (default: True in math -script \
+runs).\";\nExactlyZeroQ::usage = \"ExactlyZeroQ[expr] is True iff expr \
+vanishes exactly at several random rational points: every non-System \
+\\\nsymbol (couplings, q, k, Dim, ...) gets an independent random rational, \
+and every remaining function atom r[y], r'[y], r''[y], \\\nf[...], f[a][y], \
+Derivative[k][f[a]][y] (as a whole) gets its own independent random rational \
+(same atom, same value). Option \\\"Seeds\\\" -> {1, 2, \
+3}.\";\nRandomRationalPoint::usage = \"RandomRationalPoint[syms, seed] gives \
+rules sym -> random rational in (0, 1), reproducible from seed, with a local \
+random state.\";\nPrintCard::usage = \"PrintCard[stage] prints the stage \
+summary card: PASS/WARN/INFO/ASSUMPTION lines, LeafCount, timing, \
+fingerprint.\";\nscal::usage = \"scal[a, b] is the scalar product of the \
+vectors a, b (bare symbols). Orderless; linear over sums and over \
+\\\nexplicit numbers only (not over couplings).\";\nwedge::usage = \"wedge[a, \
+b] = eps_ij a_i b_j (d = 2, eps_12 = +1) of the vectors a, b (bare symbols). \
+Antisymmetric (canonical \\\norder, not Orderless), wedge[a, a] = 0; linear \
+over sums and over explicit numbers only.\";\n\nBegin[\"`Private`\"];",
+   "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: BeginPackage, Begin, End, EndPackage",
@@ -1022,30 +988,22 @@ distinctive helper names (the Regulator's ",
 
 Cell["3. Failing loudly: FRGAssert", "Section",ExpressionUUID->"e896ca44-c41e-4512-9eb3-c7ce54128843"],
 
-Cell["Every check in the library goes through one function:", "Text",ExpressionUUID->"bb6b184c-8799-4903-9b6d-93a0a76532ac"],
+Cell[TextData[{"Every check in the library goes through one function:"}],
+   "Text"],
 
-Cell["\<\
-(* Kernel/Core.wl:53-59 *)
-failBlock[name_, details_, hint_] := Module[{lines},
-   lines = {\"FAIL  check: \" <> ToString[name] <> \"   module: \" <> \
-ToString[$FRGModule],
-     \"      offending: \" <> inputForm[details, 4],
-     \"      hint: \" <> ToString[hint]};
-   If[$FrontEnd === Null,
-    Scan[Print, lines],
-    Print[Framed[Column[Style[#, Red, If[# === First[lines], Bold, Plain]] & \
-/@ lines], FrameStyle -> Red]]]];\
-\>", "Program",ExpressionUUID->"dbb02eed-a6d0-4b43-b3a6-0aa70060fc64"],
+Cell["(* Kernel/Core.wl:54-60 *)\nfailBlock[name_, details_, \
+hint_] := Module[{lines},\n   lines = {\"FAIL  check: \" <> ToString[name] <> \
+\"   module: \" <> ToString[$FRGModule],\n     \"      offending: \" <> \
+inputForm[details, 4],\n     \"      hint: \" <> ToString[hint]};\n   \
+If[$FrontEnd === Null,\n    Scan[Print, lines],\n    \
+Print[Framed[Column[Style[#, Red, If[# === First[lines], Bold, Plain]] & /@ \
+lines], FrameStyle -> Red]]]];", "Program"],
 
-Cell["\<\
-(* Kernel/Core.wl:61-66 *)
-SetAttributes[FRGAssert, HoldRest];
-FRGAssert[name_, cond_, details_, hint_ : \"\"] :=
-  If[TrueQ[cond], name,
-   failBlock[name, details, hint];
-   $FRGLastFailure = name;
-   If[TrueQ[$FRGExitOnFail], Exit[2], Abort[]]];\
-\>", "Program",ExpressionUUID->"c612f277-e611-47fd-ba90-b97e662f899c"],
+Cell["(* Kernel/Core.wl:62-67 \
+*)\nSetAttributes[FRGAssert, HoldRest];\nFRGAssert[name_, cond_, details_, \
+hint_ : \"\"] :=\n  If[TrueQ[cond], name,\n   failBlock[name, details, \
+hint];\n   $FRGLastFailure = name;\n   If[TrueQ[$FRGExitOnFail], Exit[2], \
+Abort[]]];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Patterns",
@@ -1292,7 +1250,7 @@ Cell["{If[nuk > 0, \"yes\", \"no\"], TrueQ[nuk > 0]}", "Input",
  Background->RGBColor[
   0.91, 0.95, 1.],ExpressionUUID->"34dc46c4-c5fd-47d5-8ba0-1a1afa6fa258"],
 
-Cell["A check that holds returns its name:", "Text",ExpressionUUID->"17e2d283-ac3f-46d2-bbee-a36deabbb4b6"],
+Cell[TextData[{"A check that holds returns its name:"}], "Text"],
 
 Cell["FRGAssert[\"Demo.positive\", 3 > 0, \"never computed\"]", "Input",ExpressionUUID->"92b15a18-7a45-4957-ba52-6327f7384347"],
 
@@ -1519,15 +1477,12 @@ Constructors do not call ",
  ", which asserts and then returns a small record for the stage's card:"
 }], "Text",ExpressionUUID->"53994802-6519-4574-af03-03df1272715f"],
 
-Cell["\<\
-(* Kernel/Core.wl:68-71 *)
-SetAttributes[assertCheck, HoldRest];
-assertCheck[name_, cond_, details_, hint_, summary_ : \"\"] := \
-(FRGAssert[name, cond, details, hint];
-   <|\"Status\" -> \"PASS\", \"Check\" -> name, \"Detail\" -> summary|>);
-infoCheck[status_String, name_, summary_ : \"\"] := <|\"Status\" -> status, \
-\"Check\" -> name, \"Detail\" -> summary|>;\
-\>", "Program",ExpressionUUID->"a83e8600-b3f5-4bc6-ad53-0ff09870e70c"],
+Cell["(* Kernel/Core.wl:69-72 *)\nSetAttributes[assertCheck, \
+HoldRest];\nassertCheck[name_, cond_, details_, hint_, summary_ : \"\"] := \
+(FRGAssert[name, cond, details, hint];\n   <|\"Status\" -> \"PASS\", \
+\"Check\" -> name, \"Detail\" -> summary|>);\ninfoCheck[status_String, name_, \
+summary_ : \"\"] := <|\"Status\" -> status, \"Check\" -> name, \"Detail\" -> \
+summary|>;", "Program"],
 
 Cell[TextData[{
  StyleBox["Why it's built this way: Named checks that abort",
@@ -1670,33 +1625,25 @@ toyA = <|\"Stage\" -> \"Toy\", \"Data\" -> {1, 2}|>;
  Background->RGBColor[
   0.91, 0.95, 1.],ExpressionUUID->"a4f3dfc2-d25a-4019-8e36-ee6ed6d2bc65"],
 
-Cell["The bookkeeping code is short:", "Text",ExpressionUUID->"e52088b9-ad88-4000-bc52-d85785b1a7c5"],
+Cell[TextData[{"The bookkeeping code is short:"}], "Text"],
 
-Cell["\<\
-(* Kernel/Core.wl:101-105 *)
-(* keys that do not define the content of a stage, hence are not hashed *)
-volatileKeys = {\"Fingerprint\", \"Checks\", \"Timing\", \"Warnings\", \
-\"Assumptions\"};
-(* Normal re-evaluates the content: a field or coupling that got a value \
-after the stage was built changes the hash *)
-contentHash[stage_Association] := Hash[Normal[KeyDrop[stage, volatileKeys], \
-Association], \"SHA256\", \"HexString\"];
-stampStage[stage_Association] := Append[stage, \"Fingerprint\" -> \
-contentHash[stage]];\
-\>", "Program",ExpressionUUID->"fc10fe14-051c-45da-b884-8be70e0ffade"],
+Cell["(* Kernel/Core.wl:103-107 *)\n(* keys that do not define the content \
+of a stage, hence are not hashed *)\nvolatileKeys = {\"Fingerprint\", \
+\"Checks\", \"Timing\", \"Warnings\", \"Assumptions\"};\n(* Normal \
+re-evaluates the content: a field or coupling that got a value after the \
+stage was built changes the hash *)\ncontentHash[stage_Association] := \
+Hash[Normal[KeyDrop[stage, volatileKeys], Association], \"SHA256\", \
+\"HexString\"];\nstampStage[stage_Association] := Append[stage, \
+\"Fingerprint\" -> contentHash[stage]];", "Program"],
 
-Cell["\<\
-(* Kernel/Core.wl:107-112 *)
-validateStage[stage_, name_String] := (
-   FRGAssert[\"Stage.input\", AssociationQ[stage] && Lookup[stage, \"Stage\", \
-None] === name, Lookup[If[AssociationQ[stage], stage, <||>], \"Stage\", stage],
-    \"expected the output of the \" <> name <> \" stage\"];
-   FRGAssert[\"Stage.fingerprint\", contentHash[stage] === \
-stage[\"Fingerprint\"], stage[\"Stage\"],
-    \"the stage was modified after it was built, or one of its symbols got a \
-value since: rebuild it\"];
-   stage);\
-\>", "Program",ExpressionUUID->"e96f1da7-c334-4e05-bd40-1dbc4077478b"],
+Cell["(* Kernel/Core.wl:109-114 *)\nvalidateStage[stage_, name_String] := \
+(\n   FRGAssert[\"Stage.input\", AssociationQ[stage] && Lookup[stage, \
+\"Stage\", None] === name, Lookup[If[AssociationQ[stage], stage, <||>], \
+\"Stage\", stage],\n    \"expected the output of the \" <> name <> \" \
+stage\"];\n   FRGAssert[\"Stage.fingerprint\", contentHash[stage] === \
+stage[\"Fingerprint\"], stage[\"Stage\"],\n    \"the stage was modified after \
+it was built, or one of its symbols got a value since: rebuild it\"];\n   \
+stage);", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Hash",
@@ -1733,9 +1680,8 @@ toy = stampStage[<|\"Stage\" -> \"Toy\", \"Data\" -> {a, b}, \"Checks\" -> \
 validateStage[toy, \"Toy\"][\"Fingerprint\"]\
 \>", "Input",ExpressionUUID->"38a8992c-07b6-4a28-a2b1-18fd10ee3f17"],
 
-Cell["\<\
-A stage passed to the wrong constructor, or modified by hand, is refused:\
-\>", "Text",ExpressionUUID->"fe51576b-a9cd-4718-acbb-dcb360273792"],
+Cell[TextData[{"A stage passed to the wrong constructor, or \
+modified by hand, is refused:"}], "Text"],
 
 Cell["showFailure[validateStage[toy, \"Theory\"]]", "Input",ExpressionUUID->"0db7ca22-1e12-4108-b49a-367c1b777c77"],
 
@@ -1809,21 +1755,17 @@ Cell[TextData[{
  " prints the summary card that every constructor shows:"
 }], "Text",ExpressionUUID->"8c3a90fb-c119-47ca-a003-8b578bb42531"],
 
-Cell["\<\
-(* Kernel/Core.wl:114-119 *)
-PrintCard[stage_Association] := Module[{chk = Lookup[stage, \"Checks\", {}], \
-extra},
-   extra = Join[Lookup[stage, \"Warnings\", {}], Lookup[stage, \
-\"Assumptions\", {}]];
-   Print[\"==== \", stage[\"Stage\"], \" card   fingerprint \", \
-StringTake[Lookup[stage, \"Fingerprint\", \"--------\"], UpTo[8]],
-    \"   LeafCount \", LeafCount[KeyDrop[stage, volatileKeys]], \"   \", \
-Round[1000 Lookup[stage, \"Timing\", 0]], \" ms ====\"];
-   Scan[Print[StringPadRight[#Status, 11], #Check, If[#Detail === \"\", \"\", \
-\"   \" <> ToString[#Detail]]] &, Join[chk, extra]];
-   Print[\"==== \", Count[chk, KeyValuePattern[\"Status\" -> \"PASS\"]], \" \
-PASS, \", Length[extra], \" warnings/assumptions ====\"];];\
-\>", "Program",ExpressionUUID->"f8c31c1f-70c9-4965-a3b8-48104b4d653c"],
+Cell["(* Kernel/Core.wl:116-121 *)\nPrintCard[stage_Association] := \
+Module[{chk = Lookup[stage, \"Checks\", {}], extra},\n   extra = \
+Join[Lookup[stage, \"Warnings\", {}], Lookup[stage, \"Assumptions\", {}]];\n  \
+ Print[\"==== \", stage[\"Stage\"], \" card   fingerprint \", \
+StringTake[Lookup[stage, \"Fingerprint\", \"--------\"], UpTo[8]],\n    \"   \
+LeafCount \", LeafCount[KeyDrop[stage, volatileKeys]], \"   \", Round[1000 \
+Lookup[stage, \"Timing\", 0]], \" ms ====\"];\n   \
+Scan[Print[StringPadRight[#Status, 11], #Check, If[#Detail === \"\", \"\", \" \
+  \" <> ToString[#Detail]]] &, Join[chk, extra]];\n   Print[\"==== \", \
+Count[chk, KeyValuePattern[\"Status\" -> \"PASS\"]], \" PASS, \", \
+Length[extra], \" warnings/assumptions ====\"];];", "Program"],
 
 Cell["\<\
 PrintCard[Append[toy, \"Checks\" -> {assertCheck[\"Demo.check\", True, Null, \
@@ -1901,53 +1843,39 @@ zero: whether two forms of a vertex agree, whether a projection cancels. ",
  " does it numerically, but exactly:"
 }], "Text",ExpressionUUID->"cd318a09-7b66-4fac-a2e7-8e6fbfc4d849"],
 
-Cell["\<\
-(* Kernel/Core.wl:75-76 *)
-RandomRationalPoint[syms_List, seed_Integer] := (SeedRandom[seed];
-   Thread[syms -> RandomInteger[{2, 60}, Length[syms]]/RandomInteger[{61, \
-97}, Length[syms]]]);\
-\>", "Program",ExpressionUUID->"6781d41b-91c0-4314-ad96-39fd65695497"],
+Cell["(* Kernel/Core.wl:76-78 *)\nRandomRationalPoint[syms_List, \
+seed_Integer] := BlockRandom[\n   SeedRandom[seed];\n   Thread[syms -> \
+RandomInteger[{2, 60}, Length[syms]]/RandomInteger[{61, 97}, \
+Length[syms]]]];", "Program"],
 
-Cell["\<\
-(* Kernel/Core.wl:78-79 *)
-systemSymbolQ[s_Symbol] := Context[s] === \"System`\";
-userSymbols[e_] := Union[Cases[e, s_Symbol /; ! systemSymbolQ[s], {0, \
-Infinity}, Heads -> False]];\
-\>", "Program",ExpressionUUID->"b7f844c2-7164-44f5-97b5-b672ada33053"],
+Cell["(* Kernel/Core.wl:80-81 \
+*)\nsystemSymbolQ[s_Symbol] := Context[s] === \"System`\";\nuserSymbols[e_] \
+:= Union[Cases[e, s_Symbol /; ! systemSymbolQ[s], {0, Infinity}, Heads -> \
+False]];", "Program"],
 
-Cell["\<\
-(* Kernel/Core.wl:81-88 *)
-valueAt[e_, seed_Integer] := Module[{pt, memo, atomRule},
-   pt = RandomRationalPoint[userSymbols[e], seed];
-   SeedRandom[seed + 7919];
-   memo[x_] := memo[x] = RandomInteger[{2, 60}]/RandomInteger[{61, 97}];
-   (* whole atoms first: f[y], f'[y], f[a, b][y], Derivative[k][f[a, b]][y] \
-each get their own value; matching inside
-      Derivative[k][f[a, b]] would turn it into Derivative[k][number] = 0 \
-(design/MOMENTUMPROJECTION.md step 0, E1) *)
-   atomRule = x : (Derivative[__][_][___] | (_[___])[___] | (h_Symbol /; ! \
-systemSymbolQ[h])[___]) :> memo[x];
-   Quiet[Check[Together[(e /. pt) /. atomRule], $Failed], {Power::infy, \
-Infinity::indet}]];\
-\>", "Program",ExpressionUUID->"c2ddaf59-7faf-459d-ac91-ccab0e49c7b2"],
+Cell["(* Kernel/Core.wl:83-90 *)\nvalueAt[e_, \
+seed_Integer] := BlockRandom[Module[{pt, memo, atomRule},\n   pt = \
+RandomRationalPoint[userSymbols[e], seed];\n   SeedRandom[seed + 7919];\n   \
+memo[x_] := memo[x] = RandomInteger[{2, 60}]/RandomInteger[{61, 97}];\n   (* \
+whole atoms first: f[y], f'[y], f[a, b][y], Derivative[k][f[a, b]][y] each \
+get their own value; matching inside\n      Derivative[k][f[a, b]] would turn \
+it into Derivative[k][number] = 0 (design/MOMENTUMPROJECTION.md step 0, E1) \
+*)\n   atomRule = x : (Derivative[__][_][___] | (_[___])[___] | (h_Symbol /; \
+! systemSymbolQ[h])[___]) :> memo[x];\n   Quiet[Check[Together[(e /. pt) /. \
+atomRule], $Failed], {Power::infy, Infinity::indet}]]];", "Program"],
 
-Cell["\<\
-(* Kernel/Core.wl:90-97 *)
-Options[ExactlyZeroQ] = {\"Seeds\" -> {1, 2, 3}};
-ExactlyZeroQ[l_List, opts : OptionsPattern[]] := AllTrue[Flatten[l], \
-ExactlyZeroQ[#, opts] &];
-ExactlyZeroQ[e_, OptionsPattern[]] := Module[{vals},
-   vals = Table[Module[{v = valueAt[e, sd]}, If[v === $Failed, valueAt[e, sd \
-+ 1000], v]], {sd, OptionValue[\"Seeds\"]}];
-   Block[{$FRGModule = \"Core\"},
-    FRGAssert[\"ExactlyZeroQ.numeric\", AllTrue[vals, NumericQ[#] && \
-Precision[#] === Infinity &], Select[vals, ! NumericQ[#] &],
-     \"after substituting random rationals the expression is not an exact \
-number: an unknown head or a pattern is left\"]];
-   AllTrue[vals, PossibleZeroQ]];\
-\>", "Program",ExpressionUUID->"c3bc3a2b-8e55-4345-92b2-4c80370edfa2"],
+Cell["(* Kernel/Core.wl:92-99 *)\nOptions[ExactlyZeroQ] = {\"Seeds\" -> {1, \
+2, 3}};\nExactlyZeroQ[l_List, opts : OptionsPattern[]] := AllTrue[Flatten[l], \
+ExactlyZeroQ[#, opts] &];\nExactlyZeroQ[e_, OptionsPattern[]] := \
+Module[{vals},\n   vals = Table[Module[{v = valueAt[e, sd]}, If[v === \
+$Failed, valueAt[e, sd + 1000], v]], {sd, OptionValue[\"Seeds\"]}];\n   \
+Block[{$FRGModule = \"Core\"},\n    FRGAssert[\"ExactlyZeroQ.numeric\", \
+AllTrue[vals, NumericQ[#] && Precision[#] === Infinity &], Select[vals, ! \
+NumericQ[#] &],\n     \"after substituting random rationals the expression is \
+not an exact number: an unknown head or a pattern is left\"]];\n   \
+AllTrue[vals, PossibleZeroQ]];", "Program"],
 
-Cell["Several new tools appear in these few lines.", "Text",ExpressionUUID->"faebec05-3b0e-4fc7-bb07-daf72ef3d04b"],
+Cell[TextData[{"Several new tools appear in these few lines."}], "Text"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Options",
@@ -2417,47 +2345,35 @@ one particular regulator."
 
 Cell["6. User symbols", "Section",ExpressionUUID->"a2dae4c5-f65c-45fe-ab8e-a3dc16c4b4ab"],
 
-Cell["\<\
-Fields and couplings are symbols that you choose. Before using them, the \
-library checks that they are usable:\
-\>", "Text",ExpressionUUID->"585ec0be-bc48-4a73-abdc-510654781984"],
+Cell[TextData[{"Fields and couplings are symbols that you choose. Before \
+using them, the library checks that they are usable:"}], "Text"],
 
-Cell["\<\
-(* Kernel/Core.wl:123-126 *)
-(* names the user writes or reads in library input/output with a fixed \
-meaning: RG scale k, loop momentum q, external momentum p,
-   shape argument y = q^2/k^2, time t, position x, frequencies; internal \
-names (A, CC, X, ...) live in private contexts.
-   Dim is user-chosen and therefore not reserved. *)
-reservedNames = {\"k\", \"q\", \"p\", \"y\", \"t\", \"x\", \"\\[Omega]\", \
-\"\\[Nu]\"};\
-\>", "Program",ExpressionUUID->"3d9a0047-b91a-46c4-9f4c-0a2f7a2869fb"],
+Cell["(* Kernel/Core.wl:125-128 *)\n(* names the user writes or reads in \
+library input/output with a fixed meaning: RG scale k, loop momentum q, \
+external momentum p,\n   shape argument y = q^2/k^2, time t, position x, \
+frequencies; internal names (A, CC, X, ...) live in private contexts.\n   Dim \
+is user-chosen and therefore not reserved. *)\nreservedNames = {\"k\", \"q\", \
+\"p\", \"y\", \"t\", \"x\", \"\\[Omega]\", \"\\[Nu]\"};", "Program"],
 
-Cell["\<\
-(* Kernel/Core.wl:128-139 *)
-assertFreshSymbols[check_String, syms_List, what_String] := Module[{lib = \
-Join[Names[\"FRGscalarMSR`*\"], Names[\"FRGscalarMSR`Internal`*\"]]},
-   FRGAssert[check <> \".symbols\", AllTrue[syms, Head[#] === Symbol &], \
-Select[syms, Head[#] =!= Symbol &],
-    what <> \" must be plain symbols without values (one of them evaluated to \
-something else)\"];
-   FRGAssert[check <> \".system\", NoneTrue[syms, systemSymbolQ], \
-Select[syms, systemSymbolQ], what <> \" must not be System symbols\"];
-   FRGAssert[check <> \".reserved\", NoneTrue[syms, MemberQ[reservedNames, \
-SymbolName[#]] &], Select[syms, MemberQ[reservedNames, SymbolName[#]] &],
-    \"these names are reserved (RG scale k, momenta, frequencies, Delta \
-coefficients): rename them\"];
-   FRGAssert[check <> \".library\", NoneTrue[syms, MemberQ[lib, \
-SymbolName[#]] &], Select[syms, MemberQ[lib, SymbolName[#]] &],
-    \"these names collide with FRGscalarMSR symbols: rename them\"];
-   FRGAssert[check <> \".values\", NoneTrue[syms, (OwnValues[#] =!= {} || \
-DownValues[#] =!= {} || UpValues[#] =!= {}) &],
-    Select[syms, (OwnValues[#] =!= {} || DownValues[#] =!= {} || UpValues[#] \
-=!= {}) &], what <> \" must have no definitions: ClearAll them\"];
-   FRGAssert[check <> \".duplicates\", DuplicateFreeQ[syms], syms, what <> \" \
-are listed twice\"];
-   syms];\
-\>", "Program",ExpressionUUID->"77ddd03f-b5ba-458d-9481-6ceabacddb34"],
+Cell["(* Kernel/Core.wl:130-141 *)\nassertFreshSymbols[check_String, \
+syms_List, what_String] := Module[{lib = Join[Names[\"FRGscalarMSR`*\"], \
+Names[\"FRGscalarMSR`Internal`*\"]]},\n   FRGAssert[check <> \".symbols\", \
+AllTrue[syms, Head[#] === Symbol &], Select[syms, Head[#] =!= Symbol &],\n    \
+what <> \" must be plain symbols without values (one of them evaluated to \
+something else)\"];\n   FRGAssert[check <> \".system\", NoneTrue[syms, \
+systemSymbolQ], Select[syms, systemSymbolQ], what <> \" must not be System \
+symbols\"];\n   FRGAssert[check <> \".reserved\", NoneTrue[syms, \
+MemberQ[reservedNames, SymbolName[#]] &], Select[syms, MemberQ[reservedNames, \
+SymbolName[#]] &],\n    \"these names are reserved (RG scale k, momenta, \
+frequencies, Delta coefficients): rename them\"];\n   FRGAssert[check <> \
+\".library\", NoneTrue[syms, MemberQ[lib, SymbolName[#]] &], Select[syms, \
+MemberQ[lib, SymbolName[#]] &],\n    \"these names collide with FRGscalarMSR \
+symbols: rename them\"];\n   FRGAssert[check <> \".values\", NoneTrue[syms, \
+(OwnValues[#] =!= {} || DownValues[#] =!= {} || UpValues[#] =!= {}) &],\n    \
+Select[syms, (OwnValues[#] =!= {} || DownValues[#] =!= {} || UpValues[#] =!= \
+{}) &], what <> \" must have no definitions: ClearAll them\"];\n   \
+FRGAssert[check <> \".duplicates\", DuplicateFreeQ[syms], syms, what <> \" \
+are listed twice\"];\n   syms];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: OwnValues and DownValues",
@@ -2598,14 +2514,10 @@ Cell[TextData[{
  ". Its algebra is entirely defined by rewriting rules:"
 }], "Text",ExpressionUUID->"c780e1f8-4328-4448-b901-d3de4c9ed3d9"],
 
-Cell["\<\
-(* Kernel/Core.wl:143-147 *)
-SetAttributes[scal, Orderless];
-scal[(a_) + (b_), c_] := scal[a, c] + scal[b, c];
-scal[(a_)*(b_), c_] /; NumberQ[a] := a*scal[b, c];
-scal[-(a_), b_] := -scal[a, b];
-scal[0, b_] := 0;\
-\>", "Program",ExpressionUUID->"408b8a92-d21c-44ea-9be3-51027c6f65eb"],
+Cell["(* Kernel/Core.wl:153-157 *)\nSetAttributes[scal, \
+Orderless];\nscal[(a_) + (b_), c_] := scal[a, c] + scal[b, \
+c];\nscal[(a_)*(b_), c_] /; NumberQ[a] := a*scal[b, c];\nscal[-(a_), b_] := \
+-scal[a, b];\nscal[0, b_] := 0;", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Orderless",
@@ -2762,39 +2674,25 @@ Cell[TextData[{
 flips the sign:"
 }], "Text",ExpressionUUID->"a0770f1e-0e00-4383-a533-d67620c76d0c"],
 
-Cell["\<\
-(* Kernel/Core.wl:16 *)
-wedge[a, b] -> wedge(a,b).\";\
-\>", "Program",ExpressionUUID->"b40eb36a-30bb-496f-be87-dee1c5d8cce8"],
+Cell["(* Kernel/Core.wl:17 *)\nwedge[a, b] -> wedge(a,b).\";", "Program"],
 
-Cell["\<\
-(* Kernel/Core.wl:18 *)
-wedge[a,b] wedge[c,d] = scal[a,c] scal[b,d] - scal[a,d] scal[b,c] until each \
-term of the expanded e has at most one wedge.\";\
-\>", "Program",ExpressionUUID->"27d57030-992b-4542-b28b-16797a824712"],
+Cell["(* Kernel/Core.wl:19 *)\nwedge[a,b] wedge[c,d] = scal[a,c] scal[b,d] \
+- scal[a,d] scal[b,c] until each term of the expanded e has at most one \
+wedge.\";", "Program"],
 
-Cell["\<\
-(* Kernel/Core.wl:151-158 *)
-wedge[0, _] := 0;
-wedge[_, 0] := 0;
-wedge[a_, a_] := 0;
-wedge[(a_) + (b_), c_] := wedge[a, c] + wedge[b, c];
-wedge[a_, (b_) + (c_)] := wedge[a, b] + wedge[a, c];
-wedge[(a_)*(b_), c_] /; NumberQ[a] := a*wedge[b, c];
-wedge[a_, (b_)*(c_)] /; NumberQ[b] := b*wedge[a, c];
-wedge[b_, a_] /; ! OrderedQ[{b, a}] := -wedge[a, b];\
-\>", "Program",ExpressionUUID->"3153650f-93b4-48e6-acee-c78fa297baa0"],
+Cell["(* Kernel/Core.wl:161-168 *)\nwedge[0, _] := \
+0;\nwedge[_, 0] := 0;\nwedge[a_, a_] := 0;\nwedge[(a_) + (b_), c_] := \
+wedge[a, c] + wedge[b, c];\nwedge[a_, (b_) + (c_)] := wedge[a, b] + wedge[a, \
+c];\nwedge[(a_)*(b_), c_] /; NumberQ[a] := a*wedge[b, c];\nwedge[a_, \
+(b_)*(c_)] /; NumberQ[b] := b*wedge[a, c];\nwedge[b_, a_] /; ! OrderedQ[{b, \
+a}] := -wedge[a, b];", "Program"],
 
-Cell["\<\
-(* Kernel/Core.wl:160-164 *)
-(* F2, valid in d = 2 only *)
-wedgePairRules = {
-   wedge[a_, b_] wedge[c_, d_] :> scal[a, c] scal[b, d] - scal[a, d] scal[b, \
-c],
-   Power[wedge[a_, b_], n_Integer /; n >= 2] :> (scal[a, a] scal[b, b] - \
-scal[a, b]^2) wedge[a, b]^(n - 2)};
-reduceWedge2D[e_] := FixedPoint[Expand[# /. wedgePairRules] &, Expand[e]];\
-\>", "Program",ExpressionUUID->"5126eba1-4fdd-4ffc-aa4e-e42850051bdb"],
+Cell["(* Kernel/Core.wl:170-174 *)\n(* F2, \
+valid in d = 2 only *)\nwedgePairRules = {\n   wedge[a_, b_] wedge[c_, d_] :> \
+scal[a, c] scal[b, d] - scal[a, d] scal[b, c],\n   Power[wedge[a_, b_], \
+n_Integer /; n >= 2] :> (scal[a, a] scal[b, b] - scal[a, b]^2) wedge[a, b]^(n \
+- 2)};\nreduceWedge2D[e_] := FixedPoint[Expand[# /. wedgePairRules] &, \
+Expand[e]];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: FixedPoint",
@@ -3077,170 +2975,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 103, 0, 70, "Title",ExpressionUUID->"4c0639fc-3b31-46f7-8e9b-cb04239d0625"],
-Cell[660, 22, 305, 4, 70, "Text",ExpressionUUID->"61bc53c3-028f-4d6b-9a7e-591aa91176f8"],
-Cell[968, 28, 731, 19, 70, "Text",ExpressionUUID->"d5ead6fe-a7bc-41ff-aa0d-8c7b5ad0a1a1"],
-Cell[1702, 49, 452, 9, 70, "Text",ExpressionUUID->"f96dbbe0-3a6e-4478-b18d-ca0b71a9cbf5"],
-Cell[2157, 60, 96, 0, 70, "Section",ExpressionUUID->"9a6cd07f-c718-4446-ab7f-b24403e86e6c"],
-Cell[2256, 62, 127, 0, 70, "Input",ExpressionUUID->"26a7e118-74e0-40ea-a2c9-bf92ecef4c9b"],
-Cell[2386, 64, 1509, 46, 70, "Text",ExpressionUUID->"3dbe5140-0c06-41f4-af2e-0c40e01a846e"],
-Cell[3898, 112, 609, 17, 70, "Text",ExpressionUUID->"b09c65ab-9013-4904-9d94-238fdacf76fd"],
-Cell[4510, 131, 134, 0, 70, "Input",ExpressionUUID->"41d0d178-0d8e-4d07-bebc-0130e059fbd3"],
-Cell[4647, 133, 98, 0, 70, "Text",ExpressionUUID->"acccddea-fc2f-4a73-b86f-9a1666bfade6"],
-Cell[4748, 135, 1459, 33, 70, "Program",ExpressionUUID->"6c6838fa-a35a-47dd-9330-856346c814ac"],
-Cell[6210, 170, 666, 18, 70, "Text",ExpressionUUID->"d3509428-598d-4d63-9c3f-230a484ae379"],
-Cell[6879, 190, 2434, 76, 70, "Text",ExpressionUUID->"b2625ccc-9c5a-4bf2-a17c-27fe46835d30"],
-Cell[9316, 268, 234, 4, 70, "Input",ExpressionUUID->"69ca3f91-bd3a-449d-9b2f-4cc8f97bbefd"],
-Cell[9553, 274, 983, 29, 70, "Text",ExpressionUUID->"0b40742a-8dc5-4ce6-9d5f-dcf69927582b"],
-Cell[10539, 305, 1836, 52, 70, "Text",ExpressionUUID->"15450d27-54ae-4183-9ad2-5307d079df1a"],
-Cell[12378, 359, 594, 16, 70, "Text",ExpressionUUID->"1225d2a6-09e4-4100-9247-c079405fec52"],
-Cell[12975, 377, 623, 17, 70, "Text",ExpressionUUID->"0ea6a80f-106a-4213-ad81-733ba371e8a3"],
-Cell[13601, 396, 1925, 57, 70, "Text",ExpressionUUID->"bb2080ec-d586-4e44-acb5-7ba5df799359"],
-Cell[15529, 455, 1205, 31, 70, "Text",ExpressionUUID->"1ab85919-900f-4056-91b0-fe5983cca199"],
-Cell[16737, 488, 393, 11, 70, "Text",ExpressionUUID->"e3ca65cf-3fd2-46e2-959b-2a234310949d"],
-Cell[17133, 501, 1944, 65, 70, "Text",ExpressionUUID->"961f6000-dfb2-49b4-aac3-5c4baf3539c4"],
-Cell[19080, 568, 229, 4, 70, "Input",ExpressionUUID->"49752a0d-3764-497c-940d-646a712d86f6"],
-Cell[19312, 574, 1393, 45, 70, "Text",ExpressionUUID->"06f9c022-f9ab-4d7a-a292-b259ee12e56b"],
-Cell[20708, 621, 1427, 35, 70, "Text",ExpressionUUID->"e7f6b4b3-5471-4fb7-b159-e4456dc17bba"],
-Cell[22138, 658, 121, 0, 70, "Section",ExpressionUUID->"1221946e-14c1-44f0-9f75-14c431ec47aa"],
-Cell[22262, 660, 146, 2, 70, "Text",ExpressionUUID->"9dff0c5e-41cb-4394-bf09-1fc7155963d3"],
-Cell[22411, 664, 3213, 58, 70, "Program",ExpressionUUID->"619f0fa6-fda2-4bdc-ac41-dada1cb61fad"],
-Cell[25627, 724, 2557, 74, 70, "Text",ExpressionUUID->"b96a997e-f5b3-47ce-abd6-4d71afc7fec9"],
-Cell[28187, 800, 988, 29, 70, "Text",ExpressionUUID->"d4fd48c5-b54a-40d6-a9f1-742976ef3404"],
-Cell[29178, 831, 197, 4, 70, "Input",ExpressionUUID->"502aea03-f956-4157-b4df-1ef9f0690f9d"],
-Cell[29378, 837, 1209, 34, 70, "Text",ExpressionUUID->"133d05e3-3081-4d49-ac39-5fa48c2e8cd6"],
-Cell[30590, 873, 175, 3, 70, "Input",ExpressionUUID->"606826e4-3f0b-4fbf-99c4-2affc35199e2"],
-Cell[30768, 878, 1488, 44, 70, "Text",ExpressionUUID->"5f1ffb49-ec91-44bc-a9e6-9e16401ccafb"],
-Cell[32259, 924, 632, 17, 70, "Text",ExpressionUUID->"6a790a9d-80b8-44d4-9bd7-bd5775793de6"],
-Cell[32894, 943, 113, 0, 70, "Input",ExpressionUUID->"7c5c83a5-68f0-4be3-a4fd-9b69b023a659"],
-Cell[33010, 945, 282, 6, 70, "Text",ExpressionUUID->"15c34acc-9ed6-4d63-bea6-d56ced8504af"],
-Cell[33295, 953, 2227, 67, 70, "Text",ExpressionUUID->"040d5583-2c3d-469c-936f-9d87b4222721"],
-Cell[35525, 1022, 102, 0, 70, "Section",ExpressionUUID->"e896ca44-c41e-4512-9eb3-c7ce54128843"],
-Cell[35630, 1024, 124, 0, 70, "Text",ExpressionUUID->"bb6b184c-8799-4903-9b6d-93a0a76532ac"],
-Cell[35757, 1026, 513, 11, 70, "Program",ExpressionUUID->"dbb02eed-a6d0-4b43-b3a6-0aa70060fc64"],
-Cell[36273, 1039, 330, 8, 70, "Program",ExpressionUUID->"c612f277-e611-47fd-ba90-b97e662f899c"],
-Cell[36606, 1049, 2891, 93, 70, "Text",ExpressionUUID->"47de9e8c-29c7-4f48-b9fa-18657b3c74bd"],
-Cell[39500, 1144, 279, 7, 70, "Input",ExpressionUUID->"f9ae6f03-e0a2-4135-ba64-558b57ee3cd8"],
-Cell[39782, 1153, 1822, 57, 70, "Text",ExpressionUUID->"ef1ec66d-77c4-4375-9d60-e03c59c50143"],
-Cell[41607, 1212, 317, 7, 70, "Input",ExpressionUUID->"fbad8c7c-fa36-4c02-ba62-e8babd36f8bb"],
-Cell[41927, 1221, 604, 17, 70, "Text",ExpressionUUID->"3deeea58-b70f-4e48-8448-c0ea88c2f03f"],
-Cell[42534, 1240, 1577, 46, 70, "Text",ExpressionUUID->"1ac7c0f9-cbb6-410b-a9f2-e4c5195b1b78"],
-Cell[44114, 1288, 233, 4, 70, "Input",ExpressionUUID->"34dc46c4-c5fd-47d5-8ba0-1a1afa6fa258"],
-Cell[44350, 1294, 107, 0, 70, "Text",ExpressionUUID->"17e2d283-ac3f-46d2-bbee-a36deabbb4b6"],
-Cell[44460, 1296, 127, 0, 70, "Input",ExpressionUUID->"92b15a18-7a45-4957-ba52-6327f7384347"],
-Cell[44590, 1298, 383, 9, 70, "Text",ExpressionUUID->"f20122c8-c9ea-49f3-8bb7-d65e8cb559ec"],
-Cell[44976, 1309, 170, 3, 70, "Input",ExpressionUUID->"80dcda3e-eb22-4383-8346-063188dc4ee2"],
-Cell[45149, 1314, 2223, 65, 70, "Text",ExpressionUUID->"68ad0052-f865-4462-8f75-756700e7247f"],
-Cell[47375, 1381, 229, 7, 70, "Text",ExpressionUUID->"dc02fecd-f437-4c14-a5cc-244dd0f831de"],
-Cell[47607, 1390, 561, 10, 70, "Program",ExpressionUUID->"e6c76ed5-240d-4499-8dba-0f827e96a2fb"],
-Cell[48171, 1402, 2840, 89, 70, "Text",ExpressionUUID->"5488ff18-2e0f-4ef1-b870-126ad1c1cc5d"],
-Cell[51014, 1493, 298, 7, 70, "Input",ExpressionUUID->"cbddbb95-9de7-4c9b-9772-0ccb89efe351"],
-Cell[51315, 1502, 694, 17, 70, "Text",ExpressionUUID->"53994802-6519-4574-af03-03df1272715f"],
-Cell[52012, 1521, 446, 8, 70, "Program",ExpressionUUID->"a83e8600-b3f5-4bc6-ad53-0ff09870e70c"],
-Cell[52461, 1531, 1595, 39, 70, "Text",ExpressionUUID->"1dc8074a-0508-4b71-a76f-444dab5b91eb"],
-Cell[54059, 1572, 122, 0, 70, "Section",ExpressionUUID->"d3c9af43-28bc-4394-9c9f-e65664797a87"],
-Cell[54184, 1574, 343, 10, 70, "Text",ExpressionUUID->"de9fcd80-7948-43af-ba58-03ecabd2906a"],
-Cell[54530, 1586, 2300, 74, 70, "Text",ExpressionUUID->"302ddf3a-7017-4a96-aefd-c1bddc77a254"],
-Cell[56833, 1662, 352, 8, 70, "Input",ExpressionUUID->"a4f3dfc2-d25a-4019-8e36-ee6ed6d2bc65"],
-Cell[57188, 1672, 101, 0, 70, "Text",ExpressionUUID->"e52088b9-ad88-4000-bc52-d85785b1a7c5"],
-Cell[57292, 1674, 606, 11, 70, "Program",ExpressionUUID->"fc10fe14-051c-45da-b884-8be70e0ffade"],
-Cell[57901, 1687, 591, 11, 70, "Program",ExpressionUUID->"e96f1da7-c334-4e05-bd40-1dbc4077478b"],
-Cell[58495, 1700, 752, 18, 70, "Text",ExpressionUUID->"4a662978-f268-4afe-908c-edac320d4f2e"],
-Cell[59250, 1720, 317, 7, 70, "Text",ExpressionUUID->"8414571d-cb5e-4f20-ac72-1175c6f70b69"],
-Cell[59570, 1729, 208, 4, 70, "Input",ExpressionUUID->"38a8992c-07b6-4a28-a2b1-18fd10ee3f17"],
-Cell[59781, 1735, 152, 2, 70, "Text",ExpressionUUID->"fe51576b-a9cd-4718-acbb-dcb360273792"],
-Cell[59936, 1739, 115, 0, 70, "Input",ExpressionUUID->"0db7ca22-1e12-4108-b49a-367c1b777c77"],
-Cell[60054, 1741, 145, 2, 70, "Input",ExpressionUUID->"56440649-b35a-4032-8c70-0b79bbec4172"],
-Cell[60202, 1745, 352, 8, 70, "Text",ExpressionUUID->"cc79a13a-91b0-4f6f-aa36-fd263a29f4ae"],
-Cell[60557, 1755, 134, 0, 70, "Input",ExpressionUUID->"27a19fb7-821c-4865-b6e3-0953f6b54f7b"],
-Cell[60694, 1757, 173, 4, 70, "Input",ExpressionUUID->"92df84d9-c720-4187-9079-2f7b36ac9035"],
-Cell[60870, 1763, 1160, 34, 70, "Text",ExpressionUUID->"0796a232-05e6-4c85-bc82-136c58069a74"],
-Cell[62033, 1799, 112, 0, 70, "Input",ExpressionUUID->"a90ad496-7092-43c3-8595-fbf88519cb15"],
-Cell[62148, 1801, 80, 0, 70, "Input",ExpressionUUID->"ab631c5f-b22e-4cbb-a6b9-4419a3c2b3f8"],
-Cell[62231, 1803, 267, 6, 70, "Text",ExpressionUUID->"8c3a90fb-c119-47ca-a003-8b578bb42531"],
-Cell[62501, 1811, 821, 14, 70, "Program",ExpressionUUID->"f8c31c1f-70c9-4965-a3b8-48104b4d653c"],
-Cell[63325, 1827, 188, 3, 70, "Input",ExpressionUUID->"d44b5b2e-507b-4a43-996d-54beeba1f23a"],
-Cell[63516, 1832, 725, 21, 70, "Text",ExpressionUUID->"dbc60005-02c6-46de-810b-71fe8aaea605"],
-Cell[64244, 1855, 1574, 34, 70, "Text",ExpressionUUID->"7f722405-a0db-4975-8a80-d186fc17b025"],
-Cell[65821, 1891, 93, 0, 70, "Section",ExpressionUUID->"65acae1a-5dd2-4056-bb70-2ebd9bf214c9"],
-Cell[65917, 1893, 405, 8, 70, "Text",ExpressionUUID->"cd318a09-7b66-4fac-a2e7-8e6fbfc4d849"],
-Cell[66325, 1903, 273, 5, 70, "Program",ExpressionUUID->"6781d41b-91c0-4314-ad96-39fd65695497"],
-Cell[66601, 1910, 264, 5, 70, "Program",ExpressionUUID->"b7f844c2-7164-44f5-97b5-b672ada33053"],
-Cell[66868, 1917, 766, 14, 70, "Program",ExpressionUUID->"c2ddaf59-7faf-459d-ac91-ccab0e49c7b2"],
-Cell[67637, 1933, 758, 14, 70, "Program",ExpressionUUID->"c3bc3a2b-8e55-4345-92b2-4c80370edfa2"],
-Cell[68398, 1949, 115, 0, 70, "Text",ExpressionUUID->"faebec05-3b0e-4fc7-bb07-daf72ef3d04b"],
-Cell[68516, 1951, 1206, 35, 70, "Text",ExpressionUUID->"1f0faa9a-4d4b-459d-8381-3131a6f2cba5"],
-Cell[69725, 1988, 2382, 75, 70, "Text",ExpressionUUID->"9c5ddefa-dd10-40d7-bf04-e1b21fd73654"],
-Cell[72110, 2065, 278, 7, 70, "Input",ExpressionUUID->"21fcec0a-92e7-404c-9835-2192641cef14"],
-Cell[72391, 2074, 2185, 70, 70, "Text",ExpressionUUID->"0b073986-9601-40f4-85d2-2c4604381e54"],
-Cell[74579, 2146, 274, 7, 70, "Input",ExpressionUUID->"42f8990c-b397-4be6-87bf-6c55a79a20e1"],
-Cell[74856, 2155, 1701, 55, 70, "Text",ExpressionUUID->"6a9917bb-3ee0-400a-8b30-dd668cb88aab"],
-Cell[76560, 2212, 1127, 32, 70, "Text",ExpressionUUID->"7f244acc-fd18-4439-9f2e-509e966ae5f4"],
-Cell[77690, 2246, 1338, 40, 70, "Text",ExpressionUUID->"e9675b89-e43d-4523-9fc0-3d4a8dad74cd"],
-Cell[79031, 2288, 1289, 40, 70, "Text",ExpressionUUID->"bbaf7190-9eba-47b4-abc3-2f87d3ec8b7e"],
-Cell[80323, 2330, 1771, 52, 70, "Text",ExpressionUUID->"1183c54e-e80f-4d6c-a770-e0057e1e18b9"],
-Cell[82097, 2384, 200, 3, 70, "Input",ExpressionUUID->"83a40573-c61e-4f58-b106-3d34f3d8a3e6"],
-Cell[82300, 2389, 1252, 26, 70, "Text",ExpressionUUID->"40da21a2-4cd2-4f87-8e76-555c185b0b09"],
-Cell[83555, 2417, 89, 0, 70, "Section",ExpressionUUID->"a2dae4c5-f65c-45fe-ab8e-a3dc16c4b4ab"],
-Cell[83647, 2419, 190, 3, 70, "Text",ExpressionUUID->"585ec0be-bc48-4a73-abdc-510654781984"],
-Cell[83840, 2424, 507, 9, 70, "Program",ExpressionUUID->"3d9a0047-b91a-46c4-9f4c-0a2f7a2869fb"],
-Cell[84350, 2435, 1442, 24, 70, "Program",ExpressionUUID->"77ddd03f-b5ba-458d-9481-6ceabacddb34"],
-Cell[85795, 2461, 1498, 47, 70, "Text",ExpressionUUID->"37da7df1-4b6d-4658-998f-914ce0a533b7"],
-Cell[87296, 2510, 261, 6, 70, "Input",ExpressionUUID->"d0af7213-186d-4961-b86f-8bdcb795cae7"],
-Cell[87560, 2518, 986, 31, 70, "Text",ExpressionUUID->"1cf4244c-8e40-4bcf-ab5c-aeb1847b2691"],
-Cell[88549, 2551, 1256, 36, 70, "Text",ExpressionUUID->"32331ee6-1e63-4fd3-bd55-e69402f4546a"],
-Cell[89808, 2589, 119, 0, 70, "Section",ExpressionUUID->"bd99f1c1-d9c1-4ea6-bc2d-95c537a27473"],
-Cell[89930, 2591, 336, 7, 70, "Text",ExpressionUUID->"c780e1f8-4328-4448-b901-d3de4c9ed3d9"],
-Cell[90269, 2600, 293, 7, 70, "Program",ExpressionUUID->"408b8a92-d21c-44ea-9be3-51027c6f65eb"],
-Cell[90565, 2609, 1566, 53, 70, "Text",ExpressionUUID->"d53fd3d7-c5c8-49f4-829f-22f055e333cd"],
-Cell[92134, 2664, 1126, 32, 70, "Text",ExpressionUUID->"8494ffb1-7b1a-4cbe-a2a9-fc59d6b376dc"],
-Cell[93263, 2698, 246, 4, 70, "Input",ExpressionUUID->"56b278bb-2535-4df9-89cb-0728efe9b155"],
-Cell[93512, 2704, 1139, 34, 70, "Text",ExpressionUUID->"39f04720-1947-49b4-b062-5151c193fb8a"],
-Cell[94654, 2740, 806, 22, 70, "Text",ExpressionUUID->"a0770f1e-0e00-4383-a533-d67620c76d0c"],
-Cell[95463, 2764, 135, 3, 70, "Program",ExpressionUUID->"b40eb36a-30bb-496f-be87-dee1c5d8cce8"],
-Cell[95601, 2769, 233, 4, 70, "Program",ExpressionUUID->"27d57030-992b-4542-b28b-16797a824712"],
-Cell[95837, 2775, 431, 10, 70, "Program",ExpressionUUID->"3153650f-93b4-48e6-acee-c78fa297baa0"],
-Cell[96271, 2787, 428, 9, 70, "Program",ExpressionUUID->"5126eba1-4fdd-4ffc-aa4e-e42850051bdb"],
-Cell[96702, 2798, 728, 20, 70, "Text",ExpressionUUID->"24fdd751-6bf0-40ba-b145-f99ad4444854"],
-Cell[97433, 2820, 243, 4, 70, "Input",ExpressionUUID->"28edb10c-381b-4470-81fb-985816179356"],
-Cell[97679, 2826, 1477, 42, 70, "Text",ExpressionUUID->"640fc84b-dfda-4a60-b3cc-6dc6fc0d7f82"],
-Cell[99159, 2870, 83, 0, 70, "Section",ExpressionUUID->"900d3376-8776-46c4-b839-5f076fae9061"],
-Cell[99245, 2872, 104, 0, 70, "Subsection",ExpressionUUID->"a278ab59-3ff3-4281-9ab6-eed663a396ba"],
-Cell[99352, 2874, 1314, 42, 70, "Text",ExpressionUUID->"91c28e04-6790-48c7-97c8-563e7010dcf3"],
-Cell[CellGroupData[{
-Cell[100691, 2920, 88, 0, 70, "Subsubsection",ExpressionUUID->"53019ad5-ea9d-4903-9644-2d0ba4f98d12"],
-Cell[100782, 2922, 153, 2, 70, "Input",ExpressionUUID->"3ecd93a2-1062-46a2-bd1d-4d5ac164758e"],
-Cell[100938, 2926, 101, 0, 70, "Input",ExpressionUUID->"aa86ace2-d053-43ba-85f6-b66f9ee1cc0a"],
-Cell[101042, 2928, 457, 12, 70, "Text",ExpressionUUID->"601943cf-b4c9-42fe-9b25-23f882e26b22"]
-}, Closed]],
-Cell[101514, 2943, 103, 0, 70, "Subsection",ExpressionUUID->"c70003fb-f24d-4303-a1ca-138c8dd4b02b"],
-Cell[101620, 2945, 649, 17, 70, "Text",ExpressionUUID->"d68d5466-6e41-4488-8d1c-b6f33997096f"],
-Cell[CellGroupData[{
-Cell[102294, 2966, 88, 0, 70, "Subsubsection",ExpressionUUID->"3ccce75b-7dfa-4f51-9af3-8c641affd891"],
-Cell[102385, 2968, 129, 0, 70, "Input",ExpressionUUID->"339b2f21-86c2-45c9-99d2-87347fbc3718"],
-Cell[102517, 2970, 151, 2, 70, "Input",ExpressionUUID->"acde543e-53fb-48af-b0cd-61d7ed069dd3"],
-Cell[102671, 2974, 703, 22, 70, "Text",ExpressionUUID->"2bd582ee-19be-420a-a8fe-f0281a49325a"]
-}, Closed]],
-Cell[103389, 2999, 120, 0, 70, "Subsection",ExpressionUUID->"936beac6-0bc1-48d4-8e05-64b13778d8a9"],
-Cell[103512, 3001, 1032, 32, 70, "Text",ExpressionUUID->"72d3b721-0257-46c9-9311-1a4460954277"],
-Cell[CellGroupData[{
-Cell[104569, 3037, 88, 0, 70, "Subsubsection",ExpressionUUID->"09a155c9-c7bf-4f92-9a91-e86ae247b0bf"],
-Cell[104660, 3039, 174, 3, 70, "Input",ExpressionUUID->"9bce73a2-0b3c-49af-af45-800d1b0d0f62"],
-Cell[104837, 3044, 908, 27, 70, "Text",ExpressionUUID->"2ad9a0c4-4c48-4f66-b3a3-6edd4ef05234"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

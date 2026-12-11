@@ -5,7 +5,13 @@
    Exit code 0 iff every cell evaluated without abort (a failed library check exits 2 by itself). *)
 
 file = Last[$CommandLine];
-inputs = Cases[Import[file, "NB"], Cell[s_String, "Input", ___] :> s, Infinity];
+source = Quiet[Check[Import[file, "Text"], $Failed]];
+If[! StringQ[source], Print["--- cannot read ", file]; Exit[1]];
+notebook = Quiet[Check[ToExpression[source, InputForm, HoldComplete], $Failed]];
+notebook = Replace[notebook, HoldComplete[RepeatedNull[Null], nb_Notebook, RepeatedNull[Null]] :> HoldComplete[nb]];
+If[! MatchQ[notebook, HoldComplete[_Notebook]], Print["--- invalid notebook ", file]; Exit[1]];
+inputs = Cases[notebook, Cell[s_String, "Input", ___] :> s, Infinity];
+If[inputs === {}, Print["--- no evaluable input cells in ", file]; Exit[1]];
 Print["--- ", FileNameTake[file], ": ", Length[inputs], " input cells"];
 Do[Module[{r},
    Print["In[", i, "]:= ", StringReplace[inputs[[i]], "\n" -> " "] // StringTake[#, UpTo[150]] &];

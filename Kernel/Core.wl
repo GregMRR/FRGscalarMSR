@@ -11,6 +11,7 @@ stampStage::usage = "stampStage[assoc] adds the \"Fingerprint\" key (hash of the
 validateStage::usage = "validateStage[stage, name] asserts the stage key and fingerprint of an upstream stage.";
 reservedNames::usage = "reservedNames: symbol names the user may not use for fields or couplings.";
 assertFreshSymbols::usage = "assertFreshSymbols[check, syms, what] asserts that user symbols are usable as fields / couplings.";
+freshNamedSymbol::usage = "freshNamedSymbol[check, qualifiedName, conflicting] checks a symbol's definitions before evaluation and returns it if distinct from conflicting symbols.";
 inputForm::usage = "inputForm[e, n] is a short one-line InputForm string of e.";
 displayString::usage = "displayString[e] is a full one-line InputForm string of e without package contexts; scal[a, a] -> a^2, scal[a, b] -> a.b, \
 wedge[a, b] -> wedge(a,b).";
@@ -28,7 +29,7 @@ $FRGExitOnFail::usage = "$FRGExitOnFail: if True a failed check calls Exit[2] in
 ExactlyZeroQ::usage = "ExactlyZeroQ[expr] is True iff expr vanishes exactly at several random rational points: every non-System \
 symbol (couplings, q, k, Dim, ...) gets an independent random rational, and every remaining function atom r[y], r'[y], r''[y], \
 f[...], f[a][y], Derivative[k][f[a]][y] (as a whole) gets its own independent random rational (same atom, same value). Option \"Seeds\" -> {1, 2, 3}.";
-RandomRationalPoint::usage = "RandomRationalPoint[syms, seed] gives rules sym -> random rational in (0, 1), reproducible from seed.";
+RandomRationalPoint::usage = "RandomRationalPoint[syms, seed] gives rules sym -> random rational in (0, 1), reproducible from seed, with a local random state.";
 PrintCard::usage = "PrintCard[stage] prints the stage summary card: PASS/WARN/INFO/ASSUMPTION lines, LeafCount, timing, fingerprint.";
 scal::usage = "scal[a, b] is the scalar product of the vectors a, b (bare symbols). Orderless; linear over sums and over \
 explicit numbers only (not over couplings).";
@@ -72,20 +73,21 @@ infoCheck[status_String, name_, summary_ : ""] := <|"Status" -> status, "Check" 
 
 (* ---------------- exact zero test (primer rule 7: never Simplify[...] == 0) ---------------- *)
 
-RandomRationalPoint[syms_List, seed_Integer] := (SeedRandom[seed];
-   Thread[syms -> RandomInteger[{2, 60}, Length[syms]]/RandomInteger[{61, 97}, Length[syms]]]);
+RandomRationalPoint[syms_List, seed_Integer] := BlockRandom[
+   SeedRandom[seed];
+   Thread[syms -> RandomInteger[{2, 60}, Length[syms]]/RandomInteger[{61, 97}, Length[syms]]]];
 
 systemSymbolQ[s_Symbol] := Context[s] === "System`";
 userSymbols[e_] := Union[Cases[e, s_Symbol /; ! systemSymbolQ[s], {0, Infinity}, Heads -> False]];
 
-valueAt[e_, seed_Integer] := Module[{pt, memo, atomRule},
+valueAt[e_, seed_Integer] := BlockRandom[Module[{pt, memo, atomRule},
    pt = RandomRationalPoint[userSymbols[e], seed];
    SeedRandom[seed + 7919];
    memo[x_] := memo[x] = RandomInteger[{2, 60}]/RandomInteger[{61, 97}];
    (* whole atoms first: f[y], f'[y], f[a, b][y], Derivative[k][f[a, b]][y] each get their own value; matching inside
       Derivative[k][f[a, b]] would turn it into Derivative[k][number] = 0 (design/MOMENTUMPROJECTION.md step 0, E1) *)
    atomRule = x : (Derivative[__][_][___] | (_[___])[___] | (h_Symbol /; ! systemSymbolQ[h])[___]) :> memo[x];
-   Quiet[Check[Together[(e /. pt) /. atomRule], $Failed], {Power::infy, Infinity::indet}]];
+   Quiet[Check[Together[(e /. pt) /. atomRule], $Failed], {Power::infy, Infinity::indet}]]];
 
 Options[ExactlyZeroQ] = {"Seeds" -> {1, 2, 3}};
 ExactlyZeroQ[l_List, opts : OptionsPattern[]] := AllTrue[Flatten[l], ExactlyZeroQ[#, opts] &];
@@ -137,6 +139,14 @@ assertFreshSymbols[check_String, syms_List, what_String] := Module[{lib = Join[N
     Select[syms, (OwnValues[#] =!= {} || DownValues[#] =!= {} || UpValues[#] =!= {}) &], what <> " must have no definitions: ClearAll them"];
    FRGAssert[check <> ".duplicates", DuplicateFreeQ[syms], syms, what <> " are listed twice"];
    syms];
+
+freshNamedSymbol[check_String, qualifiedName_String, conflicting_List : {}] := Module[{held, defined},
+   held = ToExpression[qualifiedName, InputForm, HoldComplete];
+   defined = held /. HoldComplete[s_Symbol] :> (OwnValues[s] =!= {} || DownValues[s] =!= {} ||
+       UpValues[s] =!= {} || SubValues[s] =!= {} || MemberQ[Attributes[s], Constant]);
+   FRGAssert[check, defined === False && FreeQ[HoldComplete /@ conflicting, held], qualifiedName,
+    "the generated or reserved symbol must be distinct and have no definitions"];
+   ReleaseHold[held]];
 
 (* ---------------- scalar products (DE4plus_fast.wl section 1, E14: linear over numbers only) ---------------- *)
 

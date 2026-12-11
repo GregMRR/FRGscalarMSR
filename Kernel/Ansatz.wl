@@ -20,7 +20,7 @@ SpaceIndex::usage = "SpaceIndex[n] is a summed spatial index in a parsed monomia
 EpsIndex::usage = "EpsIndex[s] (s = 1, 2) is the s-th index of eps_ij in a parsed monomial: jac[a, b] gives EpsIndex[1] on the factor of a \
 and EpsIndex[2] on the factor of b.";
 ShowMonomials::usage = "ShowMonomials[ansatz] prints the table of parsed monomials (coefficient | fields | operators).";
-MonomialString::usage = "MonomialString[monomial] writes the field part of a parsed monomial back in the DSL.";
+MonomialString::usage = "MonomialString[monomial] formats the field part of a parsed monomial. It keeps gradient contractions paired +by spatial index and displays indexed derivatives when the DSL has no direct operator.";
 fn::usage = "fn[f, X] in the ansatz density is f(-Laplacian) acting on X: X is one field, optionally under grad/lap, and f a function \
 declared in DefineAnsatz \"Functions\" -> {f -> reference}. In Fourier space f takes the momentum of X: in a bilinear term \
 nuk fn[fnu, lap[h]] gives nuk p^2 fnu(p^2). An ansatz with fn uses the LO pipeline (design/LOPIPELINE.md).";
@@ -122,17 +122,18 @@ splitTerm[t_] := Module[{fs = If[Head[t] === Times, List @@ t, {t}]},
    {Times @@ Select[fs, FreeQ[#, FieldFactor] &],
     Flatten[Replace[Select[fs, ! FreeQ[#, FieldFactor] &], {Power[f_, n_] :> Table[f, n], f_ :> {f}}, {1}]]}];
 
-fieldString[FieldFactor[f_, nt_, ix_, fnf___]] := Nest["dt[" <> # <> "]" &,
+fieldString[FieldFactor[f_, nt_, ix_, fnf___], indexed_: False] := Nest["dt[" <> # <> "]" &,
    If[{fnf} === {}, #, "fn[" <> ToString[fnf] <> ", " <> # <> "]"] &[
-    Which[ix === {}, ToString[f], EvenQ[Length[ix]] && AllTrue[Tally[ix][[All, 2]], EvenQ], Nest["lap[" <> # <> "]" &, ToString[f], Length[ix]/2],
+    Which[indexed, "d" <> ToString[ix] <> "[" <> ToString[f] <> "]", ix === {}, ToString[f],
+     EvenQ[Length[ix]] && AllTrue[Tally[ix][[All, 2]], EvenQ], Nest["lap[" <> # <> "]" &, ToString[f], Length[ix]/2],
      Length[ix] == 1, "grad[" <> ToString[f] <> "]", True, "d" <> ToString[ix] <> "[" <> ToString[f] <> "]"]], nt];
-(* factors carrying one index are the two ends of the contraction: printed as grad[a].grad[b]; the factors carrying EpsIndex are
-   printed as jac[slot 1, slot 2] *)
+(* Print each pair of one-index factors together. Print the two EpsIndex slots as jac[slot 1, slot 2]. *)
 MonomialString[m_Association] := Module[{fs0 = m["Factors"], fs, pair, eps},
    eps = SortBy[Select[fs0, ! FreeQ[#[[3]], EpsIndex] &], First[Cases[#[[3]], EpsIndex[s_] :> s]] &];
    fs = Select[fs0, FreeQ[#[[3]], EpsIndex] &];
-   pair = Select[fs, Length[#[[3]]] == 1 &];
-   StringRiffle[Join[fieldString /@ Select[fs, Length[#[[3]]] =!= 1 &], If[pair === {}, {}, {StringRiffle[fieldString /@ pair, "."]}],
+   pair = Values[GroupBy[Select[fs, Length[#[[3]]] == 1 &], #[[3, 1]] &]];
+   StringRiffle[Join[fieldString /@ Select[fs, Length[#[[3]]] =!= 1 &],
+     (If[Length[#] == 2, StringRiffle[fieldString /@ #, "."], fieldString[First[#], True]] & /@ pair),
      If[eps === {}, {}, {"jac[" <> StringRiffle[fieldString[MapAt[DeleteCases[#, _EpsIndex] &, #, 3]] & /@ eps, ", "] <> "]"}]], " "]];
 
 (* every SpaceIndex appears twice; EpsIndex[1] and EpsIndex[2] once each, or neither *)

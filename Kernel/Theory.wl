@@ -27,7 +27,7 @@ DefineTheory[opts : OptionsPattern[]] := Block[{$FRGModule = "Theory"}, Module[{
        "v1 supports N = 1 or 2 scalars: the propagator denominator must have degree <= 2 in w (see docs/STATUS.md)",
        "N = " <> ToString[Length[phis]] <> " (supported: 1, 2)"]};
     assertFreshSymbols["Theory.scalars", phis, "scalars"];
-    bars = Symbol[Context[#] <> SymbolName[#] <> "bar"] & /@ phis;
+    bars = freshNamedSymbol["Theory.responseFields.fresh", Context[#] <> SymbolName[#] <> "bar", phis] & /@ phis;
     assertFreshSymbols["Theory.responseFields", bars, "response fields (auto-generated <name>bar)"];
     FRGAssert["Theory.dimension", (Head[dim] === Symbol && dim =!= None) || dim === FixedDimension[2], dim,
      "\"Dimension\" -> Dim is required: a symbol, or FixedDimension[2] (needed by jac)"];

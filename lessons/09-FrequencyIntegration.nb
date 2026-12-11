@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     37844,       1027]
-NotebookOptionsPosition[     32419,        955]
-NotebookOutlinePosition[     32756,        970]
-CellTagsIndexPosition[     32713,        967]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 09 - FrequencyIntegration", "Title",ExpressionUUID->"1c1e1422-a4c4-4b62-9cc3-720b54e75ac4"],
@@ -131,44 +120,35 @@ of lesson 10 will assert it)."
 
 Cell["2. One integral, by residues", "Section",ExpressionUUID->"8ac8c45b-d123-43ea-8288-e329f39be720"],
 
-Cell["\<\
-(* Kernel/FrequencyIntegration.wl:28-51 *)
-(* residues at the roots z1, z2 of Delta(w) (upper half plane); z1,2 = I \
-alpha +- beta, the result is even in beta *)
-FrequencyIntegral[n_Integer, a_Integer, b_Integer, deg_Integer] := \
-FrequencyIntegral[n, a, b, deg] = Block[{$FRGModule = \
-\"FrequencyIntegration\"},
-   Module[{w, z1, z2, z, f1, f2, r, al, be, x, num, den},
-    FRGAssert[\"FrequencyIntegration.convergence\", n - deg (a + b) <= -2, \
-{n, a, b, deg},
-     \"divergent frequency integral: the integrand does not decay faster than \
-1/w^2\"];
-    Which[
-     a == 0, 0,   (* no pole in the upper half plane *)
-     deg == 1,
-      z = I cc[0]/cc[1];
-      f1 = w^n/((I cc[1])^a (-I cc[1])^b (w + z)^b);
-      Together[2 Pi I (D[f1, {w, a - 1}] /. w -> z)/(a - 1)!],
-     deg == 2,
-      z1 = I al + be; z2 = I al - be;
-      f1 = w^n/((-cc[2])^(a + b) (w - z2)^a ((w + z1) (w + z2))^b);
-      f2 = w^n/((-cc[2])^(a + b) (w - z1)^a ((w + z1) (w + z2))^b);
-      r = Together[2 Pi I ((D[f1, {w, a - 1}] /. w -> z1) + (D[f2, {w, a - \
-1}] /. w -> z2))/(a - 1)!];
-      (* make the denominator even in beta, then beta^2 -> x *)
-      num = Expand[Numerator[r] (Denominator[r] /. be -> -be)]; den = \
-Expand[Denominator[r] (Denominator[r] /. be -> -be)];
-      FRGAssert[\"FrequencyIntegration.evenInBeta\", Expand[(num /. be -> \
--be) - num] === 0 && Expand[(den /. be -> -be) - den] === 0, {n, a, b},
-       \"internal: the residue sum is not symmetric in the two roots\"];
-      r = Together[((num /. be -> Sqrt[x]) /(den /. be -> Sqrt[x])) /. {x -> \
-(4 cc[0] cc[2] - cc[1]^2)/(4 cc[2]^2), al -> cc[1]/(2 cc[2])}];
-      FRGAssert[\"FrequencyIntegration.rational\", FreeQ[r, be | x | al | \
-Power[_, _Rational]], r, \"internal: square roots survived\"];
-      r,
-     True, FRGAssert[\"FrequencyIntegration.degree\", False, deg, \"deg Delta \
-must be 1 or 2\"]]]];\
-\>", "Program",ExpressionUUID->"9e24ba66-3f3c-4e0c-a155-649fc1aeb8d5"],
+Cell["(* Kernel/FrequencyIntegration.wl:32-56 *)\n(* residues at the roots \
+z1, z2 of Delta(w) (upper half plane); z1,2 = I alpha +- beta, the result is \
+even in beta *)\nFrequencyIntegral[n_Integer, a_Integer, b_Integer, \
+deg_Integer] := FrequencyIntegral[n, a, b, deg] = Block[{$FRGModule = \
+\"FrequencyIntegration\"},\n   Module[{w, z1, z2, z, f1, f2, r, al, be, x, \
+num, den},\n    FRGAssert[\"FrequencyIntegration.orders\", Min[n, a, b] >= 0, \
+{n, a, b}, \"frequency and pole orders must be nonnegative\"];\n    \
+FRGAssert[\"FrequencyIntegration.degree\", MemberQ[{1, 2}, deg], deg, \"deg \
+Delta must be 1 or 2\"];\n    FRGAssert[\"FrequencyIntegration.convergence\", \
+n - deg (a + b) <= -2, {n, a, b, deg},\n     \"divergent frequency integral: \
+the integrand does not decay faster than 1/w^2\"];\n    Which[\n     a == 0, \
+0,   (* no pole in the upper half plane *)\n     deg == 1,\n      z = I \
+cc[0]/cc[1];\n      f1 = w^n/((I cc[1])^a (-I cc[1])^b (w + z)^b);\n      \
+Together[2 Pi I (D[f1, {w, a - 1}] /. w -> z)/(a - 1)!],\n     deg == 2,\n    \
+  z1 = I al + be; z2 = I al - be;\n      f1 = w^n/((-cc[2])^(a + b) (w - \
+z2)^a ((w + z1) (w + z2))^b);\n      f2 = w^n/((-cc[2])^(a + b) (w - z1)^a \
+((w + z1) (w + z2))^b);\n      r = Together[2 Pi I ((D[f1, {w, a - 1}] /. w \
+-> z1) + (D[f2, {w, a - 1}] /. w -> z2))/(a - 1)!];\n      (* make the \
+denominator even in beta, then beta^2 -> x *)\n      num = \
+Expand[Numerator[r] (Denominator[r] /. be -> -be)]; den = \
+Expand[Denominator[r] (Denominator[r] /. be -> -be)];\n      \
+FRGAssert[\"FrequencyIntegration.evenInBeta\", Expand[(num /. be -> -be) - \
+num] === 0 && Expand[(den /. be -> -be) - den] === 0, {n, a, b},\n       \
+\"internal: the residue sum is not symmetric in the two roots\"];\n      r = \
+Together[((num /. be -> Sqrt[x]) /(den /. be -> Sqrt[x])) /. {x -> (4 cc[0] \
+cc[2] - cc[1]^2)/(4 cc[2]^2), al -> cc[1]/(2 cc[2])}];\n      \
+FRGAssert[\"FrequencyIntegration.rational\", FreeQ[r, be | x | al | Power[_, \
+_Rational]], r, \"internal: square roots survived\"];\n      r]]];",
+   "Program"],
 
 Cell[TextData[{
  "The residue of a pole of order a at z is the (a",
@@ -340,7 +320,7 @@ FreeQ[Sqrt[x], Power[_, _Rational]]}\
  Background->RGBColor[
   0.91, 0.95, 1.],ExpressionUUID->"ba8037f3-2dfe-4dbc-9049-1f7e46fc0b84"],
 
-Cell["A divergent integral aborts:", "Text",ExpressionUUID->"31256a02-c243-4a82-a9da-e09ffc445428"],
+Cell[TextData[{"A divergent integral aborts:"}], "Text"],
 
 Cell["showFailure[FrequencyIntegral[2, 1, 1, 1]]", "Input",ExpressionUUID->"f00d4e5a-5681-4ca2-8a54-b36236cd8f9a"],
 
@@ -417,30 +397,12 @@ cannot make results depend on history."
 
 Cell["3. Integrating an integrand", "Section",ExpressionUUID->"31a09879-df3a-4ed7-9e04-6fc522741f2b"],
 
-Cell["\<\
-(* Kernel/FrequencyIntegration.wl:108-119 *)
-(* dispatch on monomials w^n X^a Y^b, X = 1/Delta(w), Y = 1/Delta(-w): no \
-table, nothing skipped *)
-integrate[e_, w_, deg_, cvals_] := Module[{exy, res},
-   (* one momentum only: a loop with Delta(w, q^2) and Delta(w, Q^2) needs \
-the two-family residues (review E4 of design/LOPIPELINE.md) *)
-   With[{moms = Union[Cases[e, \\[CapitalDelta][w | -w, s_] :> s, {0, \
-Infinity}]]},
-    FRGAssert[\"FrequencyIntegration.singleMomentum\", Length[moms] <= 1, moms,
-     \"Delta appears at several momenta: every pole factor would get the same \
-residue (wrong); this needs FrequencyIntegralFamilies (LO pipeline)\"]];
-   exy = e /. {\\[CapitalDelta][w, _] -> 1/xX, \\[CapitalDelta][-w, _] -> \
-1/yY};
-   FRGAssert[\"FrequencyIntegration.ready\", FreeQ[exy, \\[CapitalDelta] | \
-Derivative[__][\\[CapitalDelta]]], Cases[exy, _\\[CapitalDelta], Infinity],
-    \"integrand not ready: Delta with another argument\"];
-   res = Total[#[[2]] (FrequencyIntegral[#[[1, 1]], #[[1, 2]], #[[1, 3]], \
-deg] /. cvals) & /@ CoefficientRules[exy, {w, xX, yY}]];
-   FRGAssert[\"FrequencyIntegration.complete\", FreeQ[res, w | xX | yY | \
-\\[CapitalDelta] | Power[_, _Rational]], res, \"leftover w, Delta or radicals\
-\"];
-   res];\
-\>", "Program",ExpressionUUID->"51524724-8e2e-4607-a8ac-9e3d7b17dd8f"],
+Cell["(* Kernel/FrequencyIntegration.wl:181-184 \
+*)\nintegrate[e_, w_, deg_, cvals_, resolve_ : Identity] := Module[{res},\n   \
+res = deResidueSum[deFrequencyTerms[e, w, deg, cvals, resolve], deg, \
+cvals];\n   FRGAssert[\"FrequencyIntegration.complete\", FreeQ[res, w | xX | \
+yY | \\[CapitalDelta] | Power[_, _Rational]], res, \"leftover w, Delta or \
+radicals\"];\n   res];", "Program"],
 
 Cell[TextData[{
  StyleBox["\[CapitalDelta]",
@@ -521,191 +483,149 @@ Cell["CoefficientRules[3 w^2 x + 5 y, {w, x, y}]", "Input",
 
 Cell["4. Sampled flows", "Section",ExpressionUUID->"9ea0393c-67d9-4de6-a1f2-15c5ecd26be1"],
 
-Cell["\<\
-(* Kernel/FrequencyIntegration.wl:121-130 *)
-(* random rational point of every atom, Delta coefficients consistent with \
-the atoms, w and Delta kept *)
-samplePoint[e_, prop_, w_, seed_] := Module[{e1, syms, atoms, pt, memo},
-   e1 = e /. Join[{}, {DeltaCoefficient[m_][s_] :> \
-prop[\"DeltaCoefficients\"][s][[m + 1]],
-       Derivative[k_][DeltaCoefficient[m_]][s_] :> \
-(D[prop[\"DeltaCoefficients\"][xs][[m + 1]], {xs, k}] /. xs -> s)}] /. \
-\\[CapitalDelta] -> dd;
-   syms = DeleteCases[Union[Cases[e1, x_Symbol /; Context[x] =!= \"System`\", \
-{0, Infinity}, Heads -> False], {LoopMomentumSquared}], w];
-   pt = RandomRationalPoint[syms, seed];
-   SeedRandom[seed + 104729];
-   memo[x_] := memo[x] = RandomInteger[{2, 60}]/RandomInteger[{61, 97}];
-   e1 = e1 /. pt /. x : (Derivative[__][GammaAtom[__]][_] | GammaAtom[__][_] \
-| dsR[__] | dsCoupling[_]) :> memo[x];
-   {e1 /. dd -> \\[CapitalDelta], pt, memo}];\
-\>", "Program",ExpressionUUID->"94f2efdb-eba0-41aa-9bb3-559be4a75b60"],
+Cell["(* Kernel/FrequencyIntegration.wl:154-176 *)\n(* Dispatch individual \
+monomials when possible. A sum can decay faster than its terms. \
+*)\ndeFrequencyTerms[e_, w_, deg_, cvals_, resolve_] := Module[{exy, terms, \
+a, b, delta, numerator, bound, high},\n   (* one momentum only: a loop with \
+Delta(w, q^2) and Delta(w, Q^2) needs the two-family residues (review E4 of \
+design/LOPIPELINE.md) *)\n   With[{moms = Union[Cases[e, \\[CapitalDelta][w | \
+-w, s_] :> s, {0, Infinity}]]},\n    \
+FRGAssert[\"FrequencyIntegration.singleMomentum\", Length[moms] <= 1, moms,\n \
+    \"Delta appears at several momenta: every pole factor would get the same \
+residue (wrong); this needs FrequencyIntegralFamilies (LO pipeline)\"]];\n   \
+exy = e /. {\\[CapitalDelta][w, _] -> 1/xX, \\[CapitalDelta][-w, _] -> \
+1/yY};\n   FRGAssert[\"FrequencyIntegration.ready\", FreeQ[exy, \
+\\[CapitalDelta] | Derivative[__][\\[CapitalDelta]]], Cases[exy, \
+_\\[CapitalDelta], Infinity],\n    \"integrand not ready: Delta with another \
+argument\"];\n   terms = DeleteCases[CoefficientRules[exy, {w, xX, yY}], \
+HoldPattern[Rule[_, 0]]];\n   If[AllTrue[First /@ terms, First[#] - deg \
+Total[Rest[#]] <= -2 &], Return[terms]];\n\n   {a, b} = Max /@ \
+Transpose[Rest[First[#]] & /@ terms];\n   delta = Table[cc[m] (I w)^m, {m, 0, \
+deg}];\n   numerator = Total[Function[term, With[{powers = term[[1]]},\n      \
+  term[[2]] w^powers[[1]] (Total[delta])^(a - powers[[2]]) (Total[delta /. w \
+-> -w])^(b - powers[[3]])]] /@ terms];\n   terms = \
+CoefficientRules[Expand[numerator], {w}];\n   bound = deg (a + b) - 2;\n   (* \
+Resolve only the coefficients that must cancel to pass the decay bound. *)\n  \
+ high = Select[terms, #[[1, 1]] > bound &];\n   \
+FRGAssert[\"FrequencyIntegration.convergence\", AllTrue[high, \
+Together[resolve[Last[#] /. cvals]] === 0 &], high,\n    \"the combined \
+frequency integrand does not decay at least as fast as 1/w^2\"];\n   ({#[[1, \
+1]], a, b} -> (Last[#] /. cvals)) & /@ Select[terms, #[[1, 1]] <= bound &]];"\
+, "Program"],
 
-Cell["\<\
-(* Kernel/FrequencyIntegration.wl:132-136 *)
-sampleValue[e_, prop_, w_, deg_, seed_] := Module[{e1, pt, memo, s, cv},
-   {e1, pt, memo} = samplePoint[e, prop, w, seed];
-   s = LoopMomentumSquared /. pt;
-   cv = Thread[cc /@ Range[0, 2] -> (prop[\"DeltaCoefficients\"][s] /. x : \
-(GammaAtom[__][_]) :> memo[x])];
-   {integrate[e1, w, deg, cv], validPointQ[prop, s, cv]}];\
-\>", "Program",ExpressionUUID->"d2c07a34-db16-4073-b132-d2f04fb02c62"],
+Cell["(* Kernel/FrequencyIntegration.wl:199-206 \
+*)\ndeRationalInQ[expressions_, variables_] := With[{sampled = Alternatives \
+@@ variables},\n   Module[{rational},\n    rational[x_] := Which[\n      \
+MatchQ[x, sampled] || FreeQ[x, sampled], True,\n      Head[x] === Plus || \
+Head[x] === Times, AllTrue[List @@ x, rational],\n      MatchQ[x, Power[_, \
+_Integer]], rational[First[x]],\n      True, False];\n    \
+AllTrue[Flatten[expressions], rational]]];", "Program"],
 
-Cell["\<\
-(* Kernel/FrequencyIntegration.wl:138-139 *)
-(* the point is physical: q^2 > 0 and every root of Delta(w) in the upper \
-half plane (Propagator validity conditions) *)
-validPointQ[prop_, s_, cv_] := TrueQ[s > 0] && TrueQ[And @@ \
-(prop[\"ValidityConditions\"][s] /. DeltaCoefficient[m_][_] :> (cc[m] /. \
-cv))];\
-\>", "Program",ExpressionUUID->"f574473d-39ca-4057-96b9-27363b8e1168"],
+Cell["(* Kernel/FrequencyIntegration.wl:208-209 *)\n(* the point is \
+physical: q^2 > 0 and every root of Delta(w) in the upper half plane \
+(Propagator validity conditions) *)\nvalidPointQ[prop_, s_, cv_] := TrueQ[s > \
+0] && TrueQ[And @@ (prop[\"ValidityConditions\"][s] /. \
+DeltaCoefficient[m_][_] :> (cc[m] /. cv))];", "Program"],
 
-Cell["\<\
-(* Kernel/FrequencyIntegration.wl:141-144 *)
-(* a sample at a valid point, for values that are reported as sizes \
-(Neglected); zero tests do not need valid points *)
-validSample[e_, prop_, w_, deg_, seed_] := Module[{r},
-   Do[r = sampleValue[e, prop, w, deg, seed + 1009 j]; If[r[[2]], \
-Return[r[[1]], Module]], {j, 0, 199}];
-   FRGAssert[\"FrequencyIntegration.validPoint\", False, e, \"no random point \
-satisfies the validity conditions in 200 tries: check the signs of the ansatz\
-\"]];\
-\>", "Program",ExpressionUUID->"a8c7d66e-0262-4966-833b-7fc6a12780db"],
+Cell["(* Kernel/FrequencyIntegration.wl:211-239 *)\n(* Required zero tests \
+sample the rational residue expression away from singularities.\n   Only a \
+diagnostic magnitude requires the sampled poles to be causal. \
+*)\ndeSampleValues[terms_, prop_, regulator_, dim_, cvals_, resolve_, \
+causal_] := BlockRandom[\n  Module[{deg = prop[\"DeltaDegree\"], expressions, \
+variables, positive, couplings, usedPoints = {}, samples = {},\n    point, \
+values, cv, value, count = If[causal, 1, 3], draw},\n   expressions = \
+deShapeJets[resolve[{Last /@ terms, Last /@ cvals}], regulator[\"Shapes\"], \
+LoopMomentumSquared/regulator[\"Scale\"]^2];\n   couplings = \
+regulator[\"Couplings\"];\n   variables = Union[couplings, dsCoupling /@ \
+couplings, Cases[expressions, _deShapeJet, {0, Infinity}]];\n   positive = \
+Join[{LoopMomentumSquared, regulator[\"Scale\"]}, If[IntegerQ[dim], {}, \
+{dim}]];\n   If[! causal, \
+FRGAssert[\"FrequencyIntegration.nonRationalClosure\", \
+deRationalInQ[expressions, Join[positive, variables]],\n     First /@ terms, \
+\"a required zero test needs rational dependence on the sampled model \
+values\"]];\n   draw[n_] := RandomInteger[{2, 60}, n]/RandomInteger[{61, 97}, \
+n];\n   SeedRandom[104730];\n   Do[\n    point = Join[Thread[positive -> \
+draw[Length[positive]]],\n      Thread[variables -> RandomChoice[{-1, 1}, \
+Length[variables]] draw[Length[variables]]]];\n    If[MemberQ[usedPoints, \
+point], Continue[]];\n    values = Quiet[expressions /. point, {Power::infy, \
+Infinity::indet}];\n    If[! AllTrue[Flatten[values], deExactFiniteQ] || ! \
+AllTrue[Take[values[[2]], deg + 1], TrueQ[# != 0] &], Continue[]];\n    cv = \
+Thread[cc /@ Range[0, 2] -> values[[2]]];\n    If[causal && ! \
+validPointQ[prop, LoopMomentumSquared /. point, cv], Continue[]];\n    value \
+= Quiet[Together[deResidueSum[Thread[(First /@ terms) -> values[[1]]], deg, \
+cv]], {Power::infy, Infinity::indet}];\n    If[! deExactFiniteQ[value], \
+Continue[]];\n    AppendTo[usedPoints, point];\n    AppendTo[samples, \
+value];\n    If[Length[samples] == count, Break[]], {200}];\n   If[! causal, \
+FRGAssert[\"FrequencyIntegration.inconclusiveSamples\", Length[samples] == \
+count,\n     First /@ terms, \"could not find three distinct nonsingular \
+model points for the closure check\"]];\n   samples]];", "Program"],
 
-Cell[TextData[{
- "A flow that must vanish (Protected, DeclaredNumeric, Causality) is not \
-integrated symbolically: an exact zero is zero at every point, so three \
-random rational points prove it with the reliability of ",
- StyleBox["ExactlyZeroQ",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " (lesson 00, section 5). Every atom, ",
- StyleBox["dsR",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " and ",
- StyleBox["dsCoupling",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " gets a random value, and the coefficients of ",
- StyleBox["\[CapitalDelta]",
-  FontFamily->"Noto Sans"],
- " are computed ",
- StyleBox["from",
-  FontSlant->Italic],
- " these atoms, so that ",
- StyleBox["\[CapitalDelta]",
-  FontFamily->"Noto Sans"],
- " = det B still holds at the point."
-}], "Text",ExpressionUUID->"4983e6a7-7e77-4a9a-b7ca-773c515e5517"],
+Cell[TextData[{"A DE row can converge when its individually slow-decaying \
+terms cancel. The integrator combines the row over a common denominator \
+before checking its numerator degree. It expands high coefficients against \
+the model where atom abstraction masks cancellation."}], "Text"],
 
-Cell[TextData[{
- "A Neglected flow is reported as a size, so its point must be physical: q",
- StyleBox["\.b2",
-  FontFamily->"Noto Sans"],
- " > 0 and the validity conditions of the propagator satisfied. ",
- StyleBox["validSample",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " redraws points until one is valid."
-}], "Text",ExpressionUUID->"de003fac-c098-4900-a9d9-52db00074002"],
+Cell[TextData[{"A required zero is tested at three nonsingular exact \
+samples when the projected expression is nonzero. This test requires rational \
+dependence on the sampled quantities. A piecewise expression can vanish at \
+all samples on one branch. The entry atoms, regulator derivatives and \
+determinant use the same model data at each sample. Repeated shape calls \
+share the same exact derivative values. A diagnostic magnitude for a \
+Neglected flow requires a point with causal poles."}], "Text"],
 
-Cell[TextData[{
- StyleBox["Mathematica: Return from a loop",
-  FontWeight->Bold],
- "\n",
- StyleBox["Do[..., {j, 0, 199}]",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " is a loop; ",
- StyleBox["Return[value, Module]",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " leaves the enclosing ",
- StyleBox["Module",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " at once with that value.",
- "\n\n",
- StyleBox["validSample",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " tries up to 200 seeds and returns the first valid sample; if the loop \
-ends, the next line, a failing ",
- StyleBox["FRGAssert",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- ", runs. ",
- StyleBox["And @@ list",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " (",
- StyleBox["Apply",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- StyleBox[" (Glossary, lesson 01)",
-  FontSlant->Italic,
-  FontColor->GrayLevel[0.4]],
- ") combines a list of conditions into one."
-}], "Text",
- CellFrame->{{4, 0}, {0, 0}},
- CellFrameColor->RGBColor[0.3, 0.5, 0.85],
- Background->RGBColor[
-  0.91, 0.95, 1.],ExpressionUUID->"944620fc-5389-4bd2-bc4d-1c23f99d82fe"],
+Cell[TextData[{StyleBox["Mathematica: Return from a loop",
+      FontWeight -> Bold], "\n", StyleBox["Do[..., {j, 0, 199}]",
+      FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]], " is a loop; ",
+     StyleBox["Return[value, Module]", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     " leaves the enclosing ", StyleBox["Module",
+      FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]], " at once with that value.", "\n\n", "T\
+he sampler has a bounded search. An inconclusive required zero check fails \
+with a named assertion. An unavailable diagnostic magnitude is reported on \
+the card."}], "Text", Background -> RGBColor[0.91, 0.95, 1.],
+   CellFrame -> {{4, 0}, {0, 0}}, CellFrameColor ->
+    RGBColor[0.3, 0.5, 0.85]],
 
 Cell["5. The constructor", "Section",ExpressionUUID->"8aa207d8-9ad4-4967-9a97-8f30af2d6756"],
 
-Cell["\<\
-(* Kernel/FrequencyIntegration.wl:146-166 *)
-IntegrateFrequencies[projected_] := Block[{$FRGModule = \
-\"FrequencyIntegration\"},
-  Module[{t0 = AbsoluteTime[], prop, w, deg, res, checks = {}, warns = {}, \
-stage, symbolicC, nI},
-   validateStage[projected, \"Projection\"];
-   prop = projected[\"Loops\"][\"Propagator\"]; w = projected[\"LoopFrequency\
-\"]; deg = prop[\"DeltaDegree\"];
-   symbolicC = Thread[cc /@ Range[0, 2] -> \
-(DeltaCoefficient[#][LoopMomentumSquared] & /@ Range[0, 2])];
-   res = Function[r, Module[{t1 = AbsoluteTime[], out},
-        out = If[r[\"Class\"] === \"Declared\",
-          <|\"Value\" -> integrate[r[\"Integrand\"], w, deg, symbolicC]|>,
-          If[r[\"Class\"] === \"Neglected\",
-           <|\"Samples\" -> {validSample[r[\"Integrand\"], prop, w, deg, 1]}, \
-\"SampleValid\" -> True|>,
-           <|\"Samples\" -> Table[First[sampleValue[r[\"Integrand\"], prop, \
-w, deg, sd]], {sd, {1, 2, 3}}]|>]];
-        Join[KeyDrop[r, \"Integrand\"], out, <|\"Seconds\" -> AbsoluteTime[] \
-- t1|>]]] /@ projected[\"Integrands\"];
-   nI = Length[Select[DownValues[FrequencyIntegral], FreeQ[#, Pattern] &]];
-   AppendTo[checks, assertCheck[\"FrequencyIntegration.allIntegrated\", True, \
-Null, \"\",
-     ToString[Count[res, KeyValuePattern[\"Class\" -> \"Declared\"]]] <> \" \
-symbolic, \" <> ToString[Count[res, _?(KeyExistsQ[#, \"Samples\"] &)]] <>
-      \" sampled; no leftover w, Delta or radicals; \" <> ToString[nI] <> \" \
-distinct residue integrals\"]];
-   AppendTo[warns, infoCheck[\"INFO\", \"FrequencyIntegration.samples\", \
-\"zero tests use 3 arbitrary random points; Neglected values use one point \
-where q^2 > 0 and the validity conditions hold\"]];
-   AppendTo[warns, infoCheck[\"ASSUMPTION\", \"FrequencyIntegration.poles\", \
-\"all roots of Delta(w) in the upper half plane (Propagator validity \
-conditions)\"]];
-   stage = stampStage[<|\"Stage\" -> \"Integrated\", \"Pipeline\" -> \
-\"DerivativeExpansion\", \"Upstream\" -> {projected[\"Fingerprint\"]},
-      \"Projection\" -> projected, \"Flows\" -> res, \"Checks\" -> checks, \
-\"Warnings\" -> warns, \"Timing\" -> AbsoluteTime[] - t0|>];
-   PrintCard[stage];\
-\>", "Program",ExpressionUUID->"d59d7d53-66d5-482a-b622-f57331890c14"],
+Cell["(* Kernel/FrequencyIntegration.wl:241-263 \
+*)\nIntegrateFrequencies[projected_] := Block[{$FRGModule = \
+\"FrequencyIntegration\"},\n  Module[{t0 = AbsoluteTime[], prop, regulator, \
+dim, resolve, w, deg, res, checks = {}, warns = {}, stage, symbolicC, nI},\n  \
+ validateStage[projected, \"Projection\"];\n   prop = \
+projected[\"Loops\"][\"Propagator\"]; w = projected[\"LoopFrequency\"]; deg = \
+prop[\"DeltaDegree\"];\n   regulator = projected[\"Loops\"][\"Regulator\"]; \
+dim = projected[\"Symmetries\"][\"Dimension\"];\n   resolve[e_] := \
+deModelCoefficients[e, prop, regulator];\n   symbolicC = Thread[cc /@ \
+Range[0, 2] -> (DeltaCoefficient[#][LoopMomentumSquared] & /@ Range[0, \
+2])];\n   res = Function[r, Module[{t1 = AbsoluteTime[], out, samples, causal \
+= r[\"Class\"] === \"Neglected\"},\n        out = If[r[\"Class\"] === \
+\"Declared\",\n          <|\"Value\" -> integrate[r[\"Integrand\"], w, deg, \
+symbolicC, resolve]|>,\n          samples = If[! causal && r[\"Integrand\"] \
+=== 0, {0, 0, 0},\n            \
+deSampleValues[deFrequencyTerms[r[\"Integrand\"], w, deg, symbolicC, \
+resolve], prop, regulator, dim, symbolicC, resolve, causal]];\n          \
+If[causal, <|\"Samples\" -> samples, \"SampleValid\" -> (samples =!= {})|>, \
+<|\"Samples\" -> samples|>]];\n        Join[KeyDrop[r, \"Integrand\"], out, \
+<|\"Seconds\" -> AbsoluteTime[] - t1|>]]] /@ projected[\"Integrands\"];\n   \
+nI = Length[Select[DownValues[FrequencyIntegral], FreeQ[#, Pattern] &]];\n   \
+AppendTo[checks, assertCheck[\"FrequencyIntegration.allIntegrated\", True, \
+Null, \"\",\n     ToString[Count[res, KeyValuePattern[\"Class\" -> \
+\"Declared\"]]] <> \" symbolic, \" <> ToString[Count[res, _?(KeyExistsQ[#, \
+\"Samples\"] &)]] <>\n      \" sampled; no leftover w, Delta or radicals; \" \
+<> ToString[nI] <> \" distinct residue integrals\"]];\n   AppendTo[warns, \
+infoCheck[\"INFO\", \"FrequencyIntegration.samples\", \"required zeros are \
+literal or checked at three consistent model points. Neglected magnitudes use \
+a causal point when available\"]];\n   AppendTo[warns, \
+infoCheck[\"ASSUMPTION\", \"FrequencyIntegration.poles\", \"all roots of \
+Delta(w) in the upper half plane (Propagator validity conditions)\"]];\n   \
+stage = stampStage[<|\"Stage\" -> \"Integrated\", \"Pipeline\" -> \
+\"DerivativeExpansion\", \"Upstream\" -> {projected[\"Fingerprint\"]},\n      \
+\"Projection\" -> projected, \"Flows\" -> res, \"Checks\" -> checks, \
+\"Warnings\" -> warns, \"Timing\" -> AbsoluteTime[] - t0|>];\n   \
+PrintCard[stage];", "Program"],
 
 Cell[TextData[{
  StyleBox["Join[KeyDrop[r, \"Integrand\"], out, <|\"Seconds\" -> ...|>]",
@@ -729,27 +649,14 @@ took; ",
  ")."
 }], "Text",ExpressionUUID->"476e5cca-012c-491e-8207-a7f2e7fbd546"],
 
-Cell[TextData[{
- StyleBox["Why it's built this way: Symbolic where needed, sampled where \
-enough",
-  FontWeight->Bold],
- "\n\n",
- "Only the Declared flows become equations, so only they are integrated \
-symbolically. The others only have to be shown zero, or measured; doing that \
-at exact random points is faster by orders of magnitude and loses nothing: a \
-zero test at random rationals is as reliable as a symbolic simplification, \
-and much more so than ",
- StyleBox["Simplify",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " on large expressions. The card says how it was done (the INFO line), so \
-that a reader knows what \"0\" means."
-}], "Text",
- CellFrame->{{4, 0}, {0, 0}},
- CellFrameColor->GrayLevel[0.55],
- Background->RGBColor[
-  0.93, 0.93, 0.93],ExpressionUUID->"4df867bd-cc99-4452-a44c-c25de49d4d4b"],
+Cell[TextData[
+    {StyleBox[
+      "Why it's built this way: Symbolic where needed, sampled where enough",
+      FontWeight -> Bold], "\n\n", "Only the Declared flows become equations. \
+The remaining rows use exact samples. These checks can find counterexamples \
+to a declared zero without expanding every row symbolically."}], "Text",
+   Background -> RGBColor[0.93, 0.93, 0.93], CellFrame -> {{4, 0}, {0, 0}},
+   CellFrameColor -> GrayLevel[0.55]],
 
 Cell["Exercises", "Section",ExpressionUUID->"7c286d51-fdb6-4856-9cc4-01ce7e8542d5"],
 
@@ -958,79 +865,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 104, 0, 70, "Title",ExpressionUUID->"1c1e1422-a4c4-4b62-9cc3-720b54e75ac4"],
-Cell[661, 22, 1541, 57, 70, "Text",ExpressionUUID->"6beaff7a-b675-4bb5-a86a-7672ed5324a5"],
-Cell[2205, 81, 843, 24, 70, "Text",ExpressionUUID->"93404eb7-de51-48b5-9919-5fe672cf81a9"],
-Cell[3051, 107, 240, 4, 70, "Input",ExpressionUUID->"a65279f7-7b2a-4d38-9532-f1d8a3fa09ac"],
-Cell[3294, 113, 85, 0, 70, "Section",ExpressionUUID->"cb9da4db-e964-4cf0-94a5-3eb4b38088c4"],
-Cell[3382, 115, 117, 0, 70, "Input",ExpressionUUID->"480a9d9f-c39c-46cd-9687-8c81a1d55697"],
-Cell[3502, 117, 111, 0, 70, "Input",ExpressionUUID->"02d60a4e-76d6-46b2-8c55-0d94193ca62e"],
-Cell[3616, 119, 111, 0, 70, "Input",ExpressionUUID->"11b9a7b5-d253-4239-acaf-88676284802c"],
-Cell[3730, 121, 420, 8, 70, "Text",ExpressionUUID->"b3458125-a8ab-4806-bfbc-f8324345e380"],
-Cell[4153, 131, 102, 0, 70, "Section",ExpressionUUID->"8ac8c45b-d123-43ea-8288-e329f39be720"],
-Cell[4258, 133, 1958, 37, 70, "Program",ExpressionUUID->"9e24ba66-3f3c-4e0c-a155-649fc1aeb8d5"],
-Cell[6219, 172, 1569, 58, 70, "Text",ExpressionUUID->"97d8fcf4-95f5-48db-957d-a0da7cd52a0f"],
-Cell[7791, 232, 142, 2, 70, "Input",ExpressionUUID->"fb21abce-24ae-461b-861b-8401a0442e68"],
-Cell[7936, 236, 489, 16, 70, "Text",ExpressionUUID->"75b15747-9237-4226-b62d-d65e7f8c4a90"],
-Cell[8428, 254, 245, 4, 70, "Input",ExpressionUUID->"311bb558-97cb-4f9b-80c9-19c5a0b6a945"],
-Cell[8676, 260, 2102, 71, 70, "Text",ExpressionUUID->"2e5b7d97-7ac6-4d10-82d2-025b0221c7ad"],
-Cell[10781, 333, 301, 7, 70, "Input",ExpressionUUID->"ba8037f3-2dfe-4dbc-9049-1f7e46fc0b84"],
-Cell[11085, 342, 99, 0, 70, "Text",ExpressionUUID->"31256a02-c243-4a82-a9da-e09ffc445428"],
-Cell[11187, 344, 114, 0, 70, "Input",ExpressionUUID->"f00d4e5a-5681-4ca2-8a54-b36236cd8f9a"],
-Cell[11304, 346, 1547, 43, 70, "Text",ExpressionUUID->"24af0df5-6214-4d45-b237-90baff19e780"],
-Cell[12854, 391, 261, 6, 70, "Input",ExpressionUUID->"7493b43b-91a0-410f-8e06-95e9445e1481"],
-Cell[13118, 399, 810, 16, 70, "Text",ExpressionUUID->"55ec28e2-b09c-4403-948e-216a5e8f9763"],
-Cell[13931, 417, 101, 0, 70, "Section",ExpressionUUID->"31a09879-df3a-4ed7-9e04-6fc522741f2b"],
-Cell[14035, 419, 1337, 23, 70, "Program",ExpressionUUID->"51524724-8e2e-4607-a8ac-9e3d7b17dd8f"],
-Cell[15375, 444, 647, 25, 70, "Text",ExpressionUUID->"e3637e13-ced7-4cff-a076-88b13a690791"],
-Cell[16025, 471, 1353, 42, 70, "Text",ExpressionUUID->"1eee1e95-a0aa-4935-af7d-02a1560bdf89"],
-Cell[17381, 515, 229, 4, 70, "Input",ExpressionUUID->"6071ae2c-ae17-4708-b73f-76f2b9edfcbf"],
-Cell[17613, 521, 90, 0, 70, "Section",ExpressionUUID->"9ea0393c-67d9-4de6-a1f2-15c5ecd26be1"],
-Cell[17706, 523, 999, 18, 70, "Program",ExpressionUUID->"94f2efdb-eba0-41aa-9bb3-559be4a75b60"],
-Cell[18708, 543, 453, 8, 70, "Program",ExpressionUUID->"d2c07a34-db16-4073-b132-d2f04fb02c62"],
-Cell[19164, 553, 393, 7, 70, "Program",ExpressionUUID->"f574473d-39ca-4057-96b9-27363b8e1168"],
-Cell[19560, 562, 575, 10, 70, "Program",ExpressionUUID->"a8c7d66e-0262-4966-833b-7fc6a12780db"],
-Cell[20138, 574, 1010, 28, 70, "Text",ExpressionUUID->"4983e6a7-7e77-4a9a-b7ca-773c515e5517"],
-Cell[21151, 604, 440, 10, 70, "Text",ExpressionUUID->"de003fac-c098-4900-a9d9-52db00074002"],
-Cell[21594, 616, 1523, 48, 70, "Text",ExpressionUUID->"944620fc-5389-4bd2-bc4d-1c23f99d82fe"],
-Cell[23120, 666, 92, 0, 70, "Section",ExpressionUUID->"8aa207d8-9ad4-4967-9a97-8f30af2d6756"],
-Cell[23215, 668, 2243, 39, 70, "Program",ExpressionUUID->"d59d7d53-66d5-482a-b622-f57331890c14"],
-Cell[25461, 709, 718, 20, 70, "Text",ExpressionUUID->"476e5cca-012c-491e-8207-a7f2e7fbd546"],
-Cell[26182, 731, 880, 20, 70, "Text",ExpressionUUID->"4df867bd-cc99-4452-a44c-c25de49d4d4b"],
-Cell[27065, 753, 83, 0, 70, "Section",ExpressionUUID->"7c286d51-fdb6-4856-9cc4-01ce7e8542d5"],
-Cell[27151, 755, 104, 0, 70, "Subsection",ExpressionUUID->"854d8f7c-6cbe-442c-b187-e16473163b32"],
-Cell[27258, 757, 929, 37, 70, "Text",ExpressionUUID->"6b9b2713-c494-41be-83b9-f09431b7433c"],
-Cell[CellGroupData[{
-Cell[28212, 798, 88, 0, 70, "Subsubsection",ExpressionUUID->"1380d7ad-c848-435e-989f-4b195b609fe7"],
-Cell[28303, 800, 1105, 49, 70, "Text",ExpressionUUID->"4275d164-5737-4635-a390-59cd28621b9a"],
-Cell[29411, 851, 101, 0, 70, "Input",ExpressionUUID->"acdda1d0-24f2-4b9c-9a49-f9be7454688b"]
-}, Closed]],
-Cell[29527, 854, 114, 0, 70, "Subsection",ExpressionUUID->"3909417f-b436-481a-80a9-273642c974be"],
-Cell[29644, 856, 1024, 43, 70, "Text",ExpressionUUID->"5d76e525-d414-422c-85e8-6bc878a84c5b"],
-Cell[CellGroupData[{
-Cell[30693, 903, 88, 0, 70, "Subsubsection",ExpressionUUID->"268bd0d1-c5fc-4324-9b6d-7c27e27d15da"],
-Cell[30784, 905, 294, 5, 70, "Input",ExpressionUUID->"492d485f-eab6-48b8-9bd8-da688935afdd"]
-}, Closed]],
-Cell[31093, 913, 110, 0, 70, "Subsection",ExpressionUUID->"ff2bea28-903a-4877-b6b8-96927b479c00"],
-Cell[31206, 915, 557, 17, 70, "Text",ExpressionUUID->"2654b870-07d1-425e-8acc-d3dfd9bd4b05"],
-Cell[CellGroupData[{
-Cell[31788, 936, 88, 0, 70, "Subsubsection",ExpressionUUID->"e5fa1e2a-635e-4fad-9ddd-93ae3398b31b"],
-Cell[31879, 938, 178, 3, 70, "Input",ExpressionUUID->"2d9c8605-5520-4e06-99a3-fef6b475ef97"],
-Cell[32060, 943, 343, 9, 70, "Text",ExpressionUUID->"785ffb9a-4320-414c-8a11-111402a3d789"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

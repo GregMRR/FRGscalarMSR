@@ -6,7 +6,7 @@
 
 BeginPackage["FRGscalarMSR`", {"FRGscalarMSR`Internal`"}];
 
-BuildPropagator::usage = "BuildPropagator[vertices, regulator] inverts Gamma2 + R in abstract entry atoms and returns the \"Propagator\" stage.";
+BuildPropagator::usage = "BuildPropagator[vertices, regulator] inverts Gamma2 + R in abstract entry atoms and returns the \"Propagator\" stage. The coefficients of (I w)^m must be real. The explicit and abstract mixed-block determinants must have the same frequency degree, 1 or 2.";
 GammaAtom::usage = "GammaAtom[a, b, m][s] is the coefficient of (I w)^m in (Gamma2 + R)_ab(w) at q^2 = s, for a before b in field order \
 (the (b, a) entry is the same polynomial at -w). Kept abstract until the end (primer rule 1).";
 \[CapitalDelta]::usage = "\[CapitalDelta][w, s] = det of the (phi, phibar) block of Gamma2 + R at frequency w, q^2 = s: \
@@ -26,8 +26,8 @@ SetAttributes[{GammaAtom, \[CapitalDelta], DeltaCoefficient}, Protected];
 adjugate[m_] := If[Length[m] == 1, {{1}}, Transpose[Table[(-1)^(i + j) Det[Drop[m, {i}, {j}]], {i, Length[m]}, {j, Length[m]}]]];
 
 BuildPropagator[vertices_, regulator_] := Block[{$FRGModule = "Propagator"},
-  Module[{t0 = AbsoluteTime[], fields, theory, phis, bars, n, nf, pos, g2, rm, full, atoms = {}, atomVals = <||>, abs, iphi, ibar, B, Bm, C,
-    detB, deg, cs, G, checks = {}, warns = {}, stage, valid, explanation, ex},
+  Module[{t0 = AbsoluteTime[], fields, theory, phis, bars, n, nf, pos, g2, rm, full, coefficients, atoms = {}, atomVals = <||>, abs, iphi, ibar, B, C,
+    detB, explicitCoefficients, explicitDegree, deg, cs, G, checks = {}, warns = {}, stage, valid, explanation, ex},
    validateStage[vertices, "Vertices"]; validateStage[regulator, "Regulator"];
    FRGAssert["Propagator.sameAnsatz", regulator["Upstream"] === vertices["Upstream"], {regulator["Upstream"], vertices["Upstream"]},
     "the regulator and the vertices were built from different ansatz stages"];
@@ -39,17 +39,18 @@ BuildPropagator[vertices_, regulator_] := Block[{$FRGModule = "Propagator"},
    rm = RegulatorMatrix[regulator, ss];
    full = Expand[g2 + rm];
    FRGAssert["Propagator.polynomial", AllTrue[Flatten[full], PolynomialQ[#, ww] &], full, "Gamma2 + R must be polynomial in w"];
+   coefficients = Map[MapIndexed[Expand[#1 / I^(First[#2] - 1)] &, CoefficientList[#, ww]] &, full, {2}];
+   AppendTo[checks, assertCheck["Propagator.atomsReal", FreeQ[coefficients, _Complex], coefficients,
+     "the coefficients of (I w)^m must be real (no explicit I in the ansatz or the regulator)", "all entry coefficients are real"]];
 
    (* abstract atoms: coefficient of (I w)^m of entry (a, b), a <= b; numbers stay numbers *)
    abs = Table[Module[{i0 = Min[i, j], j0 = Max[i, j], e, a, b},
-      a = fields[[i0]]; b = fields[[j0]]; e = full[[i0, j0]];
-      Sum[Module[{c = Expand[Coefficient[e, ww, m] / I^m]},
+      a = fields[[i0]]; b = fields[[j0]]; e = coefficients[[i0, j0]];
+      Total[Table[With[{c = e[[m + 1]]},
         Which[c === 0, 0, NumericQ[c], c,
          True, (If[! KeyExistsQ[atomVals, GammaAtom[a, b, m]], atomVals[GammaAtom[a, b, m]] = Function[Evaluate[{ss}], Evaluate[c]]];
-          GammaAtom[a, b, m][ss])] (I If[i <= j, 1, -1] ww)^m], {m, 0, Exponent[e, ww]}]], {i, nf}, {j, nf}];
+          GammaAtom[a, b, m][ss])] (I If[i <= j, 1, -1] ww)^m], {m, 0, Length[e] - 1}]]], {i, nf}, {j, nf}];
    atoms = Keys[atomVals];
-   AppendTo[checks, assertCheck["Propagator.atomsReal", FreeQ[(#[ss] & /@ Values[atomVals]), Complex], atomVals,
-     "the coefficients of (I w)^m must be real (no explicit I in the ansatz or the regulator)", ToString[Length[atoms]] <> " real entry atoms"]];
    AppendTo[checks, assertCheck["Propagator.atomForm", ExactlyZeroQ[Flatten[abs /. (h : GammaAtom[__])[x_] :> atomVals[h][x]] - Flatten[full]] // TrueQ,
      abs, "internal: the atom form does not reproduce Gamma2 + R", "atom form = Gamma2 + R"]];
 
@@ -61,8 +62,16 @@ BuildPropagator[vertices_, regulator_] := Block[{$FRGModule = "Propagator"},
    C = abs[[ibar, ibar]];                              (* noise block *)
    detB = Expand[Det[B[ww]]];
    deg = Exponent[detB, ww];
+   (* Exact leading-coefficient checks catch cancellations between related mixed-block entries. *)
+   explicitCoefficients = CoefficientList[Expand[Det[full[[iphi, ibar]]]], ww];
+   explicitDegree = SelectFirst[Reverse[Range[0, Length[explicitCoefficients] - 1]],
+     Together[explicitCoefficients[[# + 1]]] =!= 0 &, -Infinity];
+   AppendTo[checks, assertCheck["Propagator.deltaDegreeMatch", explicitDegree === deg,
+     <|"ExplicitDegree" -> explicitDegree, "AbstractDegree" -> deg|>,
+     "frequency degree changes when the mixed-block entries become independent atoms: this determinant is unsupported",
+     "explicit and abstract mixed-block determinants have the same frequency degree"]];
    AppendTo[checks, assertCheck["Propagator.deltaDegree", 1 <= deg <= 2, deg,
-     If[deg == 0, "Delta(w) does not depend on w: the frequency integrals diverge (is a dt term missing?)",
+     If[deg < 1, "Delta(w) is zero or independent of w: no causal frequency integral (is a dt term missing?)",
       "deg_w Delta = " <> ToString[deg] <> " > 2: not supported in v1 (future extension, docs/STATUS.md)"],
      "deg_w Delta = " <> ToString[deg]]];
    cs = Table[Expand[Coefficient[detB, ww, m] / I^m], {m, 0, 2}];

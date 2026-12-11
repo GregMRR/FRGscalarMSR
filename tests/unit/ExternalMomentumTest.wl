@@ -67,7 +67,7 @@ test["KPZ NLO: LO stages carry no NLO key (unchanged LO stage, design/NLOPIPELIN
   {KeyExistsQ[kpzloEquations, "Approximation"], kpzlamnloEquations["Approximation"], kpzlamnloEquations["ExternalFrequency"]}, {False, "NLO", w}];
 test["KPZ NLO + f_lambda: card", Complement[kpzlamnloEquations["Checks"][[All, "Check"]], kpzlamEquations["Checks"][[All, "Check"]]],
   Sort[{"ExternalMomentum.nloLimit", "ExternalMomentum.nloNoiseEven", "ExternalMomentum.nloWardAllFrequencies", "ExternalMomentum.nloDividedOrders",
-    "ExternalMomentum.nloZeroEntries"}]];
+    "ExternalMomentum.nloEvenForOddOnly", "ExternalMomentum.nloZeroEntries"}]];
 test["KPZ NLO + f_lambda: rows depend on w, EtaIntegrand as LO, IntegrandLO = the LO row",
   {AllTrue[kpzlamnloEquations["Equations"], ! FreeQ[#Integrand, w] &],
    kpzlamnloEquations["Equations"][[All, "EtaIntegrand"]] === kpzlamEquations["Equations"][[All, "EtaIntegrand"]],
@@ -76,6 +76,10 @@ test["KPZ NLO + f_lambda: rows depend on w, EtaIntegrand as LO, IntegrandLO = th
 test["KPZ NLO (f_lambda = 1): the odd part of Gamma(hbar, h) is dropped at the Protected i w entry (INFO)",
   MemberQ[kpznloEquations["Warnings"][[All, "Check"]], "ExternalMomentum.wardNeglectedNLO"], True];
 expectFail["NLO: \"ExternalFrequency\" must be True or False", BuildLOEquations[kpzloLoops, kpzloSymmetries, "ExternalFrequency" -> 1], "ExternalMomentum.options"];
+expectFail["NLO: a misspelled frequency option fails", BuildLOEquations[kpzloLoops, kpzloSymmetries, "ExternalFrequence" -> True], "ExternalMomentum.options"];
+Block[{w = 0},
+  expectFail["NLO: a global value of w cannot erase the external frequency",
+    BuildLOEquations[kpzloLoops, kpzloSymmetries, "ExternalFrequency" -> True], "ExternalMomentum.transport"]];
 (* every NLO check fires on input that breaks it; the all-w checks get rows that vanish at w = 0 (a w = 0-only test would pass them) *)
 nloEquationsOf[th_, dens_, cps_, funcs_, tags_List, regs_List] := Module[{an, sy, ve, re, pr, lo},
    an = DefineAnsatz[th, "Density" -> dens, "Couplings" -> cps, "Functions" -> funcs]; sy = DeclareSymmetries[an, Sequence @@ tags];
@@ -84,10 +88,47 @@ nloEquationsOf[th_, dens_, cps_, funcs_, tags_List, regs_List] := Module[{an, sy
    BuildLOEquations[lo, sy, "ExternalFrequency" -> True]];
 expectFail["NLO: KPZ without the Protected i w tag: the odd part of Gamma(hbar, h) flows and no function carries it (zero at w = 0)",
   nloEquationsOf[emTheory, kpzloDensity, {nuk, lamk, Dk}, {fD -> Dk, fnu -> nuk}, Drop[kpzloTags, 1], kpzloRegs], "ExternalMomentum.nloNoiseEven"];
+expectFail["NLO: a coupling named w collides with the external frequency",
+  nloEquationsOf[emTheory, kpzloDensity /. lamk -> w, {nuk, w, Dk}, {fD -> Dk, fnu -> nuk}, kpzloTags /. lamk -> w, kpzloRegs],
+  "ExternalMomentum.transport"];
+emP2LamDensity = -fn[flam, hbar] dt[lap[h]] - nuk hbar fn[fnu, lap[h]] - lamk/2 hbar (grad[h].grad[h]) - Dk hbar fn[fD, hbar];
+expectFail["LO: a reference-1 function cannot multiply i w p^2",
+  loEquationsOf[emTheory, emP2LamDensity, {nuk, lamk, Dk}, {fnu -> nuk, fD -> Dk, flam -> 1}, kpzloTags, kpzloRegs],
+  "ExternalMomentum.unitReference"];
+expectFail["NLO: a reference-1 function cannot multiply i w p^2",
+  nloEquationsOf[emTheory, emP2LamDensity, {nuk, lamk, Dk}, {fnu -> nuk, fD -> Dk, flam -> 1}, kpzloTags, kpzloRegs],
+  "ExternalMomentum.unitReference"];
+
+(* The mixed pair has an odd function only. Its quartic vertex contributes an even tadpole at finite external frequency. *)
+{emOddLoops, emOddSym} = quiet[Module[{th, an, ve, re, prop, sy},
+   th = DefineTheory["Scalars" -> {hh, jj}, "Dimension" -> Dim];
+   an = DefineAnsatz[th, "Density" -> hhbar (dt[hh] - nh fn[fhh, lap[hh]]) + jjbar (dt[jj] - nj fn[fj, lap[jj]]) +
+      jjbar dt[fn[fhj, hh]] - dj jjbar fn[fnoise, jjbar] + gg dt[lap[jjbar]] dt[lap[hh]] jj^2,
+    "Couplings" -> {nh, nj, dj, gg}, "Functions" -> {fhh -> nh, fj -> nj, fhj -> 1, fnoise -> dj}];
+   sy = DeclareSymmetries[an, Protected[_, "Frequency" -> 1, "Momentum" -> 0, "Reason" -> "odd part vanishes at p = 0"],
+    Neglected[{hh, jjbar}, "Reason" -> "an entry tag cannot drop part of a declared row"]];
+   ve = BuildVertices[an];
+   re = DefineRegulator[an, {jjbar, jjbar} -> -2 dj rn[q^2/k^2], "Shapes" -> {rn}];
+   prop = BuildPropagator[ve, re];
+   {BuildLoopIntegrands[ve, prop, re], sy}]];
+test["NLO: direct frequency integral of the even tadpole is nonzero",
+  Module[{omega, qv, pv, prop, x},
+   {omega, qv} = LoopVariables[emOddLoops]; prop = emOddLoops["Propagator"];
+   x = Together[LoopIntegrand[emOddLoops, {hh, jjbar}, 3/10, pv] /. DeltaRules[prop] /. AtomRules[prop] /.
+     {scal[qv, qv] -> 4, scal[pv, pv] -> 1, scal[pv, qv] -> 0, nh -> 1, nj -> 1, gg -> 1, dj -> 1, k -> 1,
+      (fhh | fj | fhj | fnoise | rn)[_] -> 1, dsR[jjbar, jjbar] -> 1}];
+   Integrate[x, {omega, -Infinity, Infinity}]],
+  -9/800];
+expectFail["NLO: the unrepresented even part of an odd-only pair fails despite a whole-entry Neglected tag",
+  BuildLOEquations[emOddLoops, emOddSym, "ExternalFrequency" -> True], "ExternalMomentum.nloEvenForOddOnly"];
+
 expectFail["NLO: a row 2x its LO row (independent of w)", FRGscalarMSR`Private`nloCheckLimit[{<|"Function" -> fD, "Integrand" -> 2 q^2 w^0, "IntegrandLO" -> q^2|>}, w],
   "ExternalMomentum.nloLimit"];
 expectFail["NLO: an (I w)^1 row w^2 q^2 at p = 0 (zero at w = 0)", FRGscalarMSR`Private`nloCheckAtZero["ExternalMomentum.nloWardAllFrequencies",
    {<|"Function" -> flam, "Undivided" -> w^2 q^2|>}, p, "", ""], "ExternalMomentum.nloWardAllFrequencies"];
+test["NLO: the zero-momentum Ward check applies the loop normalization at symbolic w",
+  FRGscalarMSR`Private`nloCheckAtZero["ExternalMomentum.nloWardAllFrequencies",
+    {<|"Function" -> flam, "Undivided" -> (flam[p^2] - 1) w^2|>}, p, "", "", {flam[0] -> 1}]["Status"], "PASS"];
 expectFail["NLO: a row divided by p^2 with p^0 order w^2 q^2 (zero at w = 0)", FRGscalarMSR`Private`nloCheckAtZero["ExternalMomentum.nloDividedOrders",
    {<|"Function" -> fnu, "Undivided" -> w^2 q^2 + p^2|>}, p, "", ""], "ExternalMomentum.nloDividedOrders"];
 expectFail["NLO: an entry outside the ansatz equal to w^2 (zero at w = 0)", FRGscalarMSR`Private`nloCheckZeroEntries[{{h, h} -> w^2 q^2}],

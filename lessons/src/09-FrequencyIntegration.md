@@ -81,14 +81,14 @@ CoefficientRules[3 w^2 x + 5 y, {w, x, y}]
 
 ## 4. Sampled flows
 
-@quote Kernel/FrequencyIntegration.wl samplePoint sampleValue validPointQ validSample
+@quote Kernel/FrequencyIntegration.wl deFrequencyTerms deRationalInQ deSampleValues validPointQ
 
-A flow that must vanish (Protected, DeclaredNumeric, Causality) is not integrated symbolically: an exact zero is zero at every point, so three random rational points prove it with the reliability of `ExactlyZeroQ` (lesson 00, section 5). Every atom, `dsR` and `dsCoupling` gets a random value, and the coefficients of Δ are computed *from* these atoms, so that Δ = det B still holds at the point.
+A DE row can converge when its individually slow-decaying terms cancel. The integrator combines the row over a common denominator before checking its numerator degree. It expands high coefficients against the model where atom abstraction masks cancellation.
 
-A Neglected flow is reported as a size, so its point must be physical: q² > 0 and the validity conditions of the propagator satisfied. `validSample` redraws points until one is valid.
+A required zero is tested at three nonsingular exact samples when the projected expression is nonzero. This test requires rational dependence on the sampled quantities. A piecewise expression can vanish at all samples on one branch. The entry atoms, regulator derivatives and determinant use the same model data at each sample. Repeated shape calls share the same exact derivative values. A diagnostic magnitude for a Neglected flow requires a point with causal poles.
 
 :::mma Return from a loop | `Do[..., {j, 0, 199}]` is a loop; `Return[value, Module]` leaves the enclosing `Module` at once with that value.
-`validSample` tries up to 200 seeds and returns the first valid sample; if the loop ends, the next line, a failing `FRGAssert`, runs. `And @@ list` ([[Apply]]) combines a list of conditions into one.
+The sampler has a bounded search. An inconclusive required zero check fails with a named assertion. An unavailable diagnostic magnitude is reported on the card.
 :::
 
 ## 5. The constructor
@@ -98,7 +98,7 @@ A Neglected flow is reported as a size, so its point must be physical: q² > 0 a
 `Join[KeyDrop[r, "Integrand"], out, <|"Seconds" -> ...|>]` replaces the integrand of each record by its result and adds the time it took; `Join` merges associations ([[Association]]).
 
 :::why Symbolic where needed, sampled where enough
-Only the Declared flows become equations, so only they are integrated symbolically. The others only have to be shown zero, or measured; doing that at exact random points is faster by orders of magnitude and loses nothing: a zero test at random rationals is as reliable as a symbolic simplification, and much more so than `Simplify` on large expressions. The card says how it was done (the INFO line), so that a reader knows what "0" means.
+Only the Declared flows become equations. The remaining rows use exact samples. These checks can find counterexamples to a declared zero without expanding every row symbolically.
 :::
 
 ## Exercises

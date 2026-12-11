@@ -39,6 +39,18 @@ dimsKPZ = quiet[DeriveDimensions[dimKPZ, "References" -> {nuk -> "nu", Dk -> "D"
 test["KPZ: [lambda] = k^(1-d/2) nu^(3/2) D^(-1/2)", quiet[CheckDimensions[dimsKPZ, <|lamk -> k^(1 - Dim/2) nuk^(3/2) Dk^(-1/2), "Frequency" -> k^2 nuk|>]],
   {lamk, "Frequency"}];
 test["KPZ: g = lambda^2 D/nu^3 scales as k^(2-d)", PowerExpand[quiet[DimensionOf[dimsKPZ, lamk]]^2 Dk/nuk^3], k^(2 - Dim)];
+test["DeriveDimensions preserves the caller's seeded random stream",
+  BlockRandom[SeedRandom[1234]; DeriveDimensions[dimKPZ, "References" -> {nuk -> "nu", Dk -> "D"}]; RandomInteger[10^6]],
+  BlockRandom[SeedRandom[1234]; RandomInteger[10^6]]];
+Block[{alamk = alias},
+  expectFail["a generated coupling name cannot evaluate to another symbol",
+    DeriveDimensions[dimKPZ, "References" -> {nuk -> "nu", Dk -> "D"}], "Dimensions.names"]];
+Block[{etanu = alias},
+  expectFail["a generated eta name cannot evaluate to another symbol",
+    DeriveDimensions[dimKPZ, "References" -> {nuk -> "nu", Dk -> "D"}], "Dimensions.names"]];
+Block[{k = alias},
+  expectFail["the default scale k cannot evaluate to another symbol",
+    DeriveDimensions[dimKPZ, "References" -> {nuk -> "nu", Dk -> "D"}], "Dimensions.scale"]];
 
 (* 2D jac term (README example), declared d = 2 *)
 dimJacTheory = quiet[DefineTheory["Scalars" -> {H, Psi}, "Dimension" -> FixedDimension[2]]];

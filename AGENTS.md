@@ -1,4 +1,4 @@
-<!-- verified: fc0bf56 2026-12-10 -->
+<!-- verified: 1483644 2026-12-11 -->
 # FRGscalarMSR
 Mathematica library: an MSR ansatz for Γ_k of N scalars → checked one-loop Wetterich flow equations (derivative expansion) →
 dimensionless β functions → FlowRG (Julia) equations file. Second pipeline (LO): couplings that are functions of p² (`fn[f, X]`) →
@@ -34,7 +34,8 @@ NLO, functions of (ϖ, p) with `BuildLOEquations[…, "ExternalFrequency" -> Tru
 - `design/` - decision records with their adversarial reviews: `FRGDESIGN.md` (v1), `LEVICIVITA.md` (`jac`), `ADIMENSIONAL.md`
   (dimensions, export), `MOMENTUMPROJECTION.md` (p^{2n} projection, any n), `CAUSALITY.md` (causal-pole conditions exported as
   `causal_poles`), `LOPIPELINE.md` (functions of p², BMWflow export), `LOFLAMBDA.md` (reference-1 functions at iω and in vertices, ∂/∂(iν)
-  flows, contract v3), `NLOPIPELINE.md` (external frequency in the loop, shifted pole family, contract v4); `design/reviews/`.
+  flows, contract v3), `NLOPIPELINE.md` (external frequency in the loop, shifted pole family, contract v4), `REPAIRPLAN.md`
+  (correctness repairs and their acceptance checks); `design/reviews/`.
 - `docs/handoff/` - specs for work in other repos (FlowRG: `MUST_FIX`, `D2<shape>`; BMWflow: `BMWflow_LO.md`, the LO contract).
 - `tests/reference/` - shared pipeline setups (`ShallowWaterSetup.wl`, `KPZSetup.wl`, `KPZLOSetup.wl`, `KPZNLOSetup.wl`), `JuliaRoundTrip.wl`,
   `PythonRoundTrip.wl`, `DEBaseline.wl` (DE content hashes, checked by `tests/acceptance/DEBaseline.wl`), `OldProjection.wl`
@@ -83,8 +84,7 @@ NLO, functions of (ϖ, p) with `BuildLOEquations[…, "ExternalFrequency" -> Tru
   `--compile=min -O0` (`$juliaFlags` in `tests/reference/JuliaRoundTrip.wl`).
 - Regulator prefactors may contain reference couplings only (`AdimensionalEquations` aborts otherwise); a model with independent
   diffusion constants in two sectors' regulators hits this (`design/ADIMENSIONAL.md` §4).
-- The checkouts are in `~/sources/` (FRGscalarMSR, FlowRG.jl, BMWflow); they were in `~/Physics/Sources/`, which no longer
-  exists, but some notebook and run headers may still name it. FlowRG: set `FLOWRG_PATH`. BMWflow: found at `~/sources/BMWflow`, or `BMWFLOW_PATH`; its
-  tests need its `.venv` (scipy, numba, pytest; not installed for /usr/bin/python3).
+- The checkouts are in `~/sources/`. Tests look for FlowRG at `~/sources/FlowRG` or `FLOWRG_PATH` and BMWflow at
+  `~/sources/BMWflow` or `BMWFLOW_PATH`. BMWflow tests use its `.venv` (scipy, numba, pytest).
 - Stage fingerprints are not reproducible between kernel sessions: compare stage contents (`===` on rows), not fingerprints,
   across runs (design/NLOPIPELINE.md §6).

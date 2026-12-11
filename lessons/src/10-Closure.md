@@ -46,7 +46,7 @@ The library cannot derive Ward identities; you declare them. What it can do is t
 
 ## 3. The neglected flows
 
-@region Kernel/Closure.wl | (* neglected flows: reported, not asserted *) | not a bound (" <> #Reason <> ")"]] & /@ neg];
+@region Kernel/Closure.wl | (* neglected flows: reported, not asserted *) | at one causal sample
 
 @quote Kernel/Closure.wl monomialString numString recordString
 

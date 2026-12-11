@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     38263,        960]
-NotebookOptionsPosition[     32184,        881]
-NotebookOutlinePosition[     32521,        896]
-CellTagsIndexPosition[     32478,        893]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 06 - Symmetries", "Title",ExpressionUUID->"75ddcc9c-3754-4718-a702-0796b94f0938"],
@@ -335,41 +324,34 @@ Cell[TextData[{
  " drops the pattern."
 }], "Text",ExpressionUUID->"b8fadb68-2578-4b45-aff3-be48b0fe060a"],
 
-Cell["\<\
-(* Kernel/Symmetries.wl:45-66 *)
-DeclareSymmetries[ansatz_, args___] := Block[{$FRGModule = \"Symmetries\"},
-  Module[{t0 = AbsoluteTime[], theory, fields, phis, pos, opts, trunc, mf, \
-mp, tags, prot, negl, nonren, v, g2, pairs, cls, checks = {}, warns = {},
-    used = {}, stage, cps, bad, declOutside},
-   validateStage[ansatz, \"Ansatz\"];
-   theory = ansatz[\"Theory\"]; fields = theory[\"Fields\"]; phis = \
-theory[\"Scalars\"]; cps = ansatz[\"Couplings\"];
-   pos[a_] := First[FirstPosition[fields, a]];
-   opts = Cases[{args}, (Rule | RuleDelayed)[_String, _]];
-   tags = Complement[{args}, opts];
-   If[ansatz[\"Pipeline\"] === \"LO\", Return[declareSymmetriesLO[ansatz, \
-tags, opts, t0], Module]];
-   FRGAssert[\"Symmetries.arguments\", AllTrue[tags, MatchQ[#, _Protected | \
-_Neglected | _NonRenormalised] &] && MatchQ[opts, {\"TruncationOrders\" -> _}],
-    Select[{args}, ! MatchQ[#, _Protected | _Neglected | _NonRenormalised | (\
-\"TruncationOrders\" -> _)] &],
-    \"arguments: Protected[...], Neglected[...], NonRenormalised[...] and \
+Cell["(* Kernel/Symmetries.wl:42-63 \
+*)\nDeclareSymmetries[ansatz_, args___] := Block[{$FRGModule = \
+\"Symmetries\"},\n  Module[{t0 = AbsoluteTime[], theory, fields, phis, pos, \
+opts, trunc, mf, mp, tags, prot, negl, nonren, v, g2, pairs, cls, checks = \
+{}, warns = {},\n    used = {}, stage, cps, bad, declOutside, \
+coefficients},\n   validateStage[ansatz, \"Ansatz\"];\n   theory = \
+ansatz[\"Theory\"]; fields = theory[\"Fields\"]; phis = theory[\"Scalars\"]; \
+cps = ansatz[\"Couplings\"];\n   pos[a_] := First[FirstPosition[fields, \
+a]];\n   opts = Cases[{args}, (Rule | RuleDelayed)[_String, _]];\n   tags = \
+Complement[{args}, opts];\n   If[ansatz[\"Pipeline\"] === \"LO\", \
+Return[declareSymmetriesLO[ansatz, tags, opts, t0], Module]];\n   \
+FRGAssert[\"Symmetries.arguments\", AllTrue[tags, MatchQ[#, _Protected | \
+_Neglected | _NonRenormalised] &] && MatchQ[opts, {\"TruncationOrders\" -> \
+_}],\n    Select[{args}, ! MatchQ[#, _Protected | _Neglected | \
+_NonRenormalised | (\"TruncationOrders\" -> _)] &],\n    \"arguments: \
+Protected[...], Neglected[...], NonRenormalised[...] and \
 \\\"TruncationOrders\\\" -> <|\\\"Frequency\\\" -> mf, \\\"Momentum\\\" -> \
-mp|> (required)\"];
-   trunc = Lookup[opts, \"TruncationOrders\"];
-   FRGAssert[\"Symmetries.truncationOrders\", AssociationQ[trunc] && \
+mp|> (required)\"];\n   trunc = Lookup[opts, \"TruncationOrders\"];\n   \
+FRGAssert[\"Symmetries.truncationOrders\", AssociationQ[trunc] && \
 Sort[Keys[trunc]] === {\"Frequency\", \"Momentum\"} && AllTrue[Values[trunc], \
-IntegerQ[#] && # >= 0 &],
-    trunc, \"\\\"TruncationOrders\\\" -> <|\\\"Frequency\\\" -> 2, \
-\\\"Momentum\\\" -> 1|> (non-negative integers)\"];
-   {mf, mp} = {trunc[\"Frequency\"], trunc[\"Momentum\"]};
-   AppendTo[checks, assertCheck[\"Symmetries.truncation\", True, mp, \"\",
-     \"truncation: (I w)^\" <> ToString[mf] <> \", (q^2)^\" <> ToString[mp]]];
-
-   prot = tagRecord[#, \"Protected\"] & /@ Cases[tags, _Protected];
-   negl = tagRecord[#, \"Neglected\"] & /@ Cases[tags, _Neglected];
-   nonren = Cases[tags, _NonRenormalised];\
-\>", "Program",ExpressionUUID->"fa6cc5e4-ac09-4b17-83fd-5adea0e84acc"],
+IntegerQ[#] && # >= 0 &],\n    trunc, \"\\\"TruncationOrders\\\" -> \
+<|\\\"Frequency\\\" -> 2, \\\"Momentum\\\" -> 1|> (non-negative \
+integers)\"];\n   {mf, mp} = {trunc[\"Frequency\"], trunc[\"Momentum\"]};\n   \
+AppendTo[checks, assertCheck[\"Symmetries.truncation\", True, mp, \"\",\n     \
+\"truncation: (I w)^\" <> ToString[mf] <> \", (q^2)^\" <> ToString[mp]]];\n\n \
+  prot = tagRecord[#, \"Protected\"] & /@ Cases[tags, _Protected];\n   negl = \
+tagRecord[#, \"Neglected\"] & /@ Cases[tags, _Neglected];\n   nonren = \
+Cases[tags, _NonRenormalised];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Multiple assignment",
@@ -407,88 +389,61 @@ Cell[TextData[{
 
 Cell["4. Classifying every monomial", "Section",ExpressionUUID->"41903737-d814-4662-8fb9-4488590284e6"],
 
-Cell["\<\
-(* Kernel/Symmetries.wl:70-91 *)
-   (* Gamma_k coefficients (regulator off) from the vertices; silent: \
-BuildVertices prints its own table *)
-   v = Block[{Print}, BuildVertices[ansatz]];
-   pairs = Select[Tuples[fields, 2], pos[#[[1]]] <= pos[#[[2]]] &];
-   cls = Flatten[Table[Module[{a = pr[[1]], b = pr[[2]], e, coef, cl, reason, \
-pt, nt},
-       e = VertexValue[v, {a, b}, {{nu, p}}];
-       coef = gammaCoefficient[e, nu, p, m, n];
-       pt = Select[prot, tagMatchQ[#, {a, b}, m, n] &]; nt = Select[negl, \
-tagMatchQ[#, {a, b}, m, n] &];
-       {cl, reason} = Which[
-         ! IntersectingQ[{a, b}, theory[\"ResponseFields\"]], {\"Causality\", \
-\"Gamma_{phi phi} = 0 (causality); its flow is checked to vanish\"},
-         a === b && OddQ[m], {\"Structure\", \"Gamma2_aa(w) = Gamma2_aa(-w): \
-odd powers of w vanish identically\"},
-         coef =!= 0 && ! NumericQ[coef] && pt =!= {}, \
-FRGAssert[\"Symmetries.contradiction\", False, {{a, b}, m, n, coef, pt[[All, \
-\"Tag\"]]},
-           \"this monomial carries a coupling of the ansatz and is also \
-Protected (its flow would have to vanish): drop the tag or the coupling\"],
-         pt =!= {}, (used = Join[used, pt[[All, \"Tag\"]]]; {\"Protected\", \
-First[pt][\"Reason\"]}),
-         coef =!= 0 && NumericQ[coef], {\"DeclaredNumeric\", \"numeric \
+Cell["(* Kernel/Symmetries.wl:67-88 *)\n   (* Gamma_k coefficients \
+(regulator off) from the vertices; silent: BuildVertices prints its own table \
+*)\n   v = Block[{Print}, BuildVertices[ansatz]];\n   pairs = \
+Select[Tuples[fields, 2], pos[#[[1]]] <= pos[#[[2]]] &];\n   \
+coefficients[pr_] := coefficients[pr] = \
+Association[CoefficientRules[VertexValue[v, pr, {{nu, p}}] /. scal[p, p] -> \
+pp2, {nu, pp2}]];\n   cls = Flatten[Table[Module[{a = pr[[1]], b = pr[[2]], \
+coef, cl, reason, pt, nt},\n       coef = Expand[Lookup[coefficients[pr], \
+Key[{m, n}], 0]/I^m];\n       pt = Select[prot, tagMatchQ[#, {a, b}, m, n] \
+&]; nt = Select[negl, tagMatchQ[#, {a, b}, m, n] &];\n       {cl, reason} = \
+Which[\n         ! IntersectingQ[{a, b}, theory[\"ResponseFields\"]], \
+{\"Causality\", \"Gamma_{phi phi} = 0 (causality); its flow is checked to \
+vanish\"},\n         a === b && OddQ[m], {\"Structure\", \"Gamma2_aa(w) = \
+Gamma2_aa(-w): odd powers of w vanish identically\"},\n         coef =!= 0 && \
+! NumericQ[coef] && pt =!= {}, FRGAssert[\"Symmetries.contradiction\", False, \
+{{a, b}, m, n, coef, pt[[All, \"Tag\"]]},\n           \"this monomial carries \
+a coupling of the ansatz and is also Protected (its flow would have to \
+vanish): drop the tag or the coupling\"],\n         pt =!= {}, (used = \
+Join[used, pt[[All, \"Tag\"]]]; {\"Protected\", First[pt][\"Reason\"]}),\n    \
+     coef =!= 0 && NumericQ[coef], {\"DeclaredNumeric\", \"numeric \
 coefficient \" <> ToString[coef] <> \" in the ansatz: its flow must \
-vanish\"},
-         coef =!= 0, {\"Declared\", \"flow equation for \" <> inputForm[coef]},
-         nt =!= {}, (used = Join[used, nt[[All, \"Tag\"]]]; {\"Neglected\", \
-First[nt][\"Reason\"]}),
-         True, {\"Untagged\", \"\"}];
-       <|\"Pair\" -> {a, b}, \"Frequency\" -> m, \"Momentum\" -> n, \"Class\" \
--> cl, \"GammaK\" -> coef, \"Reason\" -> reason|>],
-      {pr, pairs}, {m, 0, mf}, {n, 0, mp}], 2];
-   bad = Select[cls, #Class === \"Untagged\" &];
-   AppendTo[checks, assertCheck[\"Symmetries.allTagged\", bad === {}, {#Pair, \
-\"(I w)^\" <> ToString[#Frequency], \"(q^2)^\" <> ToString[#Momentum]} & /@ \
-bad,
-     \"every monomial up to the truncation orders must be declared in the \
-ansatz, Protected or Neglected\", ToString[Length[cls]] <> \" monomials \
-classified\"]];\
-\>", "Program",ExpressionUUID->"d090e9f7-449c-4a24-9c95-df3660df8aa5"],
+vanish\"},\n         coef =!= 0, {\"Declared\", \"flow equation for \" <> \
+inputForm[coef]},\n         nt =!= {}, (used = Join[used, nt[[All, \
+\"Tag\"]]]; {\"Neglected\", First[nt][\"Reason\"]}),\n         True, \
+{\"Untagged\", \"\"}];\n       <|\"Pair\" -> {a, b}, \"Frequency\" -> m, \
+\"Momentum\" -> n, \"Class\" -> cl, \"GammaK\" -> coef, \"Reason\" -> \
+reason|>],\n      {pr, pairs}, {m, 0, mf}, {n, 0, mp}], 2];\n   bad = \
+Select[cls, #Class === \"Untagged\" &];\n   AppendTo[checks, \
+assertCheck[\"Symmetries.allTagged\", bad === {}, {#Pair, \"(I w)^\" <> \
+ToString[#Frequency], \"(q^2)^\" <> ToString[#Momentum]} & /@ bad,\n     \
+\"every monomial up to the truncation orders must be declared in the ansatz, \
+Protected or Neglected\", ToString[Length[cls]] <> \" monomials \
+classified\"]];", "Program"],
 
-Cell["\<\
-(* Kernel/Symmetries.wl:42-43 *)
-(* coefficient of (I nu)^m (p^2)^n in a Gamma2 entry written with scal[p, p] *)
-gammaCoefficient[e_, nu_, p_, m_, n_] := \
-Expand[Coefficient[Coefficient[Expand[e /. scal[p, p] -> pp2], pp2, n], nu, \
-m]/I^m];\
-\>", "Program",ExpressionUUID->"e37e9a64-4a4d-467d-b559-1c69b4fb7d72"],
+Cell["(* Kernel/Symmetries.wl:67-72 *)\n   (* \
+Gamma_k coefficients (regulator off) from the vertices; silent: BuildVertices \
+prints its own table *)\n   v = Block[{Print}, BuildVertices[ansatz]];\n   \
+pairs = Select[Tuples[fields, 2], pos[#[[1]]] <= pos[#[[2]]] &];\n   \
+coefficients[pr_] := coefficients[pr] = \
+Association[CoefficientRules[VertexValue[v, pr, {{nu, p}}] /. scal[p, p] -> \
+pp2, {nu, pp2}]];\n   cls = Flatten[Table[Module[{a = pr[[1]], b = pr[[2]], \
+coef, cl, reason, pt, nt},\n       coef = Expand[Lookup[coefficients[pr], \
+Key[{m, n}], 0]/I^m];", "Program"],
 
-Cell[TextData[{
- "The module rebuilds the vertices itself, silently (",
- StyleBox["Block[{Print}, BuildVertices[ansatz]]",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- "): it needs the coefficients of ",
- StyleBox["\[CapitalGamma]",
-  FontFamily->"Noto Sans"],
- "_k (without regulator), and taking them from its own ansatz input avoids a \
-second stage argument that could come from a different ansatz. ",
- StyleBox["gammaCoefficient",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " extracts the coefficient of (i",
- StyleBox["\[Nu]",
-  FontFamily->"Noto Sans"],
- ")^m (p",
- StyleBox["\.b2",
-  FontFamily->"Noto Sans"],
- ")^n with two nested ",
- StyleBox["Coefficient and Exponent",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- StyleBox[" (Glossary, lesson 05)",
-  FontSlant->Italic,
-  FontColor->GrayLevel[0.4]],
- "."
-}], "Text",ExpressionUUID->"bd3a609a-34bf-4957-8310-0d00808ee582"],
+Cell[TextData[
+    {"The module rebuilds the vertices from the supplied ansatz. It uses ",
+     StyleBox["CoefficientRules", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     " to enumerate the nonzero coefficients in ",
+     StyleBox["\[Nu]", FontFamily -> "Noto Sans"], " and p",
+     StyleBox["\262", FontFamily -> "Noto Sans"], ". For each coefficient it \
+divides by i^m to obtain the coefficient of (i", StyleBox["\[Nu]",
+      FontFamily -> "Noto Sans"], ")^m (p", StyleBox["\262",
+      FontFamily -> "Noto Sans"], ")^n. The same coefficient table lets the \
+module detect every term outside the requested truncation."}], "Text"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Iterators that depend on each other",
@@ -654,34 +609,24 @@ an untagged monomial forces every truncation decision to be written down."
 
 Cell["5. Checks on the declaration as a whole", "Section",ExpressionUUID->"b2866233-503e-4806-95f9-958fe6af67ad"],
 
-Cell["\<\
-(* Kernel/Symmetries.wl:93-101 *)
-   (* declared monomials of the ansatz beyond the truncation orders would be \
-silently ignored *)
-   declOutside = Select[Flatten[Table[{pr, m, n}, {pr, pairs}, {m, 0, 2 mf + \
-4}, {n, 0, Max[2, Max[ansatz[\"Monomials\"][[All, \"MomentumOrder\"]]]/2]}], \
-2],
-     (#[[2]] > mf || #[[3]] > mp) && gammaCoefficient[VertexValue[v, #[[1]], \
-{{nu, p}}], nu, p, #[[2]], #[[3]]] =!= 0 &];
-   AppendTo[checks, assertCheck[\"Symmetries.truncationCoversAnsatz\", \
-declOutside === {}, declOutside,
-     \"the ansatz contains Gamma2 monomials beyond \\\"TruncationOrders\\\": \
-raise the orders\", \"the truncation contains every monomial of the ansatz\"]];
+Cell["(* Kernel/Symmetries.wl:90-98 *)\n   (* declared monomials of the \
+ansatz beyond the truncation orders would be silently ignored *)\n   \
+declOutside = Flatten[Function[pr, Map[Prepend[#, pr] &,\n        \
+Select[Keys[coefficients[pr]], #[[1]] > mf || #[[2]] > mp &]]] /@ pairs, \
+1];\n   AppendTo[checks, assertCheck[\"Symmetries.truncationCoversAnsatz\", \
+declOutside === {}, declOutside,\n     \"the ansatz contains Gamma2 monomials \
+beyond \\\"TruncationOrders\\\": raise the orders\", \"the truncation \
+contains every monomial of the ansatz\"]];\n\n   Scan[If[! MemberQ[used, \
+#Tag], AppendTo[warns, infoCheck[\"WARN\", \"Symmetries.unusedTag\", \
+inputForm[#Tag] <> \" matches no monomial (precedence)\"]]] &, Join[prot, \
+negl]];\n   warns = Join[warns, infoCheck[\"ASSUMPTION\", \
+\"NonRenormalised[\" <> ToString[#[[1]]] <> \"]\", #[[2, 2]] <> \" (not \
+checkable in v1: needs d_s Gamma3)\"] & /@ nonren];\n   AppendTo[warns, \
+infoCheck[\"ASSUMPTION\", \"Symmetries.wardIdentities\", \"Protected tags are \
+user-declared Ward identities, not derived\"]];", "Program"],
 
-   Scan[If[! MemberQ[used, #Tag], AppendTo[warns, infoCheck[\"WARN\", \
-\"Symmetries.unusedTag\", inputForm[#Tag] <> \" matches no monomial \
-(precedence)\"]]] &, Join[prot, negl]];
-   warns = Join[warns, infoCheck[\"ASSUMPTION\", \"NonRenormalised[\" <> \
-ToString[#[[1]]] <> \"]\", #[[2, 2]] <> \" (not checkable in v1: needs d_s \
-Gamma3)\"] & /@ nonren];
-   AppendTo[warns, infoCheck[\"ASSUMPTION\", \"Symmetries.wardIdentities\", \
-\"Protected tags are user-declared Ward identities, not derived\"]];\
-\>", "Program",ExpressionUUID->"00a7d300-dc60-40ae-86e0-fd0b3a8274e7"],
-
-Cell["\<\
-A truncation lower than the ansatz would silently drop a coupling's equation:\
-\
-\>", "Text",ExpressionUUID->"0b5c244d-e1bd-4b02-b503-f49a27b426fb"],
+Cell[TextData[{"A truncation lower than the ansatz would silently drop a \
+coupling's equation:"}], "Text"],
 
 Cell["\<\
 showFailure[DeclareSymmetries[ansatz, Neglected[_, \"Reason\" -> \"rest\"], \
@@ -705,22 +650,18 @@ declared Ward identities."
 
 Cell["6. The table", "Section",ExpressionUUID->"ac02760b-fb0d-4687-9097-2ab03dca4b65"],
 
-Cell["\<\
-(* Kernel/Symmetries.wl:136-142 *)
-ShowClassification[s_Association] := Module[{rows},
-   rows = {ToString[#Pair], \"(I w)^\" <> ToString[#Frequency] <> \" (q^2)^\" \
-<> ToString[#Momentum], #Class,
-       If[#GammaK === 0, \"\", inputForm[#GammaK]], #Reason} & /@ \
-s[\"Classification\"];
-   Print[\"Monomial classification (Gamma2_ab, a before b in field order; \
-precedence Protected > declared > Neglected):\"];
-   Print[If[$FrontEnd === Null,
-     StringRiffle[StringRiffle[MapThread[StringPadRight, {#, {18, 16, 16, 18, \
+Cell["(* Kernel/Symmetries.wl:133-139 *)\nShowClassification[s_Association] \
+:= Module[{rows},\n   rows = {ToString[#Pair], \"(I w)^\" <> \
+ToString[#Frequency] <> \" (q^2)^\" <> ToString[#Momentum], #Class,\n       \
+If[#GammaK === 0, \"\", inputForm[#GammaK]], #Reason} & /@ \
+s[\"Classification\"];\n   Print[\"Monomial classification (Gamma2_ab, a \
+before b in field order; precedence Protected > declared > Neglected):\"];\n  \
+ Print[If[$FrontEnd === Null,\n     \
+StringRiffle[StringRiffle[MapThread[StringPadRight, {#, {18, 16, 16, 18, \
 1}}], \" | \"] & /@ Prepend[rows, {\"pair\", \"monomial\", \"class\", \
-\"Gamma_k coeff.\", \"reason\"}], \"\\n\"],
-     Grid[Prepend[rows, {\"pair\", \"monomial\", \"class\", \"Gamma_k \
-coeff.\", \"reason\"}], Frame -> All, Alignment -> Left]]]];\
-\>", "Program",ExpressionUUID->"a340a3c7-7a3a-4522-9423-a32925475db7"],
+\"Gamma_k coeff.\", \"reason\"}], \"\\n\"],\n     Grid[Prepend[rows, \
+{\"pair\", \"monomial\", \"class\", \"Gamma_k coeff.\", \"reason\"}], Frame \
+-> All, Alignment -> Left]]]];", "Program"],
 
 Cell[TextData[{
  "The same structure as ",
@@ -755,47 +696,25 @@ Cell[TextData[{
  " not among them?"
 }], "Text",ExpressionUUID->"4436433b-59d5-4054-b334-87e3438756a1"],
 
-Cell[CellGroupData[{
-
-Cell["Solution", "Subsubsection",ExpressionUUID->"bb291e11-8a84-4433-bdbc-06e969ed6a2a"],
-
-Cell["\<\
-showFailure[DeclareSymmetries[ansatz, Protected[{hbar, h}, \"Frequency\" -> \
-1, \"Momentum\" -> 0, \"Reason\" -> \"Galilean\"],
-  Protected[{h, hbar}, \"Frequency\" -> 0, \"Momentum\" -> 0, \"Reason\" -> \
+Cell[CellGroupData[{Cell["Solution", "Subsubsection"],
+     Cell["showFailure[DeclareSymmetries[ansatz, Protected[{hbar, h}, \
+\"Frequency\" -> 1, \"Momentum\" -> 0, \"Reason\" -> \"Galilean\"],\n  \
+Protected[{h, hbar}, \"Frequency\" -> 0, \"Momentum\" -> 0, \"Reason\" -> \
 \"shift\"], \"TruncationOrders\" -> <|\"Frequency\" -> 2, \"Momentum\" -> \
-1|>]]\
-\>", "Input",ExpressionUUID->"265931ba-3609-41be-8dc8-9e49d5b6e6cf"],
-
-Cell[TextData[{
- "The six (i",
- StyleBox["\[Omega]",
-  FontFamily->"Noto Sans"],
- ")^m (q",
- StyleBox["\.b2",
-  FontFamily->"Noto Sans"],
- ")^n of ",
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- "h and ",
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- " that are neither declared nor protected. The ",
- StyleBox["{h, h}",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " entries are classified as Causality before any tag is looked at, and the \
-odd powers of ",
- StyleBox["{hbar, hbar}",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " as Structure."
-}], "Text",ExpressionUUID->"16eea0ae-8bcf-4f56-98bd-072215a3d0e5"]
-}, Closed]],
+1|>]]", "Input"], Cell[TextData[{"The six (i", StyleBox["\[Omega]",
+         FontFamily -> "Noto Sans"], ")^m (q", StyleBox["\262",
+         FontFamily -> "Noto Sans"], ")^n of ", StyleBox["h\:0304",
+         FontFamily -> "Noto Sans"], "h and ", StyleBox["h\:0304",
+         FontFamily -> "Noto Sans"], "", StyleBox["h\:0304",
+         FontFamily -> "Noto Sans"],
+        " that are neither declared nor protected. The ",
+        StyleBox["{h, h}", FontFamily -> "Source Code Pro",
+         FontColor -> RGBColor[0.6, 0.12, 0.1], Background ->
+          GrayLevel[0.92]], " entries are classified as Causality before any \
+tag is looked at, and the odd powers of ", StyleBox["{hbar, hbar}",
+         FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12,
+           0.1], Background -> GrayLevel[0.92]], " as Structure."}],
+      "Text"]}, Closed]],
 
 Cell["Exercise: Precedence", "Subsection",ExpressionUUID->"ee6dbf77-95ba-4508-87ca-c8565a46afe6"],
 
@@ -884,86 +803,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 94, 0, 70, "Title",ExpressionUUID->"75ddcc9c-3754-4718-a702-0796b94f0938"],
-Cell[651, 22, 725, 19, 70, "Text",ExpressionUUID->"22f3f6d5-6b9b-4036-a255-27020acc39ce"],
-Cell[1379, 43, 994, 30, 70, "Text",ExpressionUUID->"4b2f082d-2b2c-415b-abf5-5d5409ae5e3d"],
-Cell[2376, 75, 233, 4, 70, "Input",ExpressionUUID->"df069ad1-610b-4270-bd92-752827020ef5"],
-Cell[2612, 81, 85, 0, 70, "Section",ExpressionUUID->"c375901a-02c4-473e-bfab-2554821c12a5"],
-Cell[2700, 83, 810, 31, 70, "Text",ExpressionUUID->"e7b1d806-1318-4947-9215-f65214149835"],
-Cell[3513, 116, 528, 9, 70, "Input",ExpressionUUID->"a3b8ebb2-2615-4d1e-91f8-f042cef1d107"],
-Cell[4044, 127, 288, 8, 70, "Text",ExpressionUUID->"2cee2bfa-9c01-4c03-9f97-8fc96cd4a6ec"],
-Cell[4335, 137, 145, 2, 70, "Input",ExpressionUUID->"a3fffd24-d3d7-4848-881a-7e54633ae3f0"],
-Cell[4483, 141, 97, 0, 70, "Section",ExpressionUUID->"4a13fb09-98de-4713-b695-aef2f24af60a"],
-Cell[4583, 143, 513, 9, 70, "Program",ExpressionUUID->"927044eb-4f94-4ef3-83b4-26d73fb4b7c1"],
-Cell[5099, 154, 285, 5, 70, "Program",ExpressionUUID->"428f7735-7fc2-4b40-b279-85a5a1b5e15b"],
-Cell[5387, 161, 1297, 40, 70, "Text",ExpressionUUID->"ce795d79-bb9e-4e23-a07a-c4e9ec4a63d5"],
-Cell[6687, 203, 126, 0, 70, "Input",ExpressionUUID->"3345ec86-8406-4dbf-b3eb-664251e57a88"],
-Cell[6816, 205, 1000, 24, 70, "Text",ExpressionUUID->"e355e7fa-c98d-4445-9009-b43568e18013"],
-Cell[7819, 231, 93, 0, 70, "Section",ExpressionUUID->"e0cc6605-b201-41ba-8943-bffffe6644f2"],
-Cell[7915, 233, 248, 6, 70, "Program",ExpressionUUID->"99e6e183-b212-4b2c-bbec-484b8ec8ca53"],
-Cell[8166, 241, 185, 3, 70, "Program",ExpressionUUID->"8d990af8-d6aa-4ad3-927c-9cb287d3e738"],
-Cell[8354, 246, 788, 14, 70, "Program",ExpressionUUID->"9d131b56-b21e-43f1-afb7-2da55c8e3ae7"],
-Cell[9145, 262, 253, 4, 70, "Program",ExpressionUUID->"98d8ce61-47ea-484b-bf3c-d3733caffe05"],
-Cell[9401, 268, 2126, 67, 70, "Text",ExpressionUUID->"b8fadb68-2578-4b45-aff3-be48b0fe060a"],
-Cell[11530, 337, 1970, 34, 70, "Program",ExpressionUUID->"fa6cc5e4-ac09-4b17-83fd-5adea0e84acc"],
-Cell[13503, 373, 1070, 32, 70, "Text",ExpressionUUID->"7337cc65-27db-44ed-95b3-9981108335da"],
-Cell[14576, 407, 103, 0, 70, "Section",ExpressionUUID->"41903737-d814-4662-8fb9-4488590284e6"],
-Cell[14682, 409, 2257, 41, 70, "Program",ExpressionUUID->"d090e9f7-449c-4a24-9c95-df3660df8aa5"],
-Cell[16942, 452, 324, 6, 70, "Program",ExpressionUUID->"e37e9a64-4a4d-467d-b559-1c69b4fb7d72"],
-Cell[17269, 460, 1065, 30, 70, "Text",ExpressionUUID->"bd3a609a-34bf-4957-8310-0d00808ee582"],
-Cell[18337, 492, 1360, 37, 70, "Text",ExpressionUUID->"d59d9fa5-e71f-4c48-b4c0-7c492bfcd2d8"],
-Cell[19700, 531, 269, 6, 70, "Input",ExpressionUUID->"f8e7086c-e9b3-49a1-9097-b3cfd3669a5f"],
-Cell[19972, 539, 352, 10, 70, "Text",ExpressionUUID->"6f83d923-ee5d-4fa5-9098-78df5ca23693"],
-Cell[20327, 551, 347, 10, 70, "Item",ExpressionUUID->"cd36bdf0-816c-4abc-b7da-912c9c91aeba"],
-Cell[20677, 563, 482, 16, 70, "Item",ExpressionUUID->"9d5dc60c-8856-4655-9d27-88debad7917e"],
-Cell[21162, 581, 240, 5, 70, "Item",ExpressionUUID->"108ca171-1b68-424b-9121-d9c051ce5b51"],
-Cell[21405, 588, 264, 7, 70, "Item",ExpressionUUID->"1c4e603f-5c2a-48cd-a360-758bd8486955"],
-Cell[21672, 597, 185, 4, 70, "Item",ExpressionUUID->"d2e73f48-895d-43c1-b324-5c7af74027cf"],
-Cell[21860, 603, 354, 12, 70, "Item",ExpressionUUID->"9316232b-16e7-40e6-8838-e30c6fccf546"],
-Cell[22217, 617, 319, 5, 70, "Input",ExpressionUUID->"d28c05a2-714c-41dd-b5db-ec7516c45e0a"],
-Cell[22539, 624, 1130, 28, 70, "Text",ExpressionUUID->"d609c120-11cf-42ca-8332-86e0245e6a15"],
-Cell[23672, 654, 113, 0, 70, "Section",ExpressionUUID->"b2866233-503e-4806-95f9-958fe6af67ad"],
-Cell[23788, 656, 1272, 22, 70, "Program",ExpressionUUID->"00a7d300-dc60-40ae-86e0-fd0b3a8274e7"],
-Cell[25063, 680, 158, 3, 70, "Text",ExpressionUUID->"0b5c244d-e1bd-4b02-b503-f49a27b426fb"],
-Cell[25224, 685, 225, 3, 70, "Input",ExpressionUUID->"7c527d75-495d-435b-96d2-b99cd16cdd96"],
-Cell[25452, 690, 591, 13, 70, "Text",ExpressionUUID->"3199dfc9-793a-45e6-abdc-c4aaf774aec2"],
-Cell[26046, 705, 86, 0, 70, "Section",ExpressionUUID->"ac02760b-fb0d-4687-9097-2ab03dca4b65"],
-Cell[26135, 707, 858, 15, 70, "Program",ExpressionUUID->"a340a3c7-7a3a-4522-9423-a32925475db7"],
-Cell[26996, 724, 427, 12, 70, "Text",ExpressionUUID->"8b7e0ce6-d72d-4a2a-95d3-b76b6afd94fd"],
-Cell[27426, 738, 83, 0, 70, "Section",ExpressionUUID->"0e9e23a1-8460-4e10-a47d-4de07cdb1a19"],
-Cell[27512, 740, 108, 0, 70, "Subsection",ExpressionUUID->"f2be1f39-3de5-44fd-9d70-988d0861616c"],
-Cell[27623, 742, 484, 13, 70, "Text",ExpressionUUID->"4436433b-59d5-4054-b334-87e3438756a1"],
-Cell[CellGroupData[{
-Cell[28132, 759, 88, 0, 70, "Subsubsection",ExpressionUUID->"bb291e11-8a84-4433-bdbc-06e969ed6a2a"],
-Cell[28223, 761, 368, 6, 70, "Input",ExpressionUUID->"265931ba-3609-41be-8dc8-9e49d5b6e6cf"],
-Cell[28594, 769, 792, 27, 70, "Text",ExpressionUUID->"16eea0ae-8bcf-4f56-98bd-072215a3d0e5"]
-}, Closed]],
-Cell[29401, 799, 97, 0, 70, "Subsection",ExpressionUUID->"ee6dbf77-95ba-4508-87ca-c8565a46afe6"],
-Cell[29501, 801, 520, 13, 70, "Text",ExpressionUUID->"ee914108-d282-485a-bd0f-0349dfcab762"],
-Cell[CellGroupData[{
-Cell[30046, 818, 88, 0, 70, "Subsubsection",ExpressionUUID->"7db3c6b6-bceb-404e-83a9-95282e0fa394"],
-Cell[30137, 820, 605, 11, 70, "Input",ExpressionUUID->"3109f968-bdc5-4bbf-8438-dfa757c498c3"],
-Cell[30745, 833, 629, 23, 70, "Text",ExpressionUUID->"07e07d7c-c81f-4ceb-a811-e8bfc4f3727b"]
-}, Closed]],
-Cell[31389, 859, 111, 0, 70, "Subsection",ExpressionUUID->"8f7c00d6-61a2-4504-98ff-811a5744ee9f"],
-Cell[31503, 861, 321, 8, 70, "Text",ExpressionUUID->"cef321df-9aa3-420a-a63e-27ae108f0679"],
-Cell[CellGroupData[{
-Cell[31849, 873, 88, 0, 70, "Subsubsection",ExpressionUUID->"ab360836-ef4a-4448-be1b-6d3846648d1e"],
-Cell[31940, 875, 228, 3, 70, "Input",ExpressionUUID->"d8064f66-45d9-464b-97ce-54c04e67432b"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

@@ -34,6 +34,18 @@ test["KPZ adim: d = 1 fixed point g* = 6/5", Together[kpzAdimBracket /. {dd -> 1
 Get[FileNameJoin[{testRoot, "reference", "JuliaRoundTrip.wl"}]];
 Scan[juliaRoundTrip["KPZ" <> ToString[#] <> "D", kpzAdim, #] &, {1, 2, 3}];
 
+Module[{renamed, blocked = CreateTemporary[]},
+   renamed[c_] := quiet[AdimensionalEquations[kpzEquations, DeriveDimensions[kpzAnsatz,
+      "References" -> {nuk -> "nu", Dk -> "D"}, "Names" -> <|lamk -> c|>]]];
+   With[{adim = renamed[juliaPi]},
+     juliaRoundTrip["KPZ Julia identifier 1", adim, 2, 17];
+     juliaRoundTrip["KPZ Julia identifier 2", adim, 2, 29]];
+   expectFail["a coupling cannot shadow the Julia pi constant", ExportJulia[renamed[pi], "Dimension" -> 2,
+      "File" -> FileNameJoin[{$roundTripDir, "pi", "Equations2D.jl"}]], "JuliaExport.identifiers"];
+   expectFail["Julia export cannot write beneath a regular file", ExportJulia[kpzAdim, "Dimension" -> 2,
+      "File" -> FileNameJoin[{blocked, "Equations2D.jl"}]], "JuliaExport.write"];
+   DeleteFile[blocked]];
+
 (* causal_poles in the file; omitted (INFO) when no condition is left *)
 kpzCPFile = quiet[ExportJulia[kpzAdim, "Dimension" -> 2, "File" -> FileNameJoin[{$roundTripDir, "KPZcausal", "Equations2D.jl"}]]];
 test["KPZ export: causal_poles(couplings..., aq) written", StringContainsQ[Import[kpzCPFile, "Text"],

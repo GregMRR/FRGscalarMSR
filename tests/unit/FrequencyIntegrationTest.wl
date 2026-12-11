@@ -17,6 +17,9 @@ With[{c = {5/3, 2/7, 0}},
   Do[test["deg 1 I" <> ToString[nab] <> " = NIntegrate", Abs[N[FrequencyIntegral[Sequence @@ nab, 1] /. cRule @@ c, 30] - numI[Sequence @@ nab, c]] < 10^-12, True],
    {nab, {{0, 1, 1}, {1, 2, 1}, {0, 2, 2}}}]];
 expectFail["divergent integral aborts", FrequencyIntegral[4, 1, 1, 2], "FrequencyIntegration.convergence"];
+expectFail["a negative numerator order introduces an unhandled pole at zero", FrequencyIntegral[-2, 1, 1, 1], "FrequencyIntegration.orders"];
+expectFail["the family integral also requires a polynomial numerator",
+  FrequencyIntegralFamilies[-2, {{1, 0, 1}, {0, 1, 1}}], "FrequencyIntegration.orders"];
 
 (* two pole families, Delta at q and at Q = p + q, external frequency 0 (LO, design/LOPIPELINE.md step 4) *)
 famC = FrequencyIntegralC;
@@ -36,6 +39,43 @@ Do[test["two families at coincidence = FrequencyIntegral " <> ToString[nf], Toge
   {nf, {{0, {{2, 2, 1}, {1, 1, 1}}}, {1, {{1, 0, 1}, {1, 2, 1}}}, {0, {{2, 1, 2}, {1, 1, 2}}}}}];
 expectFail["a mixed-momentum Delta in the single-momentum dispatch aborts (it would give pi/l_q instead of 2 pi/(l_q + l_Q))",
   FRGscalarMSR`Private`integrate[1/(\[CapitalDelta][w, qq2] \[CapitalDelta][-w, QQ2]), w, 1, {}], "FrequencyIntegration.singleMomentum"];
+
+Module[{dp = \[CapitalDelta][w, qq2], dm = \[CapitalDelta][-w, qq2], rules = cRule[fiC0, fiC1, 0], actual, e},
+  e = (w^4/(dp dm)^2 - w^2/(dp dm))/(2 Pi);
+  actual[c_] := c /. fiC1 -> 1;
+  test["frequency decay: the model's linear kinetic term cancels the leading power",
+    Together[FRGscalarMSR`Private`integrate[e, w, 1, rules, actual] /. {fiC0 -> 1, fiC1 -> 1}], -1/4];
+  expectFail["frequency decay: a genuine leading power survives",
+    FRGscalarMSR`Private`integrate[e + w^4/(dp dm)^2, w, 1, rules, actual], "FrequencyIntegration.convergence"]];
+
+Module[{th, an, sy, ve, re, pr, lo, projection, integrated, flow, substitutions},
+  th = quiet[DefineTheory["Scalars" -> {hTail}, "Dimension" -> Dim]];
+  an = quiet[DefineAnsatz[th,
+    "Density" -> hTailbar (dt[hTail] + tailMass hTail) - tailNoise hTailbar^2 + tailInteraction hTailbar^2 dt[hTail]^2,
+    "Couplings" -> {tailMass, tailNoise, tailInteraction}]];
+  sy = quiet[DeclareSymmetries[an, Neglected[_, "Reason" -> "beyond the ansatz"],
+    "TruncationOrders" -> <|"Frequency" -> 1, "Momentum" -> 0|>]];
+  ve = quiet[BuildVertices[an]];
+  re = quiet[DefineRegulator[an, {hTailbar, hTail} -> tailMass tailShape[q^2/k^2], "Shapes" -> {tailShape}]];
+  pr = quiet[BuildPropagator[ve, re]];
+  lo = quiet[BuildLoopIntegrands[ve, pr, re]];
+  projection = quiet[ProjectOnMonomials[lo, sy]];
+  integrated = quiet[IntegrateFrequencies[projection]];
+  flow = SelectFirst[integrated["Flows"], #Pair === {hTailbar, hTailbar} && #Frequency == 0 &]["Value"];
+  substitutions = {LoopMomentumSquared -> 1, k -> 1, tailMass -> 1/2, tailNoise -> 1,
+    tailInteraction -> 1, tailShape -> Function[x, 1/x], dsCoupling[tailMass] -> 0};
+  test["convergent derivative tadpole: integrated noise row equals the direct integral",
+    Together[(flow /. DeltaRules[pr] /. AtomRules[pr] /. DsRRules[re, LoopMomentumSquared]) /. substitutions], -2]];
+
+Module[{e = fiShape[yy] fiShape''[yy] - 2 fiShape'[yy]^2, jets},
+  jets = FRGscalarMSR`Private`deShapeJets[e, {fiShape}, yy];
+  test["shape values and derivatives are independent at a sample point",
+    jets /. {FRGscalarMSR`Private`deShapeJet[fiShape, 0] -> 2, FRGscalarMSR`Private`deShapeJet[fiShape, 1] -> 1,
+      FRGscalarMSR`Private`deShapeJet[fiShape, 2] -> 3}, 4];
+  test["sampled shape derivatives do not impose a reciprocal regulator",
+    AnyTrue[FRGscalarMSR`Private`deSampleValues[{{0, 1, 1} -> (e /. yy -> LoopMomentumSquared/k^2)},
+      <|"DeltaDegree" -> 1|>, <|"Scale" -> k, "Shapes" -> {fiShape}, "Couplings" -> {}|>, 2,
+      cRule[1, 1, 0], Identity, False], # =!= 0 &], True]];
 expectFail["a two-family sum singular at coincidence aborts", FRGscalarMSR`Private`loCheckRegularAtCoincidence[1/(famC[1, 0] - famC[2, 0])],
   "FrequencyIntegration.regularAtCoincidence"];
 expectFail["two families: divergent integral aborts", FrequencyIntegralFamilies[3, {{1, 0, 1}, {0, 1, 1}}], "FrequencyIntegration.convergence"];

@@ -60,9 +60,9 @@ A tag like `Protected[{hbar, h}, "Frequency" -> 1, "Momentum" -> 0, "Reason" -> 
 
 @region Kernel/Symmetries.wl | (* Gamma_k coefficients (regulator off) | ToString[Length[cls]] <> " monomials classified"]];
 
-@quote Kernel/Symmetries.wl gammaCoefficient
+@region Kernel/Symmetries.wl | (* Gamma_k coefficients (regulator off) | coef = Expand[
 
-The module rebuilds the vertices itself, silently (`Block[{Print}, BuildVertices[ansatz]]`): it needs the coefficients of Γ_k (without regulator), and taking them from its own ansatz input avoids a second stage argument that could come from a different ansatz. `gammaCoefficient` extracts the coefficient of (iν)^m (p²)^n with two nested [[Coefficient and Exponent]].
+The module rebuilds the vertices from the supplied ansatz. It uses `CoefficientRules` to enumerate the nonzero coefficients in ν and p². For each coefficient it divides by i^m to obtain the coefficient of (iν)^m (p²)^n. The same coefficient table lets the module detect every term outside the requested truncation.
 
 :::mma Iterators that depend on each other | `Table[expr, {pr, pairs}, {m, 0, mf}, {n, 0, mp}]` runs over every combination; `Flatten[t, 2]` removes two levels of nesting.
 The result of a three-iterator `Table` is a list of lists of lists. `Flatten[..., 2]` flattens the first two levels only, leaving a flat list of records (each record is an association and must not be flattened further). `Flatten[l, n]` with a level is the safe form whenever the elements themselves are lists or associations.

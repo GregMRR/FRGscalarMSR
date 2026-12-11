@@ -31,7 +31,7 @@ Options[DefineRegulator] = {"Shapes" -> {}};
 
 DefineRegulator[ansatz_, args___] := Block[{$FRGModule = "Regulator"},
   Module[{t0 = AbsoluteTime[], theory, fields, resp, cps, pairs, opts, shapes, qs, ks, kk, entries, checks = {}, warns = {}, allowed, bad,
-    rmat, dsmat, dsAbs, pos, stage, used},
+    rmat, dsmat, dsAbs, pos, stage, used, occupied},
    validateStage[ansatz, "Ansatz"];
    theory = ansatz["Theory"]; fields = theory["Fields"]; resp = theory["ResponseFields"]; cps = ansatz["Couplings"];
    pairs = Cases[{args}, ({_, _} -> _) | ({_, _} :> _)];
@@ -41,8 +41,9 @@ DefineRegulator[ansatz_, args___] := Block[{$FRGModule = "Regulator"},
    shapes = Lookup[opts, "Shapes", {}];
    FRGAssert["Regulator.shapeList", ListQ[shapes] && shapes =!= {}, shapes, "\"Shapes\" -> {r1, r2, ...} is required: the shape functions stay abstract"];
    assertFreshSymbols["Regulator.shapes", shapes, "shape functions"];
-   FRGAssert["Regulator.shapesDistinct", Intersection[shapes, Join[fields, cps, {theory["Dimension"]}]] === {}, Intersection[shapes, Join[fields, cps]],
-    "a shape function has the name of a field, a coupling or the dimension"];
+   occupied = Join[fields, cps, {theory["Dimension"]}, Lookup[ansatz, "Functions", {}][[All, 1]]];
+   FRGAssert["Regulator.shapesDistinct", DisjointQ[shapes, occupied], Intersection[shapes, occupied],
+    "a regulator shape must be distinct from the fields, couplings, dimension and ansatz functions"];
    FRGAssert["Regulator.pairs", pairs =!= {}, {args}, "give at least one pair {a, b} -> R_ab"];
 
    (* pairs: fields of the theory, at least one response field, each unordered pair once *)
@@ -61,7 +62,8 @@ DefineRegulator[ansatz_, args___] := Block[{$FRGModule = "Regulator"},
    FRGAssert["Regulator.momentumSymbol", Length[qs] <= 1 && Length[ks] == 1, {qs, ks},
     "write the entries with one loop-momentum symbol q and one scale symbol k, shapes as r[q^2/k^2]"];
    kk = First[ks];
-   FRGAssert["Regulator.scaleFree", AllTrue[Join[ks, qs], OwnValues[#] === {} && DownValues[#] === {} &], Join[ks, qs], "k and q must have no values"];
+   FRGAssert["Regulator.scaleFree", AllTrue[Join[ks, qs], OwnValues[#] === {} && DownValues[#] === {} && UpValues[#] === {} && SubValues[#] === {} &],
+    Join[ks, qs], "k and q must have no definitions"];
    entries = Association[(#[[1]] -> If[qs === {}, #[[2]], toS[#[[2]], First[qs]]]) & /@ pairs];
    AppendTo[checks, assertCheck["Regulator.evenInQ", FreeQ[Values[entries], Alternatives @@ qs], Select[entries, ! FreeQ[#, Alternatives @@ qs] &],
      "R_ab must depend on q through q^2 only (even powers of q)", "R depends on q^2 only"]];

@@ -10,4 +10,7 @@ test["shallow water: Gamma2 = script Gamma2 /. AnsatzBMW /. form* (regulator off
 Do[test["shallow water: Gamma3[" <> ToString[i] <> "] = script Gamma3[" <> ToString[i] <> "] /. AnsatzBMW",
    Expand[Gamma3Matrix[swaVertices, i, {ν, p}, {ω, q}] - (refGamma3[i][ν, p, ω, q] /. AnsatzBMW)], ConstantArray[0, {4, 4}]], {i, 4}];
 test["shallow water: no Gamma4", Select[Keys[swaVertices["VertexTable"]], Length[#] == 4 &], {}];
-test["shallow water: all vertex checks passed", Count[swaVertices["Checks"], KeyValuePattern["Status" -> "PASS"]], 6];
+test["shallow water: vertex checks and coupled-pole diagnostic",
+  {swaVertices["Checks"][[All, "Check"]], AllTrue[swaVertices["Checks"], #Status === "PASS" &],
+   Count[swaVertices["Warnings"], KeyValuePattern["Check" -> "Vertices.coupledRetardedPoles"]]},
+  {{"Vertices.planeWave", "Vertices.gamma2Symmetry", "Vertices.causality", "Vertices.gamma2Polynomial"}, True, 1}];

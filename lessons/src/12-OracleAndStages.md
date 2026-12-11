@@ -78,7 +78,7 @@ reloaded = LoadStage[file, "Expect" -> {kpzAnsatz, kpzRegulator, kpzSymmetries}]
 reloaded === equations
 ```
 
-`StageFingerprints` walks through every stage embedded in the saved one (recursively: a stage's values that are themselves stages) and collects their fingerprints and upstream lists. `"Expect"` lists the stages you are working with now; each must be among them.
+`StageFingerprints` collects the fingerprints stored in the embedded graph. `LoadStage` validates every stage in `"Expect"` before matching fingerprints. Use the original upstream stages because a fresh rebuild can change the fingerprints.
 
 ```wl
 ansatzWithoutLambda = Block[{Print}, DefineAnsatz[kpzTheory, "Density" -> hbar (dt[h] - nuk lap[h]) - Dk hbar^2, "Couplings" -> {nuk, Dk}]];

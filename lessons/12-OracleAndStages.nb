@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     32414,        791]
-NotebookOptionsPosition[     27278,        722]
-NotebookOutlinePosition[     27615,        737]
-CellTagsIndexPosition[     27572,        734]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 12 - Oracle and Stages", "Title",ExpressionUUID->"ad4e09e8-6fc4-4f2c-a2e1-fc1d834ab15a"],
@@ -71,10 +60,8 @@ The result must agree with the symbolic integrand at the same point."
 
 Cell["oracle = RunOracle[equations, \"ZeroFlows\" -> True];", "Input",ExpressionUUID->"c3644854-99e3-4055-936c-a83304545943"],
 
-Cell["\<\
-20 comparisons: 2 equations and 8 flows that must vanish, in d = 2 and d = 3. \
-One of them in detail:\
-\>", "Text",ExpressionUUID->"3513c929-770a-4a2d-84b1-4824682da1be"],
+Cell[TextData[{"20 comparisons: 2 equations and 8 flows that must vanish, \
+in d = 2 and d = 3. One of them in detail:"}], "Text"],
 
 Cell["oracle[\"Results\"][[1]]", "Input",ExpressionUUID->"f4e31b79-0c43-46d9-9cc8-59d1d3c7493b"],
 
@@ -113,18 +100,13 @@ oracleShapes = {Function[y, 1/(1 + y^2)], Function[y, Exp[-y]], Function[y, \
 2/(2 + y)], Function[y, 1/(1 + y)], Function[y, 3/(3 + y^2)]};\
 \>", "Program",ExpressionUUID->"41c5e61f-2240-45ec-9500-423210904fc2"],
 
-Cell["\<\
-(* Kernel/Oracle.wl:22-28 *)
-oraclePoint[eqs_, seed_, d_] := Module[{cps = eqs[\"Couplings\"], dsc, pt},
-   dsc = dsCoupling /@ cps;
-   SeedRandom[seed];
-   pt = Join[Thread[cps -> RandomInteger[{1, 30}, Length[cps]]/17], \
-Thread[dsc -> RandomInteger[{-30, 30}, Length[dsc]]/17],
-     {eqs[\"Scale\"] -> RandomInteger[{10, 30}]/17, eqs[\"Dimension\"] -> d},
-     MapIndexed[#1 -> oracleShapes[[Mod[#2[[1]] - 1, Length[oracleShapes]] + \
-1]] &, eqs[\"Shapes\"]]];
-   pt];\
-\>", "Program",ExpressionUUID->"eb95bd8c-4eab-49c5-8723-c1f925ed1180"],
+Cell["(* Kernel/Oracle.wl:22-28 *)\noraclePoint[eqs_, seed_, d_] := \
+BlockRandom[Module[{cps = eqs[\"Couplings\"], dsc, pt},\n   dsc = dsCoupling \
+/@ cps;\n   SeedRandom[seed];\n   pt = Join[Thread[cps -> RandomInteger[{1, \
+30}, Length[cps]]/17], Thread[dsc -> RandomInteger[{-30, 30}, \
+Length[dsc]]/17],\n     {eqs[\"Scale\"] -> RandomInteger[{10, 30}]/17, \
+eqs[\"Dimension\"] -> d},\n     MapIndexed[#1 -> oracleShapes[[Mod[#2[[1]] - \
+1, Length[oracleShapes]] + 1]] &, eqs[\"Shapes\"]]];\n   pt]];", "Program"],
 
 Cell[TextData[{
  StyleBox["MapIndexed[f, list]",
@@ -144,46 +126,35 @@ Cell[TextData[{
  " wraps around if there are more shapes than functions)."
 }], "Text",ExpressionUUID->"d97df607-b630-46d0-b3a9-55f7266ac3cd"],
 
-Cell["\<\
-(* Kernel/Oracle.wl:129-149 *)
-      (* numeric Gamma2 + R as a polynomial in w, at momentum squared x2 *)
-      (* numerics per working precision wp: 40 digits (PrecisionGoal 22) for \
-n = 0 as before; more for n >= 1, where 2n-th
-         differences at h = 10^-5 eat 10 n digits (reviews E3, E15: the \
-precision is part of every memo key) *)
-      mat[wp_] := mat[wp] = N[(Gamma2Matrix[v, wO, xO] /. scal[xO, xO] -> \
-x2O) + RegulatorMatrix[reg, x2O] /. pt, wp + 10];
-      gNum[w_, x2_, wp_] := Inverse[mat[wp] /. {wO -> w, x2O -> x2}];
-      vecs = {qO -> qVec, pO -> pVecO};
-      dot[e_] := e /. {scal[a_, b_] :> ((a /. vecs) . (b /. vecs)), wedge[a_, \
-b_] :> wedgeN[a /. vecs, b /. vecs]};
-      g3[i_, {nu_, p_}, {w_, q_}, wp_] := g3[i, {nu, p}, {w, q}, wp] = \
-N[dot[Gamma3Matrix[v, i, {nu, p}, {w, q}]] /. pt, wp + 10];
-      g4[a_, b_, wp_] := g4[a, b, wp] = N[dot[Table[VertexValue[v, {a, b, c, \
-e}, {{nuO, pO}, {-nuO, -pO}, {wO, qO}}], {c, fields}, {e, fields}]] /. pt, wp \
-+ 10];
-      dsr[wp_] := dsr[wp] = N[DsRegulatorMatrix[reg, q2] /. pt, wp + 10];
-      (* the loop at external (nu, pVec), integrated over w: the same trace \
-formula as Loops *)
-      fLoop[{a_, b_}, nu_, pVec_, {wp_, pg_}] := memo[{a, b}, nu, pVec, {wp, \
-pg}] = Module[{g0, gm, tr},
-         g0 = gNum[wO, q2, wp]; gm = gNum[wO + nu, (pVec + qVec) . (pVec + \
-qVec), wp];
-         tr = Tr[dsr[wp] . g0 . (g3[a, {nuO, pO}, {wO, qO}, wp] /. {nuO -> \
-nu, pVecO -> pVec}) . gm .
-             (g3[b, {-nuO, -pO}, {wO + nuO, pO + qO}, wp] /. {nuO -> nu, \
-pVecO -> pVec}) . g0];
-         If[hasG4, tr = tr - Tr[dsr[wp] . g0 . (g4[a, b, wp] /. {nuO -> nu, \
-pVecO -> pVec}) . g0]/2];
-         (* a rational function of w with numeric coefficients; AccuracyGoal \
-stops the search on integrands that vanish *)
-         tr = Together[tr/(2 Pi)];
-         If[Chop[tr, 10^-(wp - 5)] === 0, 0,
-         Quiet[NIntegrate[tr, {wO, -Infinity, -10, 0, 10, Infinity}, \
-WorkingPrecision -> wp, PrecisionGoal -> pg, AccuracyGoal -> wp - 8, \
-MaxRecursion -> 30],
-          {NIntegrate::izero, NIntegrate::precw}]]];\
-\>", "Program",ExpressionUUID->"7f627d45-9414-41ab-b739-23a74b29ab82"],
+Cell["(* Kernel/Oracle.wl:141-161 *)\n      (* numeric Gamma2 + R as a \
+polynomial in w, at momentum squared x2 *)\n      (* numerics per working \
+precision wp: 40 digits (PrecisionGoal 22) for n = 0 as before; more for n >= \
+1, where 2n-th\n         differences at h = 10^-5 eat 10 n digits (reviews \
+E3, E15: the precision is part of every memo key) *)\n      mat[wp_] := \
+mat[wp] = N[(Gamma2Matrix[v, wO, xO] /. scal[xO, xO] -> x2O) + \
+RegulatorMatrix[reg, x2O] /. pt, wp + 10];\n      gNum[w_, x2_, wp_] := \
+Inverse[mat[wp] /. {wO -> w, x2O -> x2}];\n      vecs = {qO -> qVec, pO -> \
+pVecO};\n      dot[e_] := e /. {scal[a_, b_] :> ((a /. vecs) . (b /. vecs)), \
+wedge[a_, b_] :> wedgeN[a /. vecs, b /. vecs]};\n      g3[i_, {nu_, p_}, {w_, \
+q_}, wp_] := g3[i, {nu, p}, {w, q}, wp] = N[dot[Gamma3Matrix[v, i, {nu, p}, \
+{w, q}]] /. pt, wp + 10];\n      g4[a_, b_, wp_] := g4[a, b, wp] = \
+N[dot[Table[VertexValue[v, {a, b, c, e}, {{nuO, pO}, {-nuO, -pO}, {wO, qO}}], \
+{c, fields}, {e, fields}]] /. pt, wp + 10];\n      dsr[wp_] := dsr[wp] = \
+N[DsRegulatorMatrix[reg, q2] /. pt, wp + 10];\n      (* the loop at external \
+(nu, pVec), integrated over w: the same trace formula as Loops *)\n      \
+fLoop[{a_, b_}, nu_, pVec_, {wp_, pg_}] := memo[{a, b}, nu, pVec, {wp, pg}] = \
+Module[{g0, gm, tr},\n         g0 = gNum[wO, q2, wp]; gm = gNum[wO + nu, \
+(pVec + qVec) . (pVec + qVec), wp];\n         tr = Tr[dsr[wp] . g0 . (g3[a, \
+{nuO, pO}, {wO, qO}, wp] /. {nuO -> nu, pVecO -> pVec}) . gm .\n             \
+(g3[b, {-nuO, -pO}, {wO + nuO, pO + qO}, wp] /. {nuO -> nu, pVecO -> pVec}) . \
+g0];\n         If[hasG4, tr = tr - Tr[dsr[wp] . g0 . (g4[a, b, wp] /. {nuO -> \
+nu, pVecO -> pVec}) . g0]/2];\n         (* a rational function of w with \
+numeric coefficients; AccuracyGoal stops the search on integrands that vanish \
+*)\n         tr = Together[tr/(2 Pi)];\n         If[Chop[tr, 10^-(wp - 5)] \
+=== 0, 0,\n         Quiet[NIntegrate[tr, {wO, -Infinity, -10, 0, 10, \
+Infinity}, WorkingPrecision -> wp, PrecisionGoal -> pg, AccuracyGoal -> wp - \
+8, MaxRecursion -> 30],\n          {NIntegrate::izero, \
+NIntegrate::precw}]]];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Arbitrary precision",
@@ -413,24 +384,20 @@ Cell[TextData[{
 
 Cell["3. Options and checks of the oracle", "Section",ExpressionUUID->"381a063b-5adb-41d7-bd0e-aaf5e52f2712"],
 
-Cell["\<\
-(* Kernel/Oracle.wl:101-110 *)
-Options[RunOracle] = {\"Dimensions\" -> Automatic, \"Tolerance\" -> 10^-8, \
-\"Seed\" -> 1, \"ZeroFlows\" -> False};
-
-RunOracle[eqs_, OptionsPattern[]] := Block[{$FRGModule = \"Oracle\"},
-  Module[{t0 = AbsoluteTime[], closure, loops, v, reg, fields, hasG4, recs, \
-checks = {}, warns = {}, results = {}, stage, tol = OptionValue[\"Tolerance\"],
-    h = 10^-5, prec = 40, dims},
-   validateStage[eqs, \"Equations\"];
-   dims = Replace[OptionValue[\"Dimensions\"], Automatic -> \
-If[eqs[\"Dimension\"] === 2, {2}, {2, 3}]];
-   FRGAssert[\"Oracle.declaredDimension\", If[eqs[\"Dimension\"] === 2, dims \
-=== {2}, ListQ[dims] && dims =!= {} && SubsetQ[{2, 3}, dims]], dims,
-    If[eqs[\"Dimension\"] === 2, \"the dimension is declared: d = 2 only \
-(\\\"Dimensions\\\" -> {2} or Automatic)\",
-     \"\\\"Dimensions\\\" must be a non-empty subset of {2, 3}\"]];\
-\>", "Program",ExpressionUUID->"30522feb-20e4-42cb-919c-57ae4a284b10"],
+Cell["(* Kernel/Oracle.wl:110-119 *)\nOptions[RunOracle] = {\"Dimensions\" \
+-> Automatic, \"Tolerance\" -> 10^-8, \"Seed\" -> 1, \"ZeroFlows\" -> \
+False};\n\nRunOracle[eqs_, OptionsPattern[]] := Block[{$FRGModule = \
+\"Oracle\"},\n  Module[{t0 = AbsoluteTime[], closure, loops, v, reg, fields, \
+hasG4, recs, checks = {}, warns = {}, results = {}, stage, tol = \
+OptionValue[\"Tolerance\"],\n    h = 10^-5, prec = 40, dims, unsupported},\n  \
+ validateStage[eqs, \"Equations\"];\n   dims = \
+Replace[OptionValue[\"Dimensions\"], Automatic -> If[eqs[\"Dimension\"] === \
+2, {2}, {2, 3}]];\n   FRGAssert[\"Oracle.declaredDimension\", \
+If[eqs[\"Dimension\"] === 2, dims === {2}, ListQ[dims] && dims =!= {} && \
+SubsetQ[{2, 3}, dims]], dims,\n    If[eqs[\"Dimension\"] === 2, \"the \
+dimension is declared: d = 2 only (\\\"Dimensions\\\" -> {2} or \
+Automatic)\",\n     \"\\\"Dimensions\\\" must be a non-empty subset of {2, \
+3}\"]];", "Program"],
 
 Cell["showFailure[RunOracle[equations, \"Dimensions\" -> {4}]]", "Input",ExpressionUUID->"f2d927ae-1099-4709-aabe-256d281d12ae"],
 
@@ -452,47 +419,36 @@ they are."
 
 Cell["4. Saving and loading stages", "Section",ExpressionUUID->"1170b253-1bd3-4255-a8dc-351f461ec21d"],
 
-Cell["\<\
-(* Kernel/Stages.wl:16-17 *)
-StageFingerprints[s_Association] := Union[Flatten[{Lookup[s, \"Fingerprint\", \
-{}], Lookup[s, \"Upstream\", {}],
-     StageFingerprints /@ Select[Values[s], AssociationQ[#] && KeyExistsQ[#, \
-\"Stage\"] &]}]];\
-\>", "Program",ExpressionUUID->"b21fbffb-cc5b-4403-881b-adf3f4abb527"],
+Cell["(* Kernel/Stages.wl:17-18 *)\nStageFingerprints[s_Association] := \
+Union[Flatten[{Lookup[s, \"Fingerprint\", {}], Lookup[s, \"Upstream\", {}],\n \
+    StageFingerprints /@ Select[Values[s], AssociationQ[#] && KeyExistsQ[#, \
+\"Stage\"] &]}]];", "Program"],
 
-Cell["\<\
-(* Kernel/Stages.wl:19-22 *)
-SaveStage[stage_, file_String] := Block[{$FRGModule = \"Stages\"},
-   FRGAssert[\"Stages.input\", AssociationQ[stage] && KeyExistsQ[stage, \
+Cell["(* Kernel/Stages.wl:20-23 \
+*)\nSaveStage[stage_, file_String] := Block[{$FRGModule = \"Stages\"},\n   \
+FRGAssert[\"Stages.input\", AssociationQ[stage] && KeyExistsQ[stage, \
 \"Stage\"] && KeyExistsQ[stage, \"Fingerprint\"], Head[stage], \"SaveStage \
-takes a stage\"];
-   validateStage[stage, stage[\"Stage\"]];
-   Export[file, stage, \"WDX\"]];\
-\>", "Program",ExpressionUUID->"4176c139-055c-4862-9cfe-4befb988fddf"],
+takes a stage\"];\n   validateStage[stage, stage[\"Stage\"]];\n   \
+Export[file, stage, \"WDX\"]];", "Program"],
 
-Cell["\<\
-(* Kernel/Stages.wl:24-38 *)
-Options[LoadStage] = {\"Expect\" -> {}};
-LoadStage[file_String, OptionsPattern[]] := Block[{$FRGModule = \"Stages\"},
-  Module[{s, fps, exp = OptionValue[\"Expect\"], stale},
-   FRGAssert[\"Stages.file\", FileExistsQ[file], file, \"no such file\"];
-   s = Import[file, \"WDX\"];
-   FRGAssert[\"Stages.input\", AssociationQ[s] && KeyExistsQ[s, \"Stage\"], \
-Head[s], \"the file does not contain a stage\"];
-   validateStage[s, s[\"Stage\"]];
-   FRGAssert[\"Stages.expect\", AllTrue[exp, AssociationQ[#] && KeyExistsQ[#, \
-\"Fingerprint\"] &], exp, \"\\\"Expect\\\" -> {stage, ...}\"];
-   fps = StageFingerprints[s];
-   stale = Select[exp, ! MemberQ[fps, #Fingerprint] &];
-   FRGAssert[\"Stages.stale\", stale === {}, #Stage & /@ stale,
-    \"the saved stage was not built from the current \" <> \
-StringRiffle[#Stage & /@ stale, \", \"] <> \" stage(s): rebuild it\"];
-   Print[\"LoadStage: \", s[\"Stage\"], \" stage, fingerprint \", \
-StringTake[s[\"Fingerprint\"], 8], If[exp === {}, \"\",
-     \", built from the current \" <> StringRiffle[#Stage & /@ exp, \", \
-\"]]];
-   s]];\
-\>", "Program",ExpressionUUID->"5fcbca7a-1b78-4ad1-8653-98aeeb6cd3c6"],
+Cell["(* Kernel/Stages.wl:25-41 \
+*)\nOptions[LoadStage] = {\"Expect\" -> {}};\nLoadStage[file_String, \
+OptionsPattern[]] := Block[{$FRGModule = \"Stages\"},\n  Module[{s, fps, exp \
+= OptionValue[\"Expect\"], stale},\n   FRGAssert[\"Stages.file\", \
+FileExistsQ[file], file, \"no such file\"];\n   s = Import[file, \"WDX\"];\n  \
+ FRGAssert[\"Stages.input\", AssociationQ[s] && KeyExistsQ[s, \"Stage\"], \
+Head[s], \"the file does not contain a stage\"];\n   validateStage[s, \
+s[\"Stage\"]];\n   FRGAssert[\"Stages.expect\", ListQ[exp] && AllTrue[exp, \
+AssociationQ[#] && StringQ[Lookup[#, \"Stage\"]] && KeyExistsQ[#, \
+\"Fingerprint\"] &],\n    exp, \"\\\"Expect\\\" -> {stage, ...}\"];\n   \
+Scan[validateStage[#, #[\"Stage\"]] &, exp];\n   fps = \
+StageFingerprints[s];\n   stale = Select[exp, ! MemberQ[fps, #Fingerprint] \
+&];\n   FRGAssert[\"Stages.stale\", stale === {}, #Stage & /@ stale,\n    \
+\"the saved stage was not built from the current \" <> StringRiffle[#Stage & \
+/@ stale, \", \"] <> \" stage(s): rebuild it\"];\n   Print[\"LoadStage: \", \
+s[\"Stage\"], \" stage, fingerprint \", StringTake[s[\"Fingerprint\"], 8], \
+If[exp === {}, \"\",\n     \", built from the current \" <> \
+StringRiffle[#Stage & /@ exp, \", \"]]];\n   s]];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Export and Import",
@@ -535,20 +491,17 @@ kpzSymmetries}];
 reloaded === equations\
 \>", "Input",ExpressionUUID->"ed2dd3fa-2e98-4124-8d85-a4421fd26f51"],
 
-Cell[TextData[{
- StyleBox["StageFingerprints",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " walks through every stage embedded in the saved one (recursively: a \
-stage's values that are themselves stages) and collects their fingerprints \
-and upstream lists. ",
- StyleBox["\"Expect\"",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " lists the stages you are working with now; each must be among them."
-}], "Text",ExpressionUUID->"e6af2c4f-b98c-4f85-b036-c5a2351c2dde"],
+Cell[TextData[{StyleBox["StageFingerprints", FontFamily ->
+       "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]],
+     " collects the fingerprints stored in the embedded graph. ",
+     StyleBox["LoadStage", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     " validates every stage in ", StyleBox["\"Expect\"",
+      FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]], " before matching fingerprints. Use the \
+original upstream stages because a fresh rebuild can change the \
+fingerprints."}], "Text"],
 
 Cell["\<\
 ansatzWithoutLambda = Block[{Print}, DefineAnsatz[kpzTheory, \"Density\" -> \
@@ -725,76 +678,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 101, 0, 70, "Title",ExpressionUUID->"ad4e09e8-6fc4-4f2c-a2e1-fc1d834ab15a"],
-Cell[658, 22, 452, 9, 70, "Text",ExpressionUUID->"148aa777-9175-431f-8a22-a37ace927721"],
-Cell[1113, 33, 239, 4, 70, "Input",ExpressionUUID->"9af07877-6399-4655-9da8-07287a2cfe7d"],
-Cell[1355, 39, 87, 0, 70, "Section",ExpressionUUID->"2364d90a-4f89-4419-8c4e-7879d90613cd"],
-Cell[1445, 41, 1039, 28, 70, "Text",ExpressionUUID->"df42078b-f3a8-4a55-8c59-5e981d2c4932"],
-Cell[2487, 71, 125, 0, 70, "Input",ExpressionUUID->"c3644854-99e3-4055-936c-a83304545943"],
-Cell[2615, 73, 181, 3, 70, "Text",ExpressionUUID->"3513c929-770a-4a2d-84b1-4824682da1be"],
-Cell[2799, 78, 96, 0, 70, "Input",ExpressionUUID->"f4e31b79-0c43-46d9-9cc8-59d1d3c7493b"],
-Cell[2898, 80, 1099, 24, 70, "Text",ExpressionUUID->"04d9d2ce-a14d-40c5-b6d1-b94964eb3ece"],
-Cell[4000, 106, 100, 0, 70, "Section",ExpressionUUID->"c6537538-c500-42fa-a13f-89968377f004"],
-Cell[4103, 108, 329, 5, 70, "Program",ExpressionUUID->"41c5e61f-2240-45ec-9500-423210904fc2"],
-Cell[4435, 115, 553, 11, 70, "Program",ExpressionUUID->"eb95bd8c-4eab-49c5-8723-c1f925ed1180"],
-Cell[4991, 128, 627, 16, 70, "Text",ExpressionUUID->"d97df607-b630-46d0-b3a9-55f7266ac3cd"],
-Cell[5621, 146, 2175, 39, 70, "Program",ExpressionUUID->"7f627d45-9414-41ab-b739-23a74b29ab82"],
-Cell[7799, 187, 1404, 40, 70, "Text",ExpressionUUID->"34178848-8462-471a-90d8-6a8728de1be6"],
-Cell[9206, 229, 258, 6, 70, "Input",ExpressionUUID->"14cba657-6d6d-4819-ab5b-fb3e8d549aa4"],
-Cell[9467, 237, 1818, 53, 70, "Text",ExpressionUUID->"c26baeab-7dcc-464a-a4fb-fe76992cd865"],
-Cell[11288, 292, 956, 31, 70, "Text",ExpressionUUID->"3ac68194-c5b3-4951-b99f-48b670763731"],
-Cell[12247, 325, 312, 6, 70, "Program",ExpressionUUID->"bb04134a-d719-44de-8df3-383631173dc3"],
-Cell[12562, 333, 1018, 17, 70, "Program",ExpressionUUID->"a87dd769-791a-448c-904b-10dd622c0b12"],
-Cell[13583, 352, 1177, 35, 70, "Text",ExpressionUUID->"e251489b-60f6-41f0-a94c-ca779cc70b6a"],
-Cell[14763, 389, 768, 22, 70, "Text",ExpressionUUID->"31aa83c1-3105-46e7-a2bb-813c817b5913"],
-Cell[15534, 413, 109, 0, 70, "Section",ExpressionUUID->"381a063b-5adb-41d7-bd0e-aaf5e52f2712"],
-Cell[15646, 415, 970, 17, 70, "Program",ExpressionUUID->"30522feb-20e4-42cb-919c-57ae4a284b10"],
-Cell[16619, 434, 128, 0, 70, "Input",ExpressionUUID->"f2d927ae-1099-4709-aabe-256d281d12ae"],
-Cell[16750, 436, 521, 14, 70, "Text",ExpressionUUID->"a67c7545-02fa-4690-a4d3-e8fda3b8c99a"],
-Cell[17274, 452, 102, 0, 70, "Section",ExpressionUUID->"1170b253-1bd3-4255-a8dc-351f461ec21d"],
-Cell[17379, 454, 321, 6, 70, "Program",ExpressionUUID->"b21fbffb-cc5b-4403-881b-adf3f4abb527"],
-Cell[17703, 462, 423, 8, 70, "Program",ExpressionUUID->"4176c139-055c-4862-9cfe-4befb988fddf"],
-Cell[18129, 472, 1190, 22, 70, "Program",ExpressionUUID->"5fcbca7a-1b78-4ad1-8653-98aeeb6cd3c6"],
-Cell[19322, 496, 1104, 31, 70, "Text",ExpressionUUID->"7c160f49-d7d6-4de8-b979-f42f9ea69847"],
-Cell[20429, 529, 288, 6, 70, "Input",ExpressionUUID->"ed2dd3fa-2e98-4124-8d85-a4421fd26f51"],
-Cell[20720, 537, 590, 13, 70, "Text",ExpressionUUID->"e6af2c4f-b98c-4f85-b036-c5a2351c2dde"],
-Cell[21313, 552, 292, 4, 70, "Input",ExpressionUUID->"70b13855-7329-4657-ba99-d6cda3c40cfc"],
-Cell[21608, 558, 1225, 31, 70, "Text",ExpressionUUID->"197459f9-55af-4629-9c4d-2f91f58225ab"],
-Cell[22836, 591, 83, 0, 70, "Section",ExpressionUUID->"f753ae59-1caa-4222-910c-1fc3a45e5258"],
-Cell[22922, 593, 106, 0, 70, "Subsection",ExpressionUUID->"07600ecf-9e81-4b74-a7b3-807b18a9ef33"],
-Cell[23031, 595, 315, 7, 70, "Text",ExpressionUUID->"9e8fd90d-65bc-4480-8a97-b8a626e422ec"],
-Cell[CellGroupData[{
-Cell[23371, 606, 88, 0, 70, "Subsubsection",ExpressionUUID->"96dd16e5-1e93-46f8-bfaf-f5c67d925cbf"],
-Cell[23462, 608, 210, 3, 70, "Input",ExpressionUUID->"2e935004-ec8c-403b-9f06-1d81052821cf"],
-Cell[23675, 613, 283, 6, 70, "Text",ExpressionUUID->"028a9202-00ea-4c49-8d97-bbc362dc92cf"]
-}, Closed]],
-Cell[23973, 622, 102, 0, 70, "Subsection",ExpressionUUID->"892771b5-428f-4f54-895d-5dee166e409e"],
-Cell[24078, 624, 593, 17, 70, "Text",ExpressionUUID->"8befd14d-2dfe-4c3f-b4fc-f73aa7121929"],
-Cell[CellGroupData[{
-Cell[24696, 645, 88, 0, 70, "Subsubsection",ExpressionUUID->"07ab2bf3-7209-47dc-8044-4ee67eef84ed"],
-Cell[24787, 647, 256, 5, 70, "Input",ExpressionUUID->"d5b3a5e3-1d19-4179-af32-8d90bb1d9c52"],
-Cell[25046, 654, 625, 17, 70, "Text",ExpressionUUID->"d3481052-4aca-47f4-b516-65108d5eec8a"]
-}, Closed]],
-Cell[25686, 674, 116, 0, 70, "Subsection",ExpressionUUID->"2a24baf1-5228-4f60-a2ae-aa4b800d7786"],
-Cell[25805, 676, 302, 7, 70, "Text",ExpressionUUID->"3d48f742-5022-4267-9534-c349f8a23b7f"],
-Cell[CellGroupData[{
-Cell[26132, 687, 88, 0, 70, "Subsubsection",ExpressionUUID->"b702a706-fed8-447a-b689-4ddbf48b9fc0"],
-Cell[26223, 689, 205, 3, 70, "Input",ExpressionUUID->"d533e649-87fd-4c77-8343-e66955dea20b"],
-Cell[26431, 694, 831, 25, 70, "Text",ExpressionUUID->"82ad6342-1615-49ca-ba1f-6719a9dda219"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

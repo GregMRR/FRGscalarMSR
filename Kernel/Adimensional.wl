@@ -12,9 +12,10 @@ for each state coupling c (dimensionless name chat) d_s chat = BetaL + Integral 
 (EtaML + Integral daq Measure EtaMNL) eta = EtaBL + Integral daq Measure EtaBNL. d_s ref_j = -eta_j ref_j. An LO-pipeline stage gives \
 Linear, Loop, EtaMatrix, EtaVector of functions f(ap^2); an NLO one (\"Approximation\" -> \"NLO\") functions f(ap^2, aw), aw the \
 dimensionless external frequency, with the term (2 - eta_nu) aw df/daw derived from the frequency dimension (design/NLOPIPELINE.md).";
-ShowBeta::usage = "ShowBeta[adim, c] prints the dimensionless flow of the state coupling c: linear part, loop integrand, atoms used.";
-ShowEtaSystem::usage = "ShowEtaSystem[adim] prints the eta system row by row (running references: eta from their equation; fixed references: \
-placeholder row eta = 0, to be fixed at run time with FlowRG fixed_etas).";
+ShowBeta::usage = "ShowBeta[adim, c] prints the dimensionless flow of state coupling c or an LO or NLO function c. It shows the linear part, \
+the loop integrand when present, and the atoms used.";
+ShowEtaSystem::usage = "ShowEtaSystem[adim] prints the eta system in its stored order. In the derivative expansion, a fixed reference has a placeholder \
+row eta = 0 for FlowRG fixed_etas. In LO and NLO the rows are ordered by the functions with running references.";
 AdimAtom::usage = "AdimAtom[a, b, m, j] is a dimensionless propagator atom (the scale-stripped atom ScaleAtom[a, b, m, j] in dimensionless \
 couplings and aq); its value is adim[\"Atoms\"][AdimAtom[...]].";
 ShowCausalPoles::usage = "ShowCausalPoles[adim] prints the causal-pole conditions in minimal dimensionless form: each entry must be > 0 at \
@@ -58,7 +59,8 @@ homClean[check_, e_, v_, unitIndex_, nb_, what_] := Module[{r = dimensionVector[
 
 (* independent route (review E8): e must be unchanged when every unit is multiplied by a random factor. Units are random perfect
    powers so that every fractional power stays rational; d is set to each test dimension. *)
-unitInvariantQ[e_, units_, dimSym_, ds_, seed_] := AllTrue[ds, Function[d, Module[{ed = e /. dimSym -> d, den, pt, lam, memo, atom, val, syms},
+unitInvariantQ[e_, units_, dimSym_, ds_, seed_] := BlockRandom[
+  AllTrue[ds, Function[d, Module[{ed = e /. dimSym -> d, den, pt, lam, memo, atom, val, syms},
      den = LCM @@ Denominator[Cases[ed, Power[_, x_?NumericQ] :> x, {0, Infinity}] /. {} -> {1}];
      SeedRandom[seed + d];
      syms = Complement[Union[Cases[ed, s_Symbol /; Context[s] =!= "System`", {0, Infinity}, Heads -> False]], units];
@@ -68,7 +70,7 @@ unitInvariantQ[e_, units_, dimSym_, ds_, seed_] := AllTrue[ds, Function[d, Modul
      (* not Core's whole-atom rule (design/MOMENTUMPROJECTION.md step 0): enough here, AdimAtom[..] takes no argument and shapes are symbols *)
      atom = x : (Derivative[__][_Symbol][___] | (h_Symbol /; Context[h] =!= "System`")[___]) :> memo[x];
      val[u_] := Together[(ed /. Thread[units -> (u units)] /. pt /. Thread[units -> (Last /@ lam)] /. atom)];
-     Together[val[1] - val[Last /@ lam]] === 0]]];
+     Together[val[1] - val[Last /@ lam]] === 0]]]];
 
 (* ---------- causal-pole conditions (design/CAUSALITY.md) ---------- *)
 
@@ -91,6 +93,22 @@ causalPolesPositiveQ[s_, syms_] := AllTrue[If[Head[s] === Times, List @@ s, {s}]
 
 Options[AdimensionalEquations] = {"State" -> Automatic};
 
+(* A constant eta source has one coefficient array and a zero linear matrix. *)
+adimEtaCoefficients[rows_List, etas_List] := Module[{arrays},
+   arrays = Quiet[Normal[CoefficientArrays[rows, etas]], CoefficientArrays::poly];
+   FRGAssert["Adimensional.etaLinear", MatchQ[arrays, {_List} | {_List, _List}] && FreeQ[arrays, Alternatives @@ etas],
+    rows, "the eta system is not linear in the etas"];
+   If[Length[arrays] === 1, Append[arrays, ConstantArray[0, {Length[rows], Length[etas]}]], arrays]];
+
+adimTransportConflicts[equations_, dims_] := Module[{fixed, names, collisions},
+   fixed = Join[equations["Shapes"], First /@ Lookup[equations, "Functions", {}],
+     Lookup[equations, {"LoopMomentum", "ExternalMomentum", "ExternalFrequency", "Cosine"}, Nothing]];
+   names = Join[Values[dims["Names"]], Values[dims["Etas"]]];
+   collisions = Intersection[fixed, names];
+   FRGAssert["Adimensional.transport", collisions === {}, collisions,
+    "dimensionless coupling and eta names must differ from functions, regulator shapes and equation transport symbols"];
+   Join[fixed, names, dims["Ansatz"]["Theory"]["Fields"], dims["Ansatz"]["Couplings"], {dims["Scale"], dims["Dimension"]}]];
+
 AdimensionalEquations[equations_, dims_, opts : OptionsPattern[]] := Block[{$FRGModule = "Adimensional"},
   Module[{t0 = AbsoluteTime[], checks = {}, warns = {}, ansatz, theory, fields, cps, refs, etas, names, vecs, basis, nb, unitIndex, kk, qU, aq,
     dimSym, nonren, regC, reg, eqs, combs, toUnits, form, gamma2Dim, kind, defEq, running, fixed, state, dsC, lhs, unknowns, uEqs, mat, rhsVec,
@@ -106,7 +124,8 @@ AdimensionalEquations[equations_, dims_, opts : OptionsPattern[]] := Block[{$FRG
      "dimensions and equations from the same ansatz"]];
    theory = ansatz["Theory"]; fields = theory["Fields"]; cps = ansatz["Couplings"];
    refs = dims["References"]; etas = dims["Etas"]; names = dims["Names"]; vecs = dims["Vectors"]; basis = dims["Basis"]; nb = Length[basis];
-   kk = dims["Scale"]; dimSym = dims["Dimension"]; qU = equations["LoopMomentum"]; aq = Symbol["Global`aq"];
+   kk = dims["Scale"]; dimSym = dims["Dimension"]; qU = equations["LoopMomentum"];
+   aq = freshNamedSymbol["Adimensional.transport", "Global`aq", adimTransportConflicts[equations, dims]];
    FRGAssert["Adimensional.scale", equations["Scale"] === kk, {equations["Scale"], kk}, "the regulator scale and the \"Scale\" of DeriveDimensions differ"];
    unitIndex = AssociationThread[basis -> Range[nb]];
    nonren = First /@ EmbeddedStage[equations, "Symmetries"]["NonRenormalised"];
@@ -247,11 +266,9 @@ AdimensionalEquations[equations_, dims_, opts : OptionsPattern[]] := Block[{$FRG
    (* eta system: running ref r: eta_r = -(loop of its equation)/r (amplitude counted as 1); fixed ref: placeholder row eta = 0 *)
    etaRows = Table[If[kind[r] === "Running", compactPiece[-1/r, defEq[r], ConstantArray[0, nb], "eta" <> dims["EtaNames"][r]], None], {r, refs}];
    etaRowsExplicit = Table[If[kind[r] === "Running", explicitPiece[-1/r, defEq[r], ConstantArray[0, nb], "eta" <> dims["EtaNames"][r]], 0], {r, refs}];
-   {bNL, mNL} = Module[{rows = Replace[etaRows, None -> 0, {1}], ca},
-     ca = Normal[CoefficientArrays[rows, Values[etas]]];
-     FRGAssert["Adimensional.etaLinear", Length[ca] == 2, rows, "the eta system is not linear in the etas"];
-     {ca[[1]], -ca[[2]]}];
-   {bNLx, mNLx} = Module[{ca = Normal[CoefficientArrays[etaRowsExplicit, Values[etas]]]}, {ca[[1]], -ca[[2]]}];
+   {bNL, mNL} = adimEtaCoefficients[Replace[etaRows, None -> 0, {1}], Values[etas]];
+   {bNLx, mNLx} = adimEtaCoefficients[etaRowsExplicit, Values[etas]];
+   mNL = -mNL; mNLx = -mNLx;
    mL = IdentityMatrix[Length[refs]]; bL = ConstantArray[0, Length[refs]];
    mustFix = dims["EtaNames"] /@ fixed;
    AppendTo[checks, assertCheck["Adimensional.etaSystem", True, Null, "",
@@ -293,7 +310,7 @@ nloCheckSlice[fs_, loops_, loopsLO_, aw_, cw_] := Module[{bad = Pick[fs, MapThre
 
 adimensionalLO[equations_, dims_, opts___] := Module[{t0 = AbsoluteTime[], checks = {}, warns = {}, ansatz, cps, refs, etas, names, vecs, basis, nb, unitIndex,
     kk, qU, pU, aq, ap, dimSym, nonren, regC, reg, form, toUnits, gamma2Dim, eqs, funcs, fs, shapes, fnRel, adim, bad, state, betaL, linear, loops,
-    etaRows, ca, mat, vec, etaOrder, testDims, stage, nlo, wE, aw, cw, nloKeys = <||>, loopsLO},
+    etaRows, mat, vec, etaOrder, testDims, stage, nlo, wE, aw, cw, nloKeys = <||>, loopsLO, transportConflicts, theta},
    ansatz = AnsatzOf[equations];
    (* NLO stage (design/NLOPIPELINE.md N5): functions f(ap^2, aw), w = aw x frequency unit; every NLO change below is gated on nlo *)
    nlo = Lookup[equations, "Approximation", "LO"] === "NLO";
@@ -302,7 +319,11 @@ adimensionalLO[equations_, dims_, opts___] := Module[{t0 = AbsoluteTime[], check
      "dimensions and equations from the same ansatz"]];
    cps = ansatz["Couplings"]; refs = dims["References"]; etas = dims["Etas"]; names = dims["Names"]; vecs = dims["Vectors"];
    basis = dims["Basis"]; nb = Length[basis]; kk = dims["Scale"]; dimSym = dims["Dimension"];
-   qU = equations["LoopMomentum"]; pU = equations["ExternalMomentum"]; aq = Symbol["Global`aq"]; ap = Symbol["Global`ap"];
+   qU = equations["LoopMomentum"]; pU = equations["ExternalMomentum"];
+   transportConflicts = adimTransportConflicts[equations, dims];
+   aq = freshNamedSymbol["Adimensional.transport", "Global`aq", transportConflicts];
+   ap = freshNamedSymbol["Adimensional.transport", "Global`ap", transportConflicts];
+   theta = freshNamedSymbol["Adimensional.transport", "Global`theta", transportConflicts];
    FRGAssert["Adimensional.scale", equations["Scale"] === kk, {equations["Scale"], kk}, "the regulator scale and the \"Scale\" of DeriveDimensions differ"];
    unitIndex = AssociationThread[basis -> Range[nb]];
    nonren = First /@ EmbeddedStage[equations, "Symmetries"]["NonRenormalised"];
@@ -327,7 +348,7 @@ adimensionalLO[equations_, dims_, opts___] := Module[{t0 = AbsoluteTime[], check
    form[c_] := basisForm[vecs[c], basis];
    fnRel = Join[(#[x_] :> #[Expand[x/kk^2]]) & /@ fs, (Derivative[j_][#][x_] :> Derivative[j][#][Expand[x/kk^2]]/kk^(2 j)) & /@ fs];
    toUnits = Join[(# -> names[#] form[#]) & /@ Complement[cps, refs], {qU -> kk aq, pU -> kk ap}, (dsCoupling[#] -> -etas[#] #) & /@ refs];
-   If[nlo, wE = equations["ExternalFrequency"]; aw = Symbol["Global`aw"];
+   If[nlo, wE = equations["ExternalFrequency"]; aw = freshNamedSymbol["Adimensional.transport", "Global`aw", transportConflicts];
     toUnits = Append[toUnits, wE -> basisForm[dims["Frequency"], basis] aw];
     (* d_s f at fixed aw: + (d_s ln of the frequency unit) aw d_aw f = - linearPart of the frequency (2 - eta_nu for KPZ) *)
     cw = Expand[-linearPart[dims["Frequency"], Values[etas]]]];
@@ -379,9 +400,7 @@ adimensionalLO[equations_, dims_, opts___] := Module[{t0 = AbsoluteTime[], check
 
    (* eta system, etas in FUNCTIONS order (functions with an eta only) *)
    etaOrder = etas[#Reference] & /@ Select[eqs, #HasEta &];
-   ca = Normal[CoefficientArrays[Expand[etaRows], etaOrder]];
-   FRGAssert["Adimensional.etaLinear", Length[ca] == 2 && FreeQ[ca, Alternatives @@ etaOrder], etaRows, "the eta system is not linear in the etas"];
-   {vec, mat} = Together /@ # & /@ {ca[[1]], ca[[2]]};
+   {vec, mat} = (Together /@ # &) /@ adimEtaCoefficients[Expand[etaRows], etaOrder];
    mat = Map[Together, mat, {2}];
    AppendTo[checks, assertCheck["Adimensional.etaSystem", True, Null, "",
      "eta from f(0) = 1: (1 + <M>) eta = -<b>, " <> ToString[Length[etaOrder]] <> " rows (" <> StringRiffle[ToString /@ etaOrder, ", "] <> "), <.> = Integral daq LoopMeasure"]];
@@ -393,25 +412,45 @@ adimensionalLO[equations_, dims_, opts___] := Module[{t0 = AbsoluteTime[], check
       "EtaNames" -> (dims["EtaNames"][#Reference] & /@ Select[eqs, #HasEta &]), "MustFix" -> {},
       "BetaL" -> betaL, "Linear" -> linear, "Loop" -> loops, "P2Divided" -> eqs[[All, "P2Divided"]], "EtaMatrix" -> mat, "EtaVector" -> vec,
       "LoopMomentum" -> aq, "ExternalMomentum" -> ap, "Cosine" -> CosTheta, "Dimension" -> dimSym, "Shapes" -> shapes,
-      "Measure" -> <|"Loop" -> loLoopMeasure[dimSym, aq, Symbol["Global`theta"]], "Eta" -> LoopMeasure[dimSym, aq]|>, nloKeys,
+      "Measure" -> <|"Loop" -> loLoopMeasure[dimSym, aq, theta], "Eta" -> LoopMeasure[dimSym, aq]|>, nloKeys,
       "Checks" -> checks, "Warnings" -> warns, "Timing" -> AbsoluteTime[] - t0|>];
    PrintCard[stage];
    stage];
 
 (* ---------- inspection ---------- *)
 
-ShowBeta[adim_Association, c_] := Block[{$FRGModule = "Adimensional"}, Module[{i, used},
+ShowBeta[adim_Association, c_] := Block[{$FRGModule = "Adimensional"}, Module[{i, used, lo, fs, args},
    validateStage[adim, "Adimensional"];
-   FRGAssert["Adimensional.notInState", MemberQ[adim["State"], c], c, "not a state coupling; state: " <> ToString[adim["State"]]];
+   lo = adim["Pipeline"] === "LO"; fs = Lookup[adim, "Functions", {}];
+   If[lo && MemberQ[fs, c],
+    i = First[FirstPosition[fs, c]];
+    args = If[Lookup[adim, "Approximation", "LO"] === "NLO",
+      {adim["ExternalMomentum"]^2, adim["ExternalFrequency"]}, {adim["ExternalMomentum"]^2}];
+    Print["d_s ", displayString[c @@ args], " = ", displayString[adim["Linear"][[i]]], "   (linear part, not integrated)"];
+    Print["    + Integral daq dtheta ", displayString[adim["Measure"]["Loop"]], " x"];
+    Print["      ", displayString[adim["Loop"][[i]]]];
+    Return[Null]];
+   FRGAssert["Adimensional.notInState", MemberQ[adim["State"], c], c,
+    "choose a state coupling " <> ToString[adim["State"]] <> If[lo, " or a function " <> ToString[fs], ""]];
    i = First[FirstPosition[adim["State"], c]];
    Print["d_s ", adim["Couplings"][[i]], " = ", displayString[adim["BetaL"][[i]]], "   (linear part, not integrated)"];
+   If[lo, Return[Null]];
    Print["    + Integral daq ", displayString[adim["Measure"]], " x"];
    Print["      ", displayString[adim["BetaNL"][[i]]]];
    used = Union[Cases[adim["BetaNL"][[i]], _AdimAtom, {0, Infinity}]];
    If[used =!= {}, Print["atoms:"]; Scan[Print["  ", displayString[#], " = ", displayString[adim["Atoms"][#]]] &, used]]]];
 
-ShowEtaSystem[adim_Association] := Block[{$FRGModule = "Adimensional"}, Module[{refs, n},
+ShowEtaSystem[adim_Association] := Block[{$FRGModule = "Adimensional"}, Module[{refs, n, etas, etaFunctions},
    validateStage[adim, "Adimensional"];
+   etas = adim["Etas"];
+   If[adim["Pipeline"] === "LO",
+    etaFunctions = Pick[adim["Functions"], adim["HasEta"], True];
+    Print["(Identity + Integral daq Measure EtaMatrix) eta = -Integral daq Measure EtaVector,  eta = ", etas];
+    Print["Measure = ", displayString[adim["Measure"]["Eta"]]];
+    Do[Print["row ", etas[[j]], " (", etaFunctions[[j]], ")"];
+     Print["   EtaMatrix = ", inputForm[adim["EtaMatrix"][[j]], 6]];
+     Print["   EtaVector = ", inputForm[adim["EtaVector"][[j]], 6]], {j, Length[etas]}];
+    Return[Null]];
    refs = adim["References"]; n = Length[refs];
    Print["(EtaML + Integral daq Measure EtaMNL) eta = EtaBL + Integral daq Measure EtaBNL,  eta = ", adim["Etas"]];
    Do[Print["row ", adim["Etas"][[j]], " (", adim["ReferenceKinds"][refs[[j]]], If[adim["ReferenceKinds"][refs[[j]]] === "Fixed", ": placeholder eta = 0, MUST_FIX", ""], "):"];

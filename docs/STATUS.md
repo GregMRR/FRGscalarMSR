@@ -38,12 +38,17 @@ Usage: [flow equations](guide/flow-equations.md), [dimensionless flows and expor
 
 - **Ward identities** are assumed (declared by the user as `Protected`), not derived. `NonRenormalised` vertex couplings are
   not checkable, because that needs ∂sΓ⁽³⁾.
-- **Loop normalisation (E3/E4).** The trace formula is hand-derived in [MODULES.md](MODULES.md) (Loops).
+- **Loop normalisation (E3/E4).** The trace formula is derived in [MODULES.md](MODULES.md) (Loops).
   - Its bubble part (prefactor, sign, 2π) is checked independently against Canet's KPZ flow (`tests/acceptance/KPZ.wl`).
-  - The −½ Γ⁽⁴⁾ tadpole is **untested**, and the cards say so whenever Γ⁽⁴⁾ ≠ 0.
-  - Agreement with `flowsFAST` and with the oracle does not test the normalisation, because they share the formula.
+  - The scalar quartic test derives the Γ⁽⁴⁾ tadpole independently by differentiating the background half-trace.
+  - `flowsFAST` and the oracle share the trace formula. Their comparisons check the implementations.
 - **Truncation.** Δ (the determinant whose roots are the propagator poles) must be of degree ≤ 2 in ω, so at most 2 scalars.
+  The explicit and abstract determinants must have the same frequency degree.
   The symbolic chain projects any (p²)ⁿ, but the FlowRG export binds only r, r′, r″ (p⁴ flows need r‴, r⁗).
+- **Numerical oracle.** The derivative-expansion oracle supports frequency orders zero through two.
+- **Closure sampling.** Sampled required-zero checks require rational dependence on the sampled quantities. A nonrational flow
+  such as one with a step in a coupling fails with `FrequencyIntegration.nonRationalClosure`.
+- **Stage reuse.** `LoadStage` validates every supplied `"Expect"` stage. Reuse the original upstream stages because a rebuild can change their fingerprints.
 - **Validity conditions.** The causal-pole conditions must hold at every loop momentum. The library does not check them: they
   are exported, minimal and dimensionless, as `causal_poles` in the equations file, and FlowRG does not call it yet.
   Stripping their positive factors assumes the reference couplings are > 0.
@@ -65,7 +70,7 @@ The v1 design keeps room for these extensions. None of them is implemented yet.
   - Causal-pole conditions for functions exported (today a residue assumption on the card, L8).
   - Relations between functions (d = 1 time reversal, f_ν = f_D) declared and checked (L7).
   - Function × iω with a running reference (Z_k f_Z(p²) iω: its η from ∂/∂(iν) at p = 0), or × ω² (`Ansatz.omegaFunctionReference`);
-    reference-1 functions at iω (KPZ's f_λ) are implemented ([LOFLAMBDA.md](../design/LOFLAMBDA.md)).
+    reference-1 functions at iω without a momentum prefactor (KPZ's f_λ) are implemented ([LOFLAMBDA.md](../design/LOFLAMBDA.md)).
   - Causal-pole condition f_λ(q) > 0 for a function at iω checked at run time ([LOFLAMBDA.md](../design/LOFLAMBDA.md) §4).
   - f″ / r″ in η rows (models beyond KPZ-like, `ExternalMomentum.firstDerivativesOnly`): needs r″ in BMWflow or an integration by
     parts that does not bring r″ through ∂sR (L5).
@@ -94,11 +99,6 @@ The v1 design keeps room for these extensions. None of them is implemented yet.
   at symbolic d would close the loop. Candidates: the Lai–Das Sarma equation near d = 4 − ε, whose O(ε) result z = 4 − ε/3 does
   not depend on the regulator; the KPZ derivative expansion of Sánchez-Villalobos, Canet, Wschebor (in preparation); or the
   shallow-water DE4plus flows.
-- **Independent check of the Γ⁽⁴⁾ tadpole normalisation (E4).**
-  - The bubble is checked against Canet's KPZ flow (`tests/acceptance/KPZ.wl`). The tadpole needs a theory with a quartic
-    vertex.
-  - Options: the background-field form ½ ∂̃s Tr ln(Γ2[φ₀] + R) on a toy quartic theory, or a published one-loop flow of a
-    model with Γ⁽⁴⁾ ≠ 0.
 - **∂sΓ⁽³⁾ projections.**
   - These need Γ5 and the triangle and box diagrams, which means a new variant of Loops.
   - With them, `NonRenormalised` becomes checkable.

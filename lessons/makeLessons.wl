@@ -96,7 +96,8 @@ directiveCells[l_String] := Module[{w = StringSplit[StringDrop[l, 1]]},
    Switch[First[w],
     "quote", quoteCells[w[[2]], Drop[w, 2]],
     "file", fileCells[w[[2]]],
-    "region", With[{p = StringTrim /@ StringSplit[StringDrop[l, StringLength["@region"]], "|"]}, regionCells @@ p],
+    "region", With[{p = StringSplit[StringTrim[StringDrop[l, StringLength["@region"]]], " | "]},
+      If[Length[p] === 3, regionCells @@ p, buildFail["lesson ", currentLesson, ": expected @region path | from | to"]]],
     _, buildFail["lesson ", currentLesson, ": unknown directive ", l]]];
 
 (* ---------- blocks ---------- *)

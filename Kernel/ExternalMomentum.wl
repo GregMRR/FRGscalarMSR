@@ -16,8 +16,8 @@ entries at every p, the Protected i w entries at p = 0, the low orders below p^(
 Returns the \"Equations\" stage with \"Pipeline\" -> \"LO\". Option \"ExternalFrequency\" -> True (NLO, design/NLOPIPELINE.md): the \
 functions depend on (w, p) with w = Global`w the external frequency; every function in the loop stays at zero frequency and w enters \
 through G(omega + w, Q). A (I w)^0 function's Integrand is then the even part in w of d_s Gamma2_ab(w, p), a (I w)^1 function's the odd \
-part divided by I w (exact, finite at w = 0); EtaIntegrand and every LO check stay at w = 0, and the stage gets \"Approximation\" -> \
-\"NLO\" and \"ExternalFrequency\" -> w.";
+part divided by I w (exact, finite at w = 0). An odd-only entry must have zero even flow, and a reference-1 function must have no \
+p^2 prefactor. EtaIntegrand and every LO check stay at w = 0. The stage gets \"Approximation\" -> \"NLO\" and \"ExternalFrequency\" -> w.";
 CosTheta::usage = "CosTheta is the cosine of the angle between the external momentum p and the loop momentum q in LO integrands: \
 p.q = p q CosTheta, Q^2 = p^2 + q^2 + 2 p q CosTheta.";
 ShowLOEquation::usage = "ShowLOEquation[equations, f] prints the LO flow of the function f: prefactor, divided power of p^2, loop \
@@ -50,7 +50,10 @@ Options[BuildLOEquations] = {"ExternalFrequency" -> False};
 BuildLOEquations[loops_, symmetries_, opts : OptionsPattern[]] := Block[{$FRGModule = "ExternalMomentum"},
   Module[{t0 = AbsoluteTime[], v, prop, reg, ansatz, funcs, fields, dim, deg, wq, wL, qL, pV, nu, qU, pU, kk, shapes, fs, pairs, flowRec, prot,
     negl, checks = {}, warns = {}, zeroBad = {}, neglected = {}, wardBad = {}, wardDone = {}, eqs, nFam, bad, stage, sq, sQ, atZero, loopOf,
-    integratedOf, cps, validity, nlo = OptionValue["ExternalFrequency"], wE = Symbol["Global`w"], nloKeys = <||>},
+    integratedOf, cps, validity, nlo, wE, transportConflicts, nloKeys = <||>},
+   FRGAssert["ExternalMomentum.options", MatchQ[Flatten[{opts}], {(Rule | RuleDelayed)["ExternalFrequency", _] ...}], {opts},
+    "only the option \"ExternalFrequency\" is accepted"];
+   nlo = OptionValue["ExternalFrequency"];
    FRGAssert["ExternalMomentum.options", BooleanQ[nlo], nlo, "\"ExternalFrequency\" -> True | False"];
    validateStage[loops, "Loops"]; validateStage[symmetries, "Symmetries"];
    FRGAssert["ExternalMomentum.pipeline", loops["Pipeline"] === "LO" && symmetries["Pipeline"] === "LO", {loops["Pipeline"], symmetries["Pipeline"]},
@@ -61,7 +64,10 @@ BuildLOEquations[loops_, symmetries_, opts : OptionsPattern[]] := Block[{$FRGMod
    funcs = ansatz["Functions"]; fs = funcs[[All, 1]]; fields = v["Fields"]; cps = ansatz["Couplings"];
    dim = symmetries["Dimension"]; deg = prop["DeltaDegree"]; wq = LoopVariables[loops]; {wL, qL} = wq;
    kk = reg["Scale"]; shapes = reg["Shapes"];
-   qU = Replace[reg["LoopMomentum"], None -> Symbol["Global`q"]]; pU = Symbol["Global`p"];
+   transportConflicts = Join[fields, cps, fs, shapes, {kk, dim}];
+   qU = If[reg["LoopMomentum"] === None, freshNamedSymbol["ExternalMomentum.transport", "Global`q", transportConflicts], reg["LoopMomentum"]];
+   pU = freshNamedSymbol["ExternalMomentum.transport", "Global`p", Append[transportConflicts, qU]];
+   If[nlo, wE = freshNamedSymbol["ExternalMomentum.transport", "Global`w", Join[transportConflicts, {pU, qU}]]];
    pV = loPV; nu = loNu;
    sq = scal[qL, qL]; sQ = Expand[scal[pV + qL, pV + qL]];
    prot = Select[symmetries["Tags"], #Kind === "Protected" &]; negl = Select[symmetries["Tags"], #Kind === "Neglected" &];
@@ -82,9 +88,9 @@ BuildLOEquations[loops_, symmetries_, opts : OptionsPattern[]] := Block[{$FRGMod
    FRGAssert["ExternalMomentum.functionsFlow", Sort[flowRec[[All, "Function"]]] === Sort[fs], flowRec[[All, "Function"]],
     "internal: every function must sit in exactly one (I w)^m coefficient of a Gamma2 entry"];
    (* a reference-1 function sits at i w with a Protected i w tag at p = 0 (its f(0) = 1 is the Ward identity) *)
-   bad = Select[flowRec, ! #HasEta && ! (#Frequency == 1 && AnyTrue[prot, Function[t, t["Frequency"] === 1 && t["Momentum"] === 0 && pairMatchQ[t["Pattern"], #Pair]]]) &];
+   bad = Select[flowRec, ! #HasEta && ! (#Frequency === 1 && #P2Divided === 0 && loProtectedFrequencyQ[prot, #Pair]) &];
    AppendTo[checks, assertCheck["ExternalMomentum.unitReference", bad === {}, bad[[All, "Function"]],
-     "a function with reference 1 must multiply i w in an entry with a Protected[..., \"Frequency\" -> 1, \"Momentum\" -> 0] tag: \
+     "a function with reference 1 must multiply i w with no p^2 prefactor and have a Protected[..., \"Frequency\" -> 1, \"Momentum\" -> 0] tag: \
 that Ward identity is what keeps f(0) = 1 (design/LOFLAMBDA.md F2)",
      If[AllTrue[flowRec, #HasEta &], "every function has a running reference",
       "reference-1 functions at Protected i w entries: " <> StringRiffle[ToString /@ Select[flowRec, ! #HasEta &][[All, "Function"]], ", "]]]];
@@ -160,7 +166,7 @@ or a Protected order is not below the function's prefactor",
      "orders below p^(2n) vanish exactly: " <> StringRiffle[(ToString[#Function] <> " (n = " <> ToString[#P2Divided] <> ")") & /@ eqs, ", "]]];
 
    (* NLO: the external frequency kept in the loop (design/NLOPIPELINE.md N2-N4, N7) *)
-   If[nlo, With[{r = nloEquations[eqs, flowRec, pairs, prot, negl, loopOf, {wL, qL, pV, nu, wE, pU, qU}, {sq, sQ}, deg, prop, reg]},
+   If[nlo, With[{r = nloEquations[eqs, pairs, prot, negl, loopOf, {wL, qL, pV, nu, wE, pU, qU}, {sq, sQ}, deg, prop, reg, atZero]},
      eqs = r["Equations"]; checks = Join[checks, r["Checks"]]; warns = Join[warns, r["Warnings"]];
      nloKeys = <|"Approximation" -> "NLO", "ExternalFrequency" -> wE|>]];
 
@@ -182,7 +188,7 @@ or a Protected order is not below the function's prefactor",
 
 (* ---------- NLO (design/NLOPIPELINE.md) ----------
    Each LO row r is replaced by its NLO row: integrated with the external frequency nu kept (loIntegrate parts "Even" / "Odd"), divided
-   by norm p^(2n), nu -> wE. The LO row stays as "IntegrandLO". Checks: nloLimit, nloNoiseEven, nloWardAllFrequencies, nloDividedOrders,
+   by norm p^(2n), nu -> wE. The LO row stays as "IntegrandLO". Checks: nloLimit, nloEvenForOddOnly, nloNoiseEven, nloWardAllFrequencies, nloDividedOrders,
    nloZeroEntries; the p = 0 checks take the integrated row at p = 0 with w symbolic (not project, which sets nu = 0). *)
 nloIntegrated[loopOf_, pr_, part_, {wL_, qL_, pV_, nu_, wE_, pU_, qU_}, {sq_, sQ_}, deg_, prop_, reg_] := Module[{x},
    x = loIntegrate[loopOf[pr], wL, {sq, sQ}, deg, nu, part];
@@ -207,7 +213,8 @@ nloCheckLimit[rows_, wE_] := Module[{bad = Select[rows, ! ExactlyZeroQ[(#Integra
    assertCheck["ExternalMomentum.nloLimit", bad === {}, bad[[All, "Function"]],
     "an NLO row at w = 0 differs from its LO row (wrong even/odd part or normalisation)", "every NLO row at w = 0 equals its LO row exactly"]];
 (* rows (key "Undivided": the integrated row before the division by norm p^(2n)) at p = 0: Q^2 = q^2, no angle left, w symbolic *)
-nloCheckAtZero[name_, rows_, pU_, msg_, okMsg_] := Module[{bad = Select[rows, ! ExactlyZeroQ[Together[#Undivided /. pU -> 0]] &]},
+nloAtZero[x_, pU_, atZero_] := Together[x /. pU -> 0 /. atZero];
+nloCheckAtZero[name_, rows_, pU_, msg_, okMsg_, atZero_List : {}] := Module[{bad = Select[rows, ! ExactlyZeroQ[nloAtZero[#Undivided, pU, atZero]] &]},
    assertCheck[name, bad === {}, bad[[All, "Function"]], msg, okMsg]];
 nloCheckZeroEntries[values_] := Module[{bad = Select[values, ! ExactlyZeroQ[Last[#]] &][[All, 1]]},
    assertCheck["ExternalMomentum.nloZeroEntries", bad === {}, bad, "an entry outside the ansatz flows at w != 0",
@@ -217,8 +224,11 @@ nloCheckP2Divided[rows_] := FRGAssert["ExternalMomentum.nloP2Divided", Max[rows[
 nloCheckReal[x_, pr_, part_] := (FRGAssert["ExternalMomentum.nloReal", part === "Full" || FreeQ[x, Complex], {pr, part},
     "an even part or odd part / (I w) is not real: the entry is not real for real w and real functions (Gamma(-w) = Gamma(w)*)"]; x);
 
-nloEquations[eqs_, flowRec_, pairs_, prot_, negl_, loopOf_, vars : {wL_, qL_, pV_, nu_, wE_, pU_, qU_}, sqs_, deg_, prop_, reg_] :=
-  Module[{checks = {}, warns = {}, integ, out, odd0, oddDropped = {}, oddBad = {}, wardRows},
+loProtectedFrequencyQ[prot_, pair_] :=
+   AnyTrue[prot, #Frequency === 1 && #Momentum === 0 && pairMatchQ[#Pattern, pair] &];
+
+nloEquations[eqs_, pairs_, prot_, negl_, loopOf_, vars : {wL_, qL_, pV_, nu_, wE_, pU_, qU_}, sqs_, deg_, prop_, reg_, atZero_] :=
+  Module[{checks = {}, warns = {}, integ, out, evenPairs, oddPairs, evenBad, odd0, oddDropped = {}, oddBad = {}, wardRows},
    integ[pr_, part_] := integ[pr, part] = nloIntegrated[loopOf, pr, part, vars, sqs, deg, prop, reg];
    nloCheckP2Divided[eqs];
    out = Function[r, Module[{x = integ[r["Pair"], If[r["Frequency"] == 0, "Even", "Odd"]]},
@@ -226,28 +236,35 @@ nloEquations[eqs_, flowRec_, pairs_, prot_, negl_, loopOf_, vars : {wL_, qL_, pV
 
    AppendTo[checks, nloCheckLimit[out, wE]];
 
-   (* nloNoiseEven: an entry with a (I w)^0 function and none at (I w)^1 has no odd part, unless a Protected i w tag drops it (KCW LO) *)
-   Scan[Function[r, If[r["Frequency"] == 0 && NoneTrue[out, #Frequency == 1 && #Pair === r["Pair"] &],
-       odd0 = integ[r["Pair"], "Odd"];
-       Which[ExactlyZeroQ[odd0], Null,
-        AnyTrue[prot, Function[t, t["Frequency"] === 1 && pairMatchQ[t["Pattern"], r["Pair"]]]], AppendTo[oddDropped, r["Pair"]],
-        True, AppendTo[oddBad, r["Pair"]]]]], out];
+   evenPairs = Select[out, #Frequency === 0 &][[All, "Pair"]];
+   oddPairs = Select[out, #Frequency === 1 &][[All, "Pair"]];
+   evenBad = Select[Complement[oddPairs, evenPairs], ! ExactlyZeroQ[integ[#, "Even"]] &];
+   AppendTo[checks, assertCheck["ExternalMomentum.nloEvenForOddOnly", evenBad === {}, evenBad,
+     "an entry with only an odd-frequency function has a nonzero even flow. Supply an even-frequency function for this entry",
+     "the even flow vanishes for every entry with only an odd-frequency function"]];
+
+   (* The KPZ omission of the odd flow needs protection at p = 0 for every w. *)
+   Scan[Function[pair,
+     odd0 = integ[pair, "Odd"];
+     Which[ExactlyZeroQ[odd0], Null,
+      loProtectedFrequencyQ[prot, pair] && ExactlyZeroQ[nloAtZero[odd0, pU, atZero]], AppendTo[oddDropped, pair],
+      True, AppendTo[oddBad, pair]]], Complement[evenPairs, oddPairs]];
    AppendTo[checks, assertCheck["ExternalMomentum.nloNoiseEven", oddBad === {}, oddBad,
-     "the odd part in w of this entry flows, but no function at (I w)^1 carries it and no Protected i w tag drops it",
+     "an even-only entry has an odd flow. Supply an odd-frequency function or a Protected i w tag at p = 0 with zero flow there at every frequency",
      "entries without an (I w)^1 function are even in w" <> If[oddDropped === {}, "", " (odd part dropped at Protected i w entries: " <> inputForm[oddDropped] <> ")"]]];
    If[oddDropped =!= {}, AppendTo[warns, infoCheck["INFO", "ExternalMomentum.wardNeglectedNLO",
        "Neglected (NLO): the odd part in w at p != 0 of " <> inputForm[oddDropped] <> " (no function at (I w)^1: its coefficient stays 1)"]]];
 
    (* nloWardAllFrequencies: a (I w)^1 row with a Protected i w tag at p = 0 vanishes at p = 0 for every w (KCW Eq. 39) *)
-   wardRows = Select[out, Function[r, r["Frequency"] == 1 && AnyTrue[prot, Function[t, t["Frequency"] === 1 && t["Momentum"] === 0 && pairMatchQ[t["Pattern"], r["Pair"]]]]]];
+   wardRows = Select[out, #Frequency === 1 && loProtectedFrequencyQ[prot, #Pair] &];
    AppendTo[checks, nloCheckAtZero["ExternalMomentum.nloWardAllFrequencies", wardRows, pU,
      "a Protected i w coefficient flows at p = 0 for some w != 0: the Ward identity fails at nonzero frequency",
-     If[wardRows === {}, "no (I w)^1 function", "(I w)^1 rows vanish at p = 0 for every w: " <> StringRiffle[ToString /@ wardRows[[All, "Function"]], ", "]]]];
+     If[wardRows === {}, "no (I w)^1 function", "(I w)^1 rows vanish at p = 0 for every w: " <> StringRiffle[ToString /@ wardRows[[All, "Function"]], ", "]], atZero]];
 
    (* nloDividedOrders: the p^0 order of a row divided by p^2 vanishes at every w *)
    AppendTo[checks, nloCheckAtZero["ExternalMomentum.nloDividedOrders", Select[out, #P2Divided >= 1 &], pU,
      "a row divided by p^2 has a nonzero p^0 order at some w != 0 (it would be exported as 1/p^2)",
-     "p^0 order of the rows divided by p^2 vanishes at every w: " <> StringRiffle[ToString /@ Select[out, #P2Divided >= 1 &][[All, "Function"]], ", "]]];
+     "p^0 order of the rows divided by p^2 vanishes at every w: " <> StringRiffle[ToString /@ Select[out, #P2Divided >= 1 &][[All, "Function"]], ", "], atZero]];
 
    (* nloZeroEntries: entries outside the ansatz (not Neglected) vanish at every w *)
    AppendTo[checks, nloCheckZeroEntries[(# -> integ[#, "Full"]) & /@ Select[pairs,

@@ -185,13 +185,14 @@ in field order, to Γ⁽ⁿ⁾ as a function of all n leg momenta, before the δ
   transform together, independently of their code.
 - `Vertices.gamma2Symmetry`, `Vertices.causality` (Γ_φφ = 0), `Vertices.gamma2Polynomial`. These are implementation checks (E11):
   near-tautological by construction and labelled as such on the card.
-- `Vertices.retardedPole[φ]` (E1) is the convention check.
+- `Vertices.retardedPole[φ]` (E1) checks the scalar convention.
   - It takes the free response G_{φ̄φ}(ω) = 1/Γ2_{φφ̄}(ω), with couplings at random positive values and q² = 1/2, and requires
     its pole in the upper half plane.
   - The time-mirrored convention or a damping term of the wrong sign aborts.
   - With no damping term (pole on the real axis) or no dt term, the check is inconclusive and reported as a WARN.
-- WARN `Vertices.gamma4`: Γ⁽⁴⁾ ≠ 0. The tadpole term of the flow is hand-derived and untested. The bubble is tested against
-  KPZ; see Loops.
+- `Vertices.coupledRetardedPoles` reports poles of the unregulated mixed block at one sample for coupled fields.
+  Use the propagator's regulated validity conditions over the full loop domain.
+- `Vertices.gamma4` identifies an ansatz with a tadpole contribution. See Loops for the independent scalar test.
 
 **Show.** The vertex table, with the convention header, is printed by `BuildVertices`. The commands are `ShowVertexTable[v]`,
 `ShowGamma2[v]` and `ShowVertex[v, {Hbar, H, Psi}]`.
@@ -292,6 +293,7 @@ this.
 - `Propagator.sameAnsatz`, `Propagator.polynomial`, `Propagator.atomsReal`, `Propagator.atomForm`, `Propagator.causalBlock`.
 - `Propagator.deltaDegree`: 1 ≤ deg_ω Δ ≤ 2. Degree 3 or more is a future extension; degree 0 means the frequency integrals
   diverge.
+- `Propagator.deltaDegreeMatch`: the explicit and atomized determinants have the same frequency degree.
 - `Propagator.inverse` and `Propagator.inverseRight`: G·(Γ2+R) = (Γ2+R)·G = 1, exactly at random rationals for every atom, ω
   and q².
 - `Propagator.responseBlock`.
@@ -366,7 +368,7 @@ Checks: `Symmetries.arguments`, `Symmetries.tagOptions`, `Symmetries.nonRenormal
 - Γ4_ab(ν,p;ω,q) has entry (c,d) = Γ⁽⁴⁾_{abcd}, with legs at (ν,p), (−ν,−p), (ω,q) and (−ω,−q).
 - The 1/(2π) of the ω-measure is included in the integrand. ∫dᵈq/(2π)ᵈ is left to the numerics.
 
-**Hand derivation (E3/E4).** The bubble part is checked against KPZ (see below); the tadpole is not.
+**Hand derivation (E3/E4).** Independent tests cover the KPZ bubble and a scalar quartic tadpole.
 1. **Wetterich equation.** ∂sΓ = ½ Tr[∂sR (Γ⁽²⁾+R)⁻¹]. The fields are bosonic, so this is a plain trace. In Fourier space,
    Tr A = Σ_a ∫dω dᵈq/(2π)^{d+1} A_aa(ω,q).
 2. **Inverting in Fourier space.** With the derivative normalisation of CONVENTIONS.md, the second derivative at a uniform
@@ -398,7 +400,9 @@ Checks: `Symmetries.arguments`, `Symmetries.tagOptions`, `Symmetries.nonRenormal
   - It does **not** test the Γ⁽⁴⁾ tadpole (−½), because KPZ has no Γ⁽⁴⁾. It tests only the combination
     d − 2 − η_D + 3η_ν, not each η separately; a compensating error in the ν and D equations is conceivable but would have
     to hold for every d and g.
-- The card prints "tadpole … hand-derived, untested" whenever Γ⁽⁴⁾ ≠ 0.
+- In the scalar quartic test, two background derivatives of the original half-trace give the mixed flow
+  −u ∂sR/(4a) after frequency integration. The full DE pipeline reproduces this expression.
+- A scale-independent regulator entry contributes zero to the insertion. Its value still enters the propagator.
 
 **Checks.** `Loops.sameUpstream` and `Loops.dsRSymmetric`. The normalisation is printed on the card as an ASSUMPTION.
 
@@ -464,21 +468,22 @@ roots. This replaces the notebook's lookup table and generalises the script's `I
 - This covers overdamped motion (β² < 0) and underdamped motion (β² > 0) alike.
 - For degree 1, the single root is z = i c0/c1.
 - For a = 0 there is no pole in the upper half plane, so the integral is 0.
-- Convergence requires n − deg·(a+b) ≤ −2; otherwise it aborts.
+- A monomial converges when n − deg·(a+b) ≤ −2. If a DE term exceeds this bound, combine the row over a common denominator
+  and check the remaining degree. Resolve the high coefficients against the model where atom abstraction masks an exact cancellation.
 - Dispatch is by structure: Δ(ω) → 1/X and Δ(−ω) → 1/Y, then `CoefficientRules` over {ω, X, Y}. Every monomial ω^n X^a Y^b is
   integrated by the memoised `FrequencyIntegral`. Nothing is skipped silently, and nothing depends on rule order.
 
 **Modes.**
 - `Declared` monomials are integrated symbolically, in `GammaAtom`, `DeltaCoefficient` and `dsR` atoms.
-- `Protected`, `DeclaredNumeric` and `Causality` monomials are integrated **exactly at 3 random rational points**. The Δ
-  coefficients are computed from the atoms at each point, so the relation Δ = det B is kept; ω and Δ stay symbolic.
-- `Neglected` monomials are integrated at one point that is **valid**: q² > 0, and the propagator's validity conditions hold
-  (every root of Δ(ω) in the upper half plane). Points are redrawn until one is valid, at most 200 times, after which the
-  module aborts with `FrequencyIntegration.validPoint`. A value reported as a size must come from a physical point. Zero
-  tests need no such point, because an exact zero is a zero everywhere.
+- `Protected`, `DeclaredNumeric` and `Causality` monomials are checked at three nonsingular exact samples when the projected
+  expression is nonzero. Each sample uses the same couplings, shape derivatives and regulator derivatives throughout the row.
+  The rational residue expression gives the algebraic zero test on the causal domain. `FrequencyIntegration.nonRationalClosure`
+  rejects nonrational expressions whose values can depend on the sampled branch.
+- A magnitude for a `Neglected` monomial uses one sample with causal poles. If the sampler finds no such point, the report marks
+  the magnitude unavailable and continues.
 - `CheckClosure` asserts the zeros and reports the sizes.
 
-**Checks.** `FrequencyIntegration.convergence`, `.evenInBeta`, `.rational`, `.ready`, `.complete` and `.validPoint`. The unit tests compare
+**Checks.** `FrequencyIntegration.convergence`, `.evenInBeta`, `.rational`, `.ready`, `.complete` and `.inconclusiveSamples`. The unit tests compare
 the results with the script's I(0,1,1) = π/(2AC) and with `NIntegrate`, in the overdamped, underdamped and degree-1 cases.
 
 **Acceptance (milestone 4).** In `tests/acceptance/ShallowWaterFlows.wl`:
@@ -528,8 +533,8 @@ stage aborts with `Closure.sameSymmetries`. Output: the "Closure" stage, with th
   with `Closure.protected`, `Closure.declaredNumeric` or `Closure.causality`; the hint lists the offending monomials and the
   reasons of their tags. A nonzero Protected flow means one of two things: the declared symmetry is not a symmetry of the
   ansatz with this regulator, or the ansatz breaks it.
-- **Neglected**: one WARN line per monomial, with its value at a valid random point (see FrequencyIntegration). This value
-  is one sample, not a bound: it says only that the term is generated.
+- **Neglected**: report a value at a causal point when available (see FrequencyIntegration). A nonzero sample identifies a
+  generated term. A failed search leaves the magnitude unavailable.
 - **Structure**: an INFO count. These monomials are not computed.
 - **Declared**: the Γ_k coefficient is split into its pure number (sign included) and the rest, the *flowing combination*
   (Q10, agreed with the user). For example, −2 Dhk aDhk gives normalisation −2 and combination Dhk aDhk. The equation is
@@ -680,13 +685,15 @@ pairs (A ± iB)ⁿ apart; `nloRealDenominator` multiplies them into (A² + B²)�
 `"Approximation" -> "NLO"` and `"ExternalFrequency" -> w` (an LO stage has neither key, so it is unchanged). `EtaIntegrand` stays
 at ϖ = 0. Checks (each a helper, so that its expectFail feeds a row that breaks the identity only at ϖ ≠ 0):
 - `ExternalMomentum.nloLimit`: each row at ϖ = 0 equals its LO row.
-- `ExternalMomentum.nloNoiseEven`: an entry with a (iϖ)⁰ function and none at (iϖ)¹ has no odd part; at a Protected iω entry the
-  odd part is dropped (INFO `ExternalMomentum.wardNeglectedNLO`, KPZ with f_λ ≡ 1).
+- `ExternalMomentum.nloNoiseEven`: an entry with a (iϖ)⁰ function and none at (iϖ)¹ has no odd part. The KPZ omission applies
+  when the declared iϖ coefficient at p = 0 vanishes for every ϖ (INFO `ExternalMomentum.wardNeglectedNLO`).
+- `ExternalMomentum.nloEvenForOddOnly`: an entry with only an (iϖ)¹ function has zero even flow.
 - `ExternalMomentum.nloWardAllFrequencies`: a (iϖ)¹ row with a Protected iω tag vanishes at p = 0 for every ϖ (KCW Eq. 39).
 - `ExternalMomentum.nloDividedOrders`: the p⁰ order of a row divided by p² vanishes at every ϖ.
 - `ExternalMomentum.nloZeroEntries`: entries outside the ansatz vanish at every ϖ.
 - Internal: `ExternalMomentum.options`, `.nloReal` (even parts and odd parts/(iϖ) are real), `.nloP2Divided` (P2Divided ≤ 1).
-The p = 0 checks take the integrated row at p = 0 with ϖ symbolic, not `project` (which sets ν = 0).
+The p = 0 checks set p to zero in the integrated rows and apply the existing zero-momentum normalization in the loop. They keep ϖ symbolic.
+Reference-1 functions require zero momentum order in their quadratic frequency coefficient.
 
 **Show.** `ShowLOEquation[equations, f]`.
 
@@ -749,10 +756,10 @@ Acceptance: `benchmarks/KPZNLO` (`KPZNLO.oracle`, 24 comparisons in d = 2, 3).
 
 **Objective.** Optional persistence of any stage (Q13).
 - `SaveStage[stage, file]` writes the stage, with every stage it embeds, as WDX.
-- `LoadStage[file, "Expect" -> {stages…}]` reads it back. It recomputes the fingerprint (a modified file aborts with
+- `LoadStage[file, "Expect" -> {stages…}]` reads it back. It validates the saved and expected stages (an edited stage aborts with
   `Stage.fingerprint`), then checks that the fingerprint of every expected stage appears among the saved stage's
   fingerprints and upstream fingerprints (`StageFingerprints`). Pass, for example, the current theory, ansatz, regulator and
-  symmetries; a mismatch aborts with `Stages.stale`.
+  symmetries from the original build. A fresh rebuild can change their fingerprints. A mismatch aborts with `Stages.stale`.
 
 **Tests.** `tests/unit/StagesTest.wl`:
 - a round trip gives the identical stage, which is usable downstream;
@@ -926,13 +933,13 @@ multiplied into every loop part; shape derivatives become applied functions `Dar
 `"Form" -> "Explicit"` writes the expanded expressions. `JuliaParts[adim, d]` returns the same parts as Mathematica
 expressions.
 
-**Checks.** `JuliaExport.noUnits` (no k, references, q, symbolic `Dim`), `knownSymbols`, `systemHeads` (only + × ^ and
+**Checks.** `JuliaExport.noUnits` (no k, references, q, symbolic `Dim`), `knownSymbols`, `identifiers`, `write`, `systemHeads` (only + × ^ and
 sqrt/exp/log/abs), `linearNoMomentum`, `shapeDerivative` (only r, r′, r″: p⁴ flows need r‴/r⁗ and a FlowRG interface
 extension). A file that uses r″ gets a warning. FlowRG must bind `D2<shape>`.
 
 **Tests.** `tests/reference/JuliaRoundTrip.wl`, used by the acceptance tests: the file is evaluated in plain Julia with smooth
 test shapes and compared with Mathematica at a random point (relative 1e-11); then FlowRG's `load_model` must accept it and give
-finite η's and β (skipped for files that need r″). The round trip includes `causal_poles`. Without julia or FlowRG these tests print SKIP;
+finite η's and β. Files that need r″ use Wetterich with bounded quadrature. The round trip includes `causal_poles`. Without Julia or FlowRG these tests print SKIP;
 `runTests.wl --require-julia` turns a SKIP into a failure. DE4plus against the old `eqs/Equations2D.jl`
 (`tests/reference/legacy/DE4plusEquations2D.jl`): `betal` equal; `betanl`, `M·η` and `b` of the η system equal to the old ones
 times (2π)^{−2} (the old file lacks the (2π)^{−d}) at η_h = η_φ (the old file multiplies ∂sM_h by η_φ, a bug).
@@ -965,7 +972,7 @@ the atoms `PythonAtom["fq", i, "rq", j]` = fq[i] + rq[j] (and at Q), j the shape
 order, None for reference 1), `.singleCoupling` (n_c = 1), `.p2DividedAtMostOne`, `.gMap` (G given, a function of the coupling alone, invertible),
 `.gEven` (every kernel and β rational in g), `.conditionedLoop` (internal: the atom/Q2 loop equals the plain loop exactly),
 `.noMeasure` (no Γ, sin, d-dependent powers of 2 or π), `.knownSymbols` (only contract arguments left: no unit, no F′ in `loop`,
-no r′ at Q, no r″), `.systemHeads`, `.printable`.
+no r′ at Q, no r″), `.systemHeads`, `.printable`, `.write`.
 
 **Tests.** `tests/unit/PythonExportTest.wl` with `tests/reference/PythonRoundTrip.wl`: the KPZ module imported by python3, every
 function at 4 points (d = 2, 3/2, 1, 5/2) = Mathematica to 1e-13 (or 10× Mathematica's machine-precision error at a cancelling value), `loop` broadcasts over a numpy array; SKIP without numpy

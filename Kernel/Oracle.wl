@@ -11,7 +11,7 @@ BeginPackage["FRGscalarMSR`", {"FRGscalarMSR`Internal`"}];
 
 RunOracle::usage = "RunOracle[equations, opts] (an NLO LO-pipeline stage: at w = 3/10, 7/5, 4, even and odd parts) compares every equation (and, with \"ZeroFlows\" -> True, every flow that must vanish) \
 with a numerical evaluation of the loop at one random point: numeric matrix inverse, NIntegrate over w, finite differences in nu \
-and p. Options: \"Dimensions\" -> Automatic ({2, 3} for a symbolic d, {2} for a declared d = 2), \"Tolerance\" -> 10^-8 (relative; absolute for zero flows), \"Seed\" -> 1, \
+and p. The derivative-expansion oracle supports frequency orders zero through two. Options: \"Dimensions\" -> Automatic ({2, 3} for a symbolic d, {2} for a declared d = 2), \"Tolerance\" -> 10^-8 (relative; absolute for zero flows), \"Seed\" -> 1, \
 \"ZeroFlows\" -> False. Returns the \"Oracle\" stage.";
 
 Begin["`Private`"];
@@ -19,13 +19,13 @@ Begin["`Private`"];
 (* concrete shapes for the numerical point, as in the script's randomPoint *)
 oracleShapes = {Function[y, 1/(1 + y^2)], Function[y, Exp[-y]], Function[y, 2/(2 + y)], Function[y, 1/(1 + y)], Function[y, 3/(3 + y^2)]};
 
-oraclePoint[eqs_, seed_, d_] := Module[{cps = eqs["Couplings"], dsc, pt},
+oraclePoint[eqs_, seed_, d_] := BlockRandom[Module[{cps = eqs["Couplings"], dsc, pt},
    dsc = dsCoupling /@ cps;
    SeedRandom[seed];
    pt = Join[Thread[cps -> RandomInteger[{1, 30}, Length[cps]]/17], Thread[dsc -> RandomInteger[{-30, 30}, Length[dsc]]/17],
      {eqs["Scale"] -> RandomInteger[{10, 30}]/17, eqs["Dimension"] -> d},
      MapIndexed[#1 -> oracleShapes[[Mod[#2[[1]] - 1, Length[oracleShapes]] + 1]] &, eqs["Shapes"]]];
-   pt];
+   pt]];
 
 sci[x_, n_] := If[x == 0, "0", ToString[CForm[N[Chop[x, 10^-30], n]]]];
 
@@ -111,7 +111,7 @@ Options[RunOracle] = {"Dimensions" -> Automatic, "Tolerance" -> 10^-8, "Seed" ->
 
 RunOracle[eqs_, OptionsPattern[]] := Block[{$FRGModule = "Oracle"},
   Module[{t0 = AbsoluteTime[], closure, loops, v, reg, fields, hasG4, recs, checks = {}, warns = {}, results = {}, stage, tol = OptionValue["Tolerance"],
-    h = 10^-5, prec = 40, dims},
+    h = 10^-5, prec = 40, dims, unsupported},
    validateStage[eqs, "Equations"];
    dims = Replace[OptionValue["Dimensions"], Automatic -> If[eqs["Dimension"] === 2, {2}, {2, 3}]];
    FRGAssert["Oracle.declaredDimension", If[eqs["Dimension"] === 2, dims === {2}, ListQ[dims] && dims =!= {} && SubsetQ[{2, 3}, dims]], dims,
@@ -126,6 +126,9 @@ RunOracle[eqs_, OptionsPattern[]] := Block[{$FRGModule = "Oracle"},
       Function[r, <|"Pair" -> r["Pair"], "Frequency" -> r["Frequency"], "Momentum" -> r["Momentum"],
           "Label" -> r["Class"] <> " " <> ToString[r["Pair"]] <> " (I w)^" <> ToString[r["Frequency"]] <> " (q^2)^" <> ToString[r["Momentum"]], "Symbolic" -> 0, "Normalisation" -> 1|>] /@
        Select[closure["Integrated"]["Flows"], MemberQ[{"Protected", "DeclaredNumeric", "Causality"}, #Class] &], {}]];
+   unsupported = Select[recs, #Frequency > 2 &];
+   FRGAssert["Oracle.frequencyOrder", unsupported === {}, ({#Label, #Frequency} & /@ unsupported),
+    "the derivative-expansion oracle supports frequency orders zero through two"];
 
    Do[Module[{pt, sd = OptionValue["Seed"], qVec, q2, valid, mat, gNum, g3, g4, dsr, fLoop, memo, vecs, dot},
       qVec = Take[{3/10, -1/2, 2/5, 1/7}, d]; q2 = qVec . qVec;

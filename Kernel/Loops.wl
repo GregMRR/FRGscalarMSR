@@ -4,13 +4,13 @@
      d_s Gamma2_ab(nu, p) = Int dw/(2 Pi) d^dq/(2 Pi)^d { Tr[d_sR G(w,q) Gamma3_a(nu,p;w,q) G(w+nu,p+q) Gamma3_b(-nu,-p;w+nu,p+q) G(w,q)]
                                                        - 1/2 Tr[d_sR G(w,q) Gamma4_ab(nu,p;w,q) G(w,q)] },
    with the 1/(2 Pi) of the w-measure included and Int d^dq/(2 Pi)^d left to the numerics.
-   The formula is hand-derived in docs/MODULES.md section "Loops" (E3/E4: not independently tested). *)
+   The formula is derived in docs/MODULES.md section "Loops". *)
 
 BeginPackage["FRGscalarMSR`", {"FRGscalarMSR`Internal`"}];
 
 BuildLoopIntegrands::usage = "BuildLoopIntegrands[vertices, prop, regulator] returns the \"Loops\" stage; LoopIntegrand[loops, {a, b}, nu, p] \
 is the integrand of d_s Gamma2_ab(nu, p) (leg a at (nu, p), leg b at (-nu, -p)) at loop point (w, q) = LoopVariables[loops].";
-LoopIntegrand::usage = "LoopIntegrand[loops, {a, b}, nu, p] is the integrand of d_s Gamma2_ab(nu, p), with abstract d_s R entries dsR[c, d].";
+LoopIntegrand::usage = "LoopIntegrand[loops, {a, b}, nu, p] is the integrand of d_s Gamma2_ab(nu, p), with abstract d_s R entries dsR[c, d] for nonzero scale derivatives.";
 LoopVariables::usage = "LoopVariables[loops] = {w, q}: the loop frequency and the loop momentum (a vector symbol) used by LoopIntegrand.";
 
 Begin["`Private`"];
@@ -33,12 +33,12 @@ BuildLoopIntegrands[vertices_, prop_, regulator_] := Block[{$FRGModule = "Loops"
    validateStage[vertices, "Vertices"]; validateStage[prop, "Propagator"]; validateStage[regulator, "Regulator"];
    FRGAssert["Loops.sameUpstream", prop["Upstream"] === {vertices["Fingerprint"], regulator["Fingerprint"]}, prop["Upstream"],
     "the propagator was not built from these vertices and this regulator"];
-   dsr = DsRAbstractMatrix[regulator];
+   dsr = DsRAbstractMatrix[regulator] /. Cases[DsRRules[regulator, scal[qL, qL]], HoldPattern[Rule[_, 0]]];
    AppendTo[checks, assertCheck["Loops.dsRSymmetric", dsr === Transpose[dsr], dsr, "internal: d_s R must be symmetric", "d_s R symmetric, abstract entries dsR[a, b]"]];
    g4 = AnyTrue[Keys[vertices["VertexTable"]], Length[#] == 4 &];
-   If[g4, AppendTo[warns, infoCheck["WARN", "Loops.tadpole", "Gamma4 != 0: tadpole term -1/2 Tr[d_sR G Gamma4 G] included; hand-derived, untested"]]];
+   If[g4, AppendTo[warns, infoCheck["INFO", "Loops.tadpole", "Gamma4 != 0: tadpole term -1/2 Tr[d_sR G Gamma4 G] included"]]];
    AppendTo[warns, infoCheck["ASSUMPTION", "Loops.normalisation",
-     "loop prefactor 1, tadpole -1/2 and 1/(2 Pi) hand-derived (docs/MODULES.md); bubble checked against Canet's KPZ flow (tests/acceptance/KPZ.wl), tadpole untested"]];
+     "bubble normalization checked against Canet's KPZ flow and tadpole normalization against an analytic scalar flow"]];
    stage = stampStage[<|"Stage" -> "Loops", "Pipeline" -> vertices["Pipeline"],
       "Upstream" -> {vertices["Fingerprint"], prop["Fingerprint"], regulator["Fingerprint"]},
       "Vertices" -> vertices, "Propagator" -> prop, "Regulator" -> regulator, "Fields" -> vertices["Fields"], "DsR" -> dsr, "HasGamma4" -> g4,

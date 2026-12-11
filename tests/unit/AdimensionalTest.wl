@@ -81,3 +81,53 @@ test["NLO: eta system and beta = LO", {kpznloAdim["EtaMatrix"] === kpzloAdim["Et
 test["NLO: loops free of units, functions in the loop at one argument", {FreeQ[kpznloAdim["Loop"], k | nuk | Dk | q | p | w],
    FreeQ[kpznloAdim["Loop"], (fD | fnu)[_, _]]}, {True, True}];
 expectFail["NLO: a row at aw = 0 different from its LO row", FRGscalarMSR`Private`nloCheckSlice[{fD}, {x + aw}, {2 x}, aw, 2 - etanu], "Adimensional.nloSlice"];
+
+Block[{aq = 0},
+  expectFail["DE: an existing value of aq cannot replace the dimensionless loop momentum",
+    AdimensionalEquations[kpzEquations, adKPZDims], "Adimensional.transport"]];
+Block[{ap = 0},
+  expectFail["LO: an existing value of ap cannot replace the dimensionless external momentum",
+    AdimensionalEquations[kpzloEquations, kpzloDims], "Adimensional.transport"]];
+Block[{aw = 0},
+  expectFail["NLO: an existing value of aw cannot erase the dimensionless external frequency",
+    AdimensionalEquations[kpznloEquations, kpzloDims], "Adimensional.transport"]];
+expectFail["NLO: a name override cannot use the dimensionless frequency",
+  AdimensionalEquations[kpznloEquations, quiet[DeriveDimensions[kpzloAnsatz,
+    "References" -> {nuk -> "nu", Dk -> "D"}, "Names" -> <|lamk -> aw|>]]], "Adimensional.transport"];
+
+test["constant eta source retains its vector and gets a zero matrix",
+  FRGscalarMSR`Private`adimEtaCoefficients[{1, aq^2}, {etanu, etaD}], {{1, aq^2}, {{0, 0}, {0, 0}}}];
+expectFail["quadratic eta dependence fails",
+  FRGscalarMSR`Private`adimEtaCoefficients[{1 + etanu^2, 0}, {etanu, etaD}], "Adimensional.etaLinear"];
+expectFail["eta inside a coefficient fails",
+  FRGscalarMSR`Private`adimEtaCoefficients[{fD[etanu], 0}, {etanu, etaD}], "Adimensional.etaLinear"];
+
+(* A free action has a Gamma2 and two running references but produces no loop flow. *)
+adGaussian[loQ_] := Module[{an, sy, ve, re, prop, loops, dm, eq},
+   an = If[loQ,
+     DefineAnsatz[kpzTheory, "Density" -> hbar (dt[h] - nuk fn[fnu, lap[h]]) - Dk hbar fn[fD, hbar],
+      "Couplings" -> {nuk, Dk}, "Functions" -> {fD -> Dk, fnu -> nuk}],
+     DefineAnsatz[kpzTheory, "Density" -> hbar (dt[h] - nuk lap[h]) - Dk hbar^2, "Couplings" -> {nuk, Dk}]];
+   sy = If[loQ, DeclareSymmetries[an, Sequence @@ Take[kpzloTags, 2]],
+     DeclareSymmetries[an, Sequence @@ Take[kpzloTags, 2], Neglected[_, "Reason" -> "beyond truncation"],
+      "TruncationOrders" -> <|"Frequency" -> 1, "Momentum" -> 1|>]];
+   ve = BuildVertices[an]; re = DefineRegulator[an, Sequence @@ kpzloRegs, "Shapes" -> {rn, rd}];
+   prop = BuildPropagator[ve, re]; loops = BuildLoopIntegrands[ve, prop, re];
+   dm = DeriveDimensions[an, "References" -> {nuk -> "nu", Dk -> "D"}];
+   If[loQ, (AdimensionalEquations[BuildLOEquations[loops, sy, "ExternalFrequency" -> #], dm] &) /@ {False, True},
+    eq = AssembleEquations[CheckClosure[IntegrateFrequencies[ProjectOnMonomials[loops, sy]], sy]];
+    AdimensionalEquations[eq, dm]]];
+test["DE Gaussian: constant eta rows become zero compact and explicit matrices",
+  adGaussian[False] /@ {"EtaML", "EtaMNL", "EtaBNL", "EtaMNLExplicit", "EtaBNLExplicit"},
+  {IdentityMatrix[2], {{0, 0}, {0, 0}}, {0, 0}, {{0, 0}, {0, 0}}, {0, 0}}];
+test["LO and NLO Gaussian: zero loop, eta matrix, and eta vector",
+  (# /@ {"Loop", "EtaMatrix", "EtaVector"} &) /@ adGaussian[True],
+  ConstantArray[{{0, 0}, {{0, 0}, {0, 0}}, {0, 0}}, 2]];
+
+SetAttributes[adPrinted, HoldAll];
+adPrinted[expr_] := Module[{lines = {}}, Block[{Print = (AppendTo[lines, {##}] &)}, expr]; lines];
+test["LO ShowBeta prints the constant flow without a loop", FreeQ[adPrinted[ShowBeta[kpzloAdim, lamk]], _Missing | "    + Integral daq "], True];
+test["NLO ShowBeta prints external momentum and frequency for a function",
+  MemberQ[adPrinted[ShowBeta[kpznloAdim, fnu]], {"d_s ", s_String /; StringContainsQ[s, "aw"], " = ", __}], True];
+test["LO ShowEtaSystem uses stored eta order",
+  Cases[adPrinted[ShowEtaSystem[kpzloAdim]], {"row ", eta_, " (", _, ")"} :> eta], {etaD, etanu}];

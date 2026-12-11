@@ -1,8 +1,8 @@
 (* ::Package:: *)
 
 (* DE regression guard (design/LOPIPELINE.md step 0): the derivative-expansion stages and the exported .jl text are unchanged
-   since the LO pipeline was added. Content hashes (volatile keys dropped at every level, .jl without its header) of KPZ,
-   shallow-water DE4 and Kuramoto-Sivashinsky, against the values recorded at commit bfe883a (tests/reference/DEBaseline.wl). *)
+   across changes to the library. Content hashes exclude diagnostics at every level and the first two lines of each .jl file.
+   The reference commits for KPZ, shallow-water DE4 and Kuramoto-Sivashinsky are in tests/reference/DEBaseline.wl. *)
 
 Get[FileNameJoin[{testRoot, "reference", "DEBaseline.wl"}]];
 deBaselineNow = deBaselineCompute[];

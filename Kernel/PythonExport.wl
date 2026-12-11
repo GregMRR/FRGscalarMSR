@@ -200,13 +200,15 @@ ExportPython[adim_, opts : OptionsPattern[]] := Block[{$FRGModule = "PythonExpor
        If[Length[parts["eta_matrix"]] == 1, ",", ""] <> ")"],
      pyDef["eta_vector", {"q", "f", "fprime", "r", "r_", "couplings", "d"}, pyRows[parts["eta_vector"], "q"]],
      pyDef["beta", {"couplings", "eta", "d"}, pyRows[parts["beta"]]]};
-   Quiet[CreateDirectory[DirectoryName[file]], CreateDirectory::eexist];
    body = StringRiffle[Join[{"import math", "", "import numpy as np", "",
        "CONTRACT_VERSION = " <> ToString[pyContractVersion],
        "FUNCTIONS = " <> pyStrings[fs], "ETAS = " <> etaTuple, "COUPLINGS = (\"g\",)", "SHAPES = " <> pyStrings[shapes],
        "P2_DIVIDED = " <> pyTuple[ToString /@ adim["P2Divided"]], "FIXED_DIMENSION = " <> fixedDim, "APPROXIMATION = \"" <> approx <> "\"", "MODEL = \"" <> model <> "\"", "", ""},
       Riffle[defs, "\n"]], "\n"];
-   Export[file, StringReplace[header, pyHashPlaceholder -> StringTake[IntegerString[Hash[body, "SHA256"], 16, 64], 12]] <> "\n\n" <> body, "Text"];
+   If[! DirectoryQ[DirectoryName[file]], Quiet[CreateDirectory[DirectoryName[file]]]];
+   FRGAssert["PythonExport.write", StringQ[Quiet[Export[file,
+      StringReplace[header, pyHashPlaceholder -> StringTake[IntegerString[Hash[body, "SHA256"], 16, 64], 12]] <> "\n\n" <> body, "Text"]]],
+    file, "could not write the Python module"];
    AppendTo[warns, infoCheck["INFO", "PythonExport.adapter", "the adapter applies the measure, the p = 0 extrapolation of P2_DIVIDED rows and binds each regulator shape by name"]];
    Print["ExportPython: wrote ", file, " (", Length[fs], " functions, ", Length[cps], " coupling, g = ", ToString[gexpr, InputForm], ", model ", model, ")"];
    Scan[Print[StringPadRight[#Status, 11], #Check, If[#Detail === "", "", "   " <> ToString[#Detail]]] &, Join[checks, warns]];

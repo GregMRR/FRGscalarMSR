@@ -23,6 +23,11 @@ ClearAll[hf];
 expectFail["missing dimension", DefineTheory["Scalars" -> {H}], "Theory.dimension"];
 expectFail["dimension equal to a field", DefineTheory["Scalars" -> {H}, "Dimension" -> Hbar], "Theory.dimensionDistinct"];
 expectFail["duplicate scalars", DefineTheory["Scalars" -> {H, H}, "Dimension" -> Dim], "Theory.scalars.duplicates"];
+expectFail["a generated response cannot be a physical scalar", DefineTheory["Scalars" -> {H, Hbar}, "Dimension" -> Dim],
+  "Theory.responseFields.fresh"];
+Block[{Hbar = responseAlias},
+  expectFail["an assigned response cannot alias another symbol", DefineTheory["Scalars" -> {H}, "Dimension" -> Dim],
+    "Theory.responseFields.fresh"]];
 expectFail["unknown option", DefineTheory["Scalars" -> {H}, "Dimension" -> Dim, "Foo" -> 1], "Theory.options"];
 
 (* declared dimension (jac, design/LEVICIVITA.md) *)

@@ -13,11 +13,11 @@ AdimensionalEquations: from the dimensionful equations d\_s(comb) = Integral d^d
 
 ### `ShowBeta`
 
-`ShowBeta[adim, c]` prints the dimensionless flow of the state coupling c: linear part, loop integrand, atoms used.
+`ShowBeta[adim, c]` prints the dimensionless flow of state coupling c or an LO or NLO function c. It shows the linear part, the loop integrand when present, and the atoms used.
 
 ### `ShowEtaSystem`
 
-`ShowEtaSystem[adim]` prints the eta system row by row (running references: eta from their equation; fixed references: placeholder row eta = 0, to be fixed at run time with FlowRG fixed\_etas).
+`ShowEtaSystem[adim]` prints the eta system in its stored order. In the derivative expansion, a fixed reference has a placeholder row eta = 0 for FlowRG fixed\_etas. In LO and NLO the rows are ordered by the functions with running references.
 
 ### `AdimAtom`
 

@@ -9,7 +9,7 @@ BuildPropagator: G = (Gamma2 + R)^-1 in abstract entry atoms, its common denomin
 
 ### `BuildPropagator`
 
-`BuildPropagator[vertices, regulator]` inverts Gamma2 + R in abstract entry atoms and returns the "Propagator" stage.
+`BuildPropagator[vertices, regulator]` inverts Gamma2 + R in abstract entry atoms and returns the "Propagator" stage. The coefficients of (I w)^m must be real. The explicit and abstract mixed-block determinants must have the same frequency degree, 1 or 2.
 
 ### `GammaAtom`
 

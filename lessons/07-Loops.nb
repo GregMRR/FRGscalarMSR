@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     26001,        733]
-NotebookOptionsPosition[     21718,        673]
-NotebookOutlinePosition[     22055,        688]
-CellTagsIndexPosition[     22012,        685]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 07 - Loops", "Title",ExpressionUUID->"f81b2c25-33dd-47e3-9521-59ff11722a83"],
@@ -174,15 +163,9 @@ Cell["\<\
 loops = BuildLoopIntegrands[kpzVertices, propagator, kpzRegulator];\
 \>", "Input",ExpressionUUID->"9cda9f85-814c-485a-8a5f-75301d2fafab"],
 
-Cell[TextData[{
- "The card has no PASS line that tests the formula, and an ASSUMPTION line \
-that says what was tested elsewhere: the bubble against Canet's KPZ flow (",
- StyleBox["tests/acceptance/KPZ.wl",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- "), the tadpole not at all."
-}], "Text",ExpressionUUID->"1e97e200-948b-41f8-8a0e-2094d98d0855"],
+Cell[TextData[{"The card identifies the trace normalization. The \
+tests compare the bubble to Canet's KPZ flow and a scalar quartic tadpole to \
+the derivative of the background half-trace."}], "Text"],
 
 Cell["\<\
 {wq = LoopVariables[loops], LeafCount[LoopIntegrand[loops, {hbar, hbar}, nu, \
@@ -236,43 +219,34 @@ p}, {wL, qL}] . g0], 0];
    (bubble - tadpole/2)/(2 Pi)];\
 \>", "Program",ExpressionUUID->"d7eb7db8-8dd3-489f-b271-98e337ad207f"],
 
-Cell["\<\
-(* Kernel/Loops.wl:31-49 *)
-BuildLoopIntegrands[vertices_, prop_, regulator_] := Block[{$FRGModule = \
-\"Loops\"},
-  Module[{t0 = AbsoluteTime[], checks = {}, warns = {}, dsr, g4, stage},
-   validateStage[vertices, \"Vertices\"]; validateStage[prop, \
-\"Propagator\"]; validateStage[regulator, \"Regulator\"];
-   FRGAssert[\"Loops.sameUpstream\", prop[\"Upstream\"] === \
-{vertices[\"Fingerprint\"], regulator[\"Fingerprint\"]}, prop[\"Upstream\"],
-    \"the propagator was not built from these vertices and this regulator\"];
-   dsr = DsRAbstractMatrix[regulator];
-   AppendTo[checks, assertCheck[\"Loops.dsRSymmetric\", dsr === \
-Transpose[dsr], dsr, \"internal: d_s R must be symmetric\", \"d_s R \
-symmetric, abstract entries dsR[a, b]\"]];
-   g4 = AnyTrue[Keys[vertices[\"VertexTable\"]], Length[#] == 4 &];
-   If[g4, AppendTo[warns, infoCheck[\"WARN\", \"Loops.tadpole\", \"Gamma4 != \
-0: tadpole term -1/2 Tr[d_sR G Gamma4 G] included; hand-derived, untested\"]]];
-   AppendTo[warns, infoCheck[\"ASSUMPTION\", \"Loops.normalisation\",
-     \"loop prefactor 1, tadpole -1/2 and 1/(2 Pi) hand-derived \
-(docs/MODULES.md); bubble checked against Canet's KPZ flow \
-(tests/acceptance/KPZ.wl), tadpole untested\"]];
-   stage = stampStage[<|\"Stage\" -> \"Loops\", \"Pipeline\" -> \
-vertices[\"Pipeline\"],
-      \"Upstream\" -> {vertices[\"Fingerprint\"], prop[\"Fingerprint\"], \
-regulator[\"Fingerprint\"]},
-      \"Vertices\" -> vertices, \"Propagator\" -> prop, \"Regulator\" -> \
-regulator, \"Fields\" -> vertices[\"Fields\"], \"DsR\" -> dsr, \"HasGamma4\" \
--> g4,
-      \"Formula\" -> \"d_s Gamma2_ab(nu,p) = Int dw/(2Pi) [Tr(dsR G Gamma3_a \
-G(w+nu,p+q) Gamma3_b G) - 1/2 Tr(dsR G Gamma4_ab G)], Int d^dq/(2Pi)^d left \
-to the numerics\",
-      \"Checks\" -> checks, \"Warnings\" -> warns, \"Timing\" -> \
-AbsoluteTime[] - t0|>];
-   Print[\"Loops: \", stage[\"Formula\"]];
-   PrintCard[stage];
-   stage]];\
-\>", "Program",ExpressionUUID->"1ec62b69-c3f0-455b-b94d-1704b683d3a5"],
+Cell["(* Kernel/Loops.wl:31-49 *)\nBuildLoopIntegrands[vertices_, prop_, \
+regulator_] := Block[{$FRGModule = \"Loops\"},\n  Module[{t0 = \
+AbsoluteTime[], checks = {}, warns = {}, dsr, g4, stage},\n   \
+validateStage[vertices, \"Vertices\"]; validateStage[prop, \"Propagator\"]; \
+validateStage[regulator, \"Regulator\"];\n   \
+FRGAssert[\"Loops.sameUpstream\", prop[\"Upstream\"] === \
+{vertices[\"Fingerprint\"], regulator[\"Fingerprint\"]}, \
+prop[\"Upstream\"],\n    \"the propagator was not built from these vertices \
+and this regulator\"];\n   dsr = DsRAbstractMatrix[regulator] /. \
+Cases[DsRRules[regulator, scal[qL, qL]], HoldPattern[Rule[_, 0]]];\n   \
+AppendTo[checks, assertCheck[\"Loops.dsRSymmetric\", dsr === Transpose[dsr], \
+dsr, \"internal: d_s R must be symmetric\", \"d_s R symmetric, abstract \
+entries dsR[a, b]\"]];\n   g4 = AnyTrue[Keys[vertices[\"VertexTable\"]], \
+Length[#] == 4 &];\n   If[g4, AppendTo[warns, infoCheck[\"INFO\", \
+\"Loops.tadpole\", \"Gamma4 != 0: tadpole term -1/2 Tr[d_sR G Gamma4 G] \
+included\"]]];\n   AppendTo[warns, infoCheck[\"ASSUMPTION\", \
+\"Loops.normalisation\",\n     \"bubble normalization checked against Canet's \
+KPZ flow and tadpole normalization against an analytic scalar flow\"]];\n   \
+stage = stampStage[<|\"Stage\" -> \"Loops\", \"Pipeline\" -> \
+vertices[\"Pipeline\"],\n      \"Upstream\" -> {vertices[\"Fingerprint\"], \
+prop[\"Fingerprint\"], regulator[\"Fingerprint\"]},\n      \"Vertices\" -> \
+vertices, \"Propagator\" -> prop, \"Regulator\" -> regulator, \"Fields\" -> \
+vertices[\"Fields\"], \"DsR\" -> dsr, \"HasGamma4\" -> g4,\n      \"Formula\" \
+-> \"d_s Gamma2_ab(nu,p) = Int dw/(2Pi) [Tr(dsR G Gamma3_a G(w+nu,p+q) \
+Gamma3_b G) - 1/2 Tr(dsR G Gamma4_ab G)], Int d^dq/(2Pi)^d left to the \
+numerics\",\n      \"Checks\" -> checks, \"Warnings\" -> warns, \"Timing\" -> \
+AbsoluteTime[] - t0|>];\n   Print[\"Loops: \", stage[\"Formula\"]];\n   \
+PrintCard[stage];\n   stage]];", "Program"],
 
 Cell[TextData[{
  StyleBox["gMat",
@@ -378,17 +352,12 @@ Cell["{Tr[{{a, b}, {c, d}}], InputForm[Pi/2], N[Pi/2]}", "Input",
  Background->RGBColor[
   0.91, 0.95, 1.],ExpressionUUID->"2ad70607-4a45-4e46-94c7-f3311f899f2c"],
 
-Cell[TextData[{
- "The tadpole is included only when there is a quartic vertex (",
- StyleBox["\"HasGamma4\"",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- "), and then with a WARN: its prefactor ",
- StyleBox["\[Minus]\.bd",
-  FontFamily->"Noto Sans"],
- " is derived by hand but has never been tested against an independent result."
-}], "Text",ExpressionUUID->"e782a0d4-e99d-4901-ab96-f1fef2561bcc"],
+Cell[TextData[{"The tadpole appears when there is a quartic vertex (",
+     StyleBox["\"HasGamma4\"", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     "). An identically zero scale derivative contributes zero to the \
+insertion. The corresponding regulator entry still contributes to the \
+propagator."}], "Text"],
 
 Cell[TextData[{
  StyleBox["Why it's built this way: The integrand as a function of the entry",
@@ -416,36 +385,14 @@ propagator through it, and its fingerprint covers them."
  Background->RGBColor[
   0.93, 0.93, 0.93],ExpressionUUID->"1cbf59b5-b4c5-4bd8-b912-1112208f9d5c"],
 
-Cell[TextData[{
- StyleBox["Why it's built this way: Say on the card what has not been tested",
-  
-  FontWeight->Bold],
- "\n\n",
- "The loop formula is the one part of the pipeline that is only derived by \
-hand, never computed twice (review E3/E4). The library cannot check it by \
-itself; an acceptance test fixes the bubble's prefactor, sign and 2",
- StyleBox["\[Pi]",
-  FontFamily->"Noto Sans"],
- " against an independent result from the literature (Canet, \
-arXiv:2509.01472, Eq. (20)), and nothing yet tests the tadpole. Instead of a \
-PASS line that would suggest otherwise, the card carries an ASSUMPTION and, \
-when ",
- StyleBox["\[CapitalGamma]\:207d\:2074\:207e",
-  FontFamily->"Noto Sans"],
- " ",
- StyleBox["\[NotEqual]",
-  FontFamily->"Noto Sans"],
- " 0, a WARN. The benchmarks in ",
- StyleBox["benchmarks/",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " exist for the same reason: they test the pipeline against papers."
-}], "Text",
- CellFrame->{{4, 0}, {0, 0}},
- CellFrameColor->GrayLevel[0.55],
- Background->RGBColor[
-  0.93, 0.93, 0.93],ExpressionUUID->"ca55908e-07c8-4607-9c2d-14117a518242"],
+Cell[TextData[
+    {StyleBox[
+      "Why it's built this way: Independent checks of the trace formula",
+      FontWeight -> Bold], "\n\n", "The numerical oracle shares the trace \
+formula. Its comparison checks evaluation of the same expression. The KPZ and \
+scalar quartic tests check the normalization against independent results."}],
+   "Text", Background -> RGBColor[0.93, 0.93, 0.93],
+   CellFrame -> {{4, 0}, {0, 0}}, CellFrameColor -> GrayLevel[0.55]],
 
 Cell["3. What the integrand looks like", "Section",ExpressionUUID->"5a3e8e1d-0967-44a9-8151-8696eb4a9239"],
 
@@ -484,19 +431,12 @@ Cell["Exercises", "Section",ExpressionUUID->"123d64fb-894b-453a-91fb-4772644534e
 
 Cell["Exercise: The poles of the integrand", "Subsection",ExpressionUUID->"29ab523e-a5d4-4b46-9c44-edb31e987e79"],
 
-Cell[TextData[{
- "List the different ",
- StyleBox["\[CapitalDelta][...]",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " factors of the ",
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- " integrand. Which are evaluated at the loop momentum q, which at p + q?"
-}], "Text",ExpressionUUID->"ce260895-08e7-423b-8670-aa6bc5d7bdde"],
+Cell[TextData[{"List the different ", StyleBox["\[CapitalDelta][...]",
+      FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]], " factors of the ",
+     StyleBox["h\:0304", FontFamily -> "Noto Sans"], "",
+     StyleBox["h\:0304", FontFamily -> "Noto Sans"], " integrand. Which are \
+evaluated at the loop momentum q, which at p + q?"}], "Text"],
 
 Cell[CellGroupData[{
 
@@ -578,50 +518,23 @@ Cell[TextData[{
  ") and build the chain up to the loops. What does the card say?"
 }], "Text",ExpressionUUID->"afbb1f6c-e63e-43ef-9594-39d3742a9981"],
 
-Cell[CellGroupData[{
-
-Cell["Solution", "Subsubsection",ExpressionUUID->"86b558df-9aa9-4b36-ada1-cd1c0e82624c"],
-
-Cell["\<\
-Block[{Print},
-  a4 = DefineAnsatz[kpzTheory, \"Density\" -> hbar (dt[h] - nuk lap[h] - \
-lamk/2 grad[h].grad[h]) - Dk hbar^2 + g hbar h^3, \"Couplings\" -> {nuk, \
-lamk, Dk, g}];
-  v4 = BuildVertices[a4];
-  r4 = DefineRegulator[a4, {hbar, h} -> nuk q^2 rn[q^2/k^2], {hbar, hbar} -> \
--2 Dk rd[q^2/k^2], \"Shapes\" -> {rn, rd}];
-  p4 = BuildPropagator[v4, r4]];
-BuildLoopIntegrands[v4, p4, r4];\
-\>", "Input",ExpressionUUID->"56857b0d-c8e8-4e55-a7c1-d0983f33facd"],
-
-Cell[TextData[{
- "A WARN ",
- StyleBox["Loops.tadpole",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- ": ",
- StyleBox["\[CapitalGamma]\:207d\:2074\:207e",
-  FontFamily->"Noto Sans"],
- "_{",
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- "hhh} ",
- StyleBox["\[NotEqual]",
-  FontFamily->"Noto Sans"],
- " 0, so the tadpole term is included, and it is untested. (",
- StyleBox["Block[{Print}, ...]",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " hides the cards of the intermediate stages, as ",
- StyleBox["lessonUpTo",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " does.)"
-}], "Text",ExpressionUUID->"a9baa216-224a-42ed-9076-19da9eaaa2f6"]
-}, Closed]],
+Cell[CellGroupData[{Cell["Solution", "Subsubsection"],
+     Cell["Block[{Print},\n  a4 = DefineAnsatz[kpzTheory, \"Density\" -> hbar \
+(dt[h] - nuk lap[h] - lamk/2 grad[h].grad[h]) - Dk hbar^2 + g hbar h^3, \
+\"Couplings\" -> {nuk, lamk, Dk, g}];\n  v4 = BuildVertices[a4];\n  r4 = \
+DefineRegulator[a4, {hbar, h} -> nuk q^2 rn[q^2/k^2], {hbar, hbar} -> -2 Dk \
+rd[q^2/k^2], \"Shapes\" -> {rn, rd}];\n  p4 = BuildPropagator[v4, \
+r4]];\nBuildLoopIntegrands[v4, p4, r4];", "Input"],
+     Cell[TextData[{"An INFO line ", StyleBox["Loops.tadpole",
+         FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12,
+           0.1], Background -> GrayLevel[0.92]],
+        " identifies the contribution when ",
+        StyleBox["\[CapitalGamma]\:207d\:2074\:207e", FontFamily ->
+          "Noto Sans"], "_{", StyleBox["h\:0304", FontFamily -> "Noto Sans"],
+        "hhh} is nonzero. ", StyleBox["Block[{Print}, ...]",
+         FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12,
+           0.1], Background -> GrayLevel[0.92]],
+        " hides the cards of the intermediate stages."}], "Text"]}, Closed]],
 
 Cell["Exercise: A propagator from elsewhere", "Subsection",ExpressionUUID->"69cbd779-00f1-431a-bf01-e07d4511c521"],
 
@@ -676,67 +589,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 89, 0, 70, "Title",ExpressionUUID->"f81b2c25-33dd-47e3-9521-59ff11722a83"],
-Cell[646, 22, 657, 25, 70, "Text",ExpressionUUID->"42d120fa-df81-4eef-afca-35dd844058a2"],
-Cell[1306, 49, 1693, 82, 70, "Text",ExpressionUUID->"f5c5c27c-af3c-453e-8d6c-df704d2426b7"],
-Cell[3002, 133, 603, 17, 70, "Text",ExpressionUUID->"b0e45545-13b6-4973-8f17-d5fcb356ef84"],
-Cell[3608, 152, 416, 10, 70, "Text",ExpressionUUID->"5bd4e05e-9a2c-4b4c-96de-6e0473862a7b"],
-Cell[4027, 164, 241, 4, 70, "Input",ExpressionUUID->"8730bedb-9da4-4e6a-ba54-43512dad06d2"],
-Cell[4271, 170, 85, 0, 70, "Section",ExpressionUUID->"d12acec9-78f8-4f34-bfc7-334bdb2e666f"],
-Cell[4359, 172, 147, 2, 70, "Input",ExpressionUUID->"9cda9f85-814c-485a-8a5f-75301d2fafab"],
-Cell[4509, 176, 407, 8, 70, "Text",ExpressionUUID->"1e97e200-948b-41f8-8a0e-2094d98d0855"],
-Cell[4919, 186, 163, 3, 70, "Input",ExpressionUUID->"9e041115-00c3-486f-80db-46ececa02522"],
-Cell[5085, 191, 485, 13, 70, "Text",ExpressionUUID->"8c303fa9-2091-4270-b091-a11e010c051c"],
-Cell[5573, 206, 93, 0, 70, "Section",ExpressionUUID->"c9b6726a-c922-4189-bbc5-0bd8c44d208a"],
-Cell[5669, 208, 148, 3, 70, "Program",ExpressionUUID->"d8585d95-f87c-43ca-b923-7e61b4902a3e"],
-Cell[5820, 213, 163, 3, 70, "Program",ExpressionUUID->"a6dcf4d8-7557-4635-ab1a-7890c4ffe565"],
-Cell[5986, 218, 264, 4, 70, "Program",ExpressionUUID->"9c5247f9-30bf-4799-a790-6fb0833ca91e"],
-Cell[6253, 224, 592, 12, 70, "Program",ExpressionUUID->"d7eb7db8-8dd3-489f-b271-98e337ad207f"],
-Cell[6848, 238, 1997, 36, 70, "Program",ExpressionUUID->"1ec62b69-c3f0-455b-b94d-1704b683d3a5"],
-Cell[8848, 276, 1755, 53, 70, "Text",ExpressionUUID->"6c8e4ae0-d972-493a-b889-a9dcf8289000"],
-Cell[10606, 331, 1232, 41, 70, "Text",ExpressionUUID->"967b7f3b-7023-44e5-96d1-84a6c4806f4f"],
-Cell[11841, 374, 235, 4, 70, "Input",ExpressionUUID->"2ad70607-4a45-4e46-94c7-f3311f899f2c"],
-Cell[12079, 380, 457, 10, 70, "Text",ExpressionUUID->"e782a0d4-e99d-4901-ab96-f1fef2561bcc"],
-Cell[12539, 392, 1054, 24, 70, "Text",ExpressionUUID->"1cbf59b5-b4c5-4bd8-b912-1112208f9d5c"],
-Cell[13596, 418, 1168, 29, 70, "Text",ExpressionUUID->"ca55908e-07c8-4607-9c2d-14117a518242"],
-Cell[14767, 449, 106, 0, 70, "Section",ExpressionUUID->"5a3e8e1d-0967-44a9-8151-8696eb4a9239"],
-Cell[14876, 451, 113, 0, 70, "Input",ExpressionUUID->"fce3a48e-d762-40fc-9f28-cd6818ccc84b"],
-Cell[14992, 453, 947, 27, 70, "Text",ExpressionUUID->"24d826f5-4b54-45d3-868b-ea48e1d7352f"],
-Cell[15942, 482, 83, 0, 70, "Section",ExpressionUUID->"123d64fb-894b-453a-91fb-4772644534ed"],
-Cell[16028, 484, 113, 0, 70, "Subsection",ExpressionUUID->"29ab523e-a5d4-4b46-9c44-edb31e987e79"],
-Cell[16144, 486, 438, 12, 70, "Text",ExpressionUUID->"ce260895-08e7-423b-8670-aa6bc5d7bdde"],
-Cell[CellGroupData[{
-Cell[16607, 502, 88, 0, 70, "Subsubsection",ExpressionUUID->"138ce9bd-b7cf-4858-8d9f-b6e4c3ee30f8"],
-Cell[16698, 504, 165, 3, 70, "Input",ExpressionUUID->"8f607bb4-9dcf-4304-97b3-e5e0a2121d8f"],
-Cell[16866, 509, 1308, 52, 70, "Text",ExpressionUUID->"78237ac5-87e9-41dd-8208-da9363decf52"]
-}, Closed]],
-Cell[18189, 564, 103, 0, 70, "Subsection",ExpressionUUID->"7b42db52-bb33-46f9-867c-bee9b29b8e31"],
-Cell[18295, 566, 456, 12, 70, "Text",ExpressionUUID->"afbb1f6c-e63e-43ef-9594-39d3742a9981"],
-Cell[CellGroupData[{
-Cell[18776, 582, 88, 0, 70, "Subsubsection",ExpressionUUID->"86b558df-9aa9-4b36-ada1-cd1c0e82624c"],
-Cell[18867, 584, 474, 10, 70, "Input",ExpressionUUID->"56857b0d-c8e8-4e55-a7c1-d0983f33facd"],
-Cell[19344, 596, 818, 26, 70, "Text",ExpressionUUID->"a9baa216-224a-42ed-9076-19da9eaaa2f6"]
-}, Closed]],
-Cell[20177, 625, 114, 0, 70, "Subsection",ExpressionUUID->"69cbd779-00f1-431a-bf01-e07d4511c521"],
-Cell[20294, 627, 699, 22, 70, "Text",ExpressionUUID->"d3660376-4cb1-4323-834e-f51b8befb78a"],
-Cell[CellGroupData[{
-Cell[21018, 653, 88, 0, 70, "Subsubsection",ExpressionUUID->"34655e9d-89d8-4f19-954d-e5f4bc5863c0"],
-Cell[21109, 655, 143, 2, 70, "Input",ExpressionUUID->"f374079b-da65-4926-a3b1-cc38bd95f0ba"],
-Cell[21255, 659, 447, 11, 70, "Text",ExpressionUUID->"ef5044e9-ad14-4107-ba3c-1d8818874758"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

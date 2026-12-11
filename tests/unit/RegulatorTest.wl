@@ -23,6 +23,10 @@ expectFail["undeclared function", badReg[{hbar, h} -> nuk q^2 Exp[-q^2/k^2] zf[q
 expectFail["unknown symbol (e.g. a frequency)", badReg[{hbar, h} -> nuk q^2 rn[q^2/k^2] + wz, "Shapes" -> {rn}], "Regulator.knownSymbols"];
 expectFail["shapes required", badReg[{hbar, h} -> nuk q^2], "Regulator.shapeList"];
 expectFail["shape named like a coupling", badReg[{hbar, h} -> nuk q^2 Dk[q^2/k^2], "Shapes" -> {Dk}], "Regulator.shapesDistinct"];
+Module[{a = quiet[DefineAnsatz[rTheory, "Density" -> hbar (dt[h] - nuk fn[rFormFactor, lap[h]]),
+     "Couplings" -> {nuk}, "Functions" -> {rFormFactor -> nuk}]]},
+  expectFail["a regulator shape cannot reuse an ansatz function",
+    DefineRegulator[a, {hbar, h} -> nuk q^2 rFormFactor[q^2/k^2], "Shapes" -> {rFormFactor}], "Regulator.shapesDistinct"]];
 expectFail["unknown field in a pair", badReg[{hbar, zz} -> nuk q^2 rn[q^2/k^2], "Shapes" -> {rn}], "Regulator.pairFields"];
 expectFail["no scale k", badReg[{hbar, h} -> nuk q^2, "Shapes" -> {rn}], "Regulator.momentumSymbol"];
 expectFail["wrong input stage", DefineRegulator[rTheory, {hbar, h} -> nuk q^2 rn[q^2/k^2], "Shapes" -> {rn}], "Stage.input"];

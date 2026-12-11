@@ -42,6 +42,16 @@ expectFail["truncation below the ansatz", DeclareSymmetries[sAnsatz, Neglected[_
 expectFail["NonRenormalised of a non-coupling", DeclareSymmetries[sAnsatz, Neglected[_, "Reason" -> "y"], NonRenormalised[zz, "Reason" -> "r"], trunc], "Symmetries.nonRenormalised"];
 expectFail["missing truncation orders", DeclareSymmetries[sAnsatz, Neglected[_, "Reason" -> "y"]], "Symmetries.arguments"];
 
+Module[{an, tags, orders},
+   an = quiet[DefineAnsatz[sTheory, "Density" -> hbar (dt[h] + symNoiseMass h) + symNoise8 Nest[dt, hbar, 4]^2,
+     "Couplings" -> {symNoiseMass, symNoise8}]];
+   tags = Neglected[_, "Reason" -> "beyond the ansatz"];
+   orders[m_] := "TruncationOrders" -> <|"Frequency" -> m, "Momentum" -> 0|>;
+   expectFail["w^8 noise is outside a w^1 truncation", DeclareSymmetries[an, tags, orders[1]], "Symmetries.truncationCoversAnsatz"];
+   test["w^8 noise is retained at the sufficient cutoff",
+     SelectFirst[quiet[DeclareSymmetries[an, tags, orders[8]]]["Classification"],
+       #Pair === {hbar, hbar} && #Frequency == 8 &]["GammaK"], 2 symNoise8]];
+
 (* LO branch: declarations only (design/LOPIPELINE.md L7); BuildLOEquations checks them *)
 sLOAnsatz = quiet[DefineAnsatz[sTheory, "Density" -> hbar (dt[h] - nuk fn[fnu, lap[h]] - lamk/2 grad[h].grad[h]) - Dk hbar fn[fD, hbar],
     "Couplings" -> {nuk, lamk, Dk}, "Functions" -> {fD -> Dk, fnu -> nuk}]];

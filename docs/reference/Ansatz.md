@@ -49,7 +49,7 @@ DefineAnsatz: parse an MSR action density written with the package operators dt,
 
 ### `MonomialString`
 
-`MonomialString[monomial]` writes the field part of a parsed monomial back in the DSL.
+`MonomialString[monomial]` formats the field part of a parsed monomial. It keeps gradient contractions paired +by spatial index and displays indexed derivatives when the DSL has no direct operator.
 
 ### `fn`
 

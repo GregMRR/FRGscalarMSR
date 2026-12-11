@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     39726,       1025]
-NotebookOptionsPosition[     33925,        949]
-NotebookOutlinePosition[     34262,        964]
-CellTagsIndexPosition[     34219,        961]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 11 - Assemble", "Title",ExpressionUUID->"84fedad8-ebd5-4fff-8011-fe46e5c5b4ab"],
@@ -238,56 +227,46 @@ stand for (",
 
 Cell["3. From the closure to the equations", "Section",ExpressionUUID->"3710f933-ec1d-425b-81b1-d119a5890ab1"],
 
-Cell["\<\
-(* Kernel/Assemble.wl:70-100 *)
-AssembleEquations[closure_] := Block[{$FRGModule = \"Assemble\"},
-  Module[{t0 = AbsoluteTime[], prop, reg, k, qU, cps, shapes, raw, \
-deltaRules, jmax, rules, vals, forms, atomVals, toQ, d0, d1, orders,
-    eqs, checks = {}, warns = {}, stage, explicitAtoms, validity, dsrRules, \
-bad, private},
-   FRGAssert[\"Assemble.pipeline\", NoneTrue[{closure}, AssociationQ[#] && \
-Lookup[#, \"Pipeline\", None] === \"LO\" &], \"LO\", \"this is a \
-derivative-expansion stage; an LO ansatz (fn[...]) goes through \
-BuildLOEquations (design/LOPIPELINE.md)\"];
-   validateStage[closure, \"Closure\"];
-   prop = closure[\"Integrated\"][\"Projection\"][\"Loops\"][\"Propagator\"];
-   reg = closure[\"Integrated\"][\"Projection\"][\"Loops\"][\"Regulator\"];
-   k = reg[\"Scale\"]; cps = reg[\"Couplings\"]; shapes = reg[\"Shapes\"];
-   qU = Replace[reg[\"LoopMomentum\"], None -> Symbol[\"Global`q\"]];
-   toQ = LoopMomentumSquared -> qU^2;
-
-   (* Delta coefficients and their s-derivatives in GammaAtom atoms *)
-   deltaRules = {DeltaCoefficient[m_][x_] :> \
-prop[\"DeltaCoefficients\"][x][[m + 1]],
-     Derivative[j_][DeltaCoefficient[m_]][x_] :> \
-(D[prop[\"DeltaCoefficients\"][xs][[m + 1]], {xs, j}] /. xs -> x)};
-   raw = (#RHS /. deltaRules) & /@ closure[\"Equations\"];
-   jmax = Max[0, Cases[raw, Derivative[j_][_GammaAtom][_] :> j, Infinity]];
-
-   (* scale-stripped atoms and the sync check: atom form = explicit value, \
-for every atom and derivative *)
-   {rules, vals, forms} = atomSystem[prop, cps, shapes, jmax];
-   atomVals = KeyValueMap[#1 -> #2[qU^2] &, vals];
-   bad = Select[Keys[forms], ! ExactlyZeroQ[(forms[#] /. toQ /. atomVals) - \
-(D[prop[\"AtomValues\"][#[[1]]][xs], {xs, #[[2]]}] /. xs -> qU^2)] &];
-   AppendTo[checks, assertCheck[\"Assemble.atomSync\", bad === {}, bad, \
-\"internal: the scale-stripped atoms do not reproduce the propagator atoms\",
-     ToString[Length[vals]] <> \" scale-stripped atoms; atom form = explicit \
-value for \" <> ToString[Length[forms]] <> \" atoms and derivatives\"]];
-
-   (* collection orders: derivative atoms first (they pair with a dsR), then \
-the others in two orders *)
-   d1 = Select[Keys[vals], Last[#] > 0 &]; d0 = Select[Keys[vals], Last[#] == \
-0 &];
-   orders = {Join[d1, Reverse[d0]], Join[d1, d0]};
-   dsrRules = DsRRules[reg, qU^2];
-   AppendTo[checks, assertCheck[\"Assemble.dsRLinear\", \
+Cell["(* Kernel/Assemble.wl:70-100 *)\nAssembleEquations[closure_] := \
+Block[{$FRGModule = \"Assemble\"},\n  Module[{t0 = AbsoluteTime[], prop, reg, \
+k, qU, cps, shapes, raw, deltaRules, jmax, rules, vals, forms, atomVals, toQ, \
+d0, d1, orders,\n    eqs, checks = {}, warns = {}, stage, explicitAtoms, \
+validity, dsrRules, bad, private},\n   FRGAssert[\"Assemble.pipeline\", \
+NoneTrue[{closure}, AssociationQ[#] && Lookup[#, \"Pipeline\", None] === \
+\"LO\" &], \"LO\", \"this is a derivative-expansion stage; an LO ansatz \
+(fn[...]) goes through BuildLOEquations (design/LOPIPELINE.md)\"];\n   \
+validateStage[closure, \"Closure\"];\n   prop = \
+closure[\"Integrated\"][\"Projection\"][\"Loops\"][\"Propagator\"];\n   reg = \
+closure[\"Integrated\"][\"Projection\"][\"Loops\"][\"Regulator\"];\n   k = \
+reg[\"Scale\"]; cps = reg[\"Couplings\"]; shapes = reg[\"Shapes\"];\n   qU = \
+Replace[reg[\"LoopMomentum\"], None :> \
+freshNamedSymbol[\"Assemble.loopMomentum\", \"Global`q\"]];\n   toQ = \
+LoopMomentumSquared -> qU^2;\n\n   (* Delta coefficients and their \
+s-derivatives in GammaAtom atoms *)\n   deltaRules = \
+{DeltaCoefficient[m_][x_] :> prop[\"DeltaCoefficients\"][x][[m + 1]],\n     \
+Derivative[j_][DeltaCoefficient[m_]][x_] :> \
+(D[prop[\"DeltaCoefficients\"][xs][[m + 1]], {xs, j}] /. xs -> x)};\n   raw = \
+(#RHS /. deltaRules) & /@ closure[\"Equations\"];\n   jmax = Max[0, \
+Cases[raw, Derivative[j_][_GammaAtom][_] :> j, Infinity]];\n\n   (* \
+scale-stripped atoms and the sync check: atom form = explicit value, for \
+every atom and derivative *)\n   {rules, vals, forms} = atomSystem[prop, cps, \
+shapes, jmax];\n   atomVals = KeyValueMap[#1 -> #2[qU^2] &, vals];\n   bad = \
+Select[Keys[forms], ! ExactlyZeroQ[(forms[#] /. toQ /. atomVals) - \
+(D[prop[\"AtomValues\"][#[[1]]][xs], {xs, #[[2]]}] /. xs -> qU^2)] &];\n   \
+AppendTo[checks, assertCheck[\"Assemble.atomSync\", bad === {}, bad, \
+\"internal: the scale-stripped atoms do not reproduce the propagator \
+atoms\",\n     ToString[Length[vals]] <> \" scale-stripped atoms; atom form = \
+explicit value for \" <> ToString[Length[forms]] <> \" atoms and \
+derivatives\"]];\n\n   (* collection orders: derivative atoms first (they \
+pair with a dsR), then the others in two orders *)\n   d1 = \
+Select[Keys[vals], Last[#] > 0 &]; d0 = Select[Keys[vals], Last[#] == 0 &];\n \
+  orders = {Join[d1, Reverse[d0]], Join[d1, d0]};\n   dsrRules = \
+DsRRules[reg, qU^2];\n   AppendTo[checks, assertCheck[\"Assemble.dsRLinear\", \
 AllTrue[dsrRules[[All, 2]], PolynomialQ[#, Cases[#, _dsCoupling, {0, \
-Infinity}]] &&
-        Max[0, Exponent[#, Cases[#, _dsCoupling, {0, Infinity}]]] <= 1 &], \
-dsrRules, \"internal: d_s R is not linear in the dsCoupling symbols\",
-     \"d_s R linear in dsCoupling[c]\"]];\
-\>", "Program",ExpressionUUID->"0bf321d7-9d36-4432-9e41-59cb126d0abb"],
+Infinity}]] &&\n        Max[0, Exponent[#, Cases[#, _dsCoupling, {0, \
+Infinity}]]] <= 1 &], dsrRules, \"internal: d_s R is not linear in the \
+dsCoupling symbols\",\n     \"d_s R linear in dsCoupling[c]\"]];",
+   "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Replace and ReplaceAll",
@@ -391,12 +370,33 @@ Cell[TextData[{
  " doubles the result, and that setting them to 0 gives 0."
 }], "Text",ExpressionUUID->"abeac9e0-bc53-441a-b065-fdcca1cd2a46"],
 
-Cell[BoxData[
- $CellContext`regionCells[
- "Kernel/Assemble.wl", "eqs = MapThread[Function[{r, rw}", 
-  "\"Seconds\" -> AbsoluteTime[] - t1", 
-  ">]]], {closure[\"Equations\"], raw}];"]], "Input",ExpressionUUID->\
-"3b68329b-92e3-434b-811e-908328ac1328"],
+Cell["(* Kernel/Assemble.wl:102-119 *)\n   eqs = MapThread[Function[{r, \
+rw}, Module[{t1 = AbsoluteTime[], a, dsList, cpt, how, integrand, lin, \
+ref},\n        a = rw /. rules /. toQ;\n        \
+FRGAssert[\"Assemble.atomsOnly\", FreeQ[a, GammaAtom | DeltaCoefficient | \
+\\[CapitalDelta] | LoopMomentumSquared], a, \"internal: leftover propagator \
+atoms\"];\n        dsList = Union[Cases[a, _dsR, {0, Infinity}]];\n        a \
+= Collect[a, dsList, Together];\n        If[a =!= 0 && ExactlyZeroQ[a], a = \
+0];\n        lin = (a /. d_dsR :> 2 d) - 2 a;\n        \
+FRGAssert[\"Assemble.linearInDsR\", ExactlyZeroQ[{lin, a /. _dsR -> 0}, \
+\"Seeds\" -> {1}], r[\"Flowing\"], \"the RHS must be linear and homogeneous \
+in the d_s R entries\"];\n        {cpt, how} = compactify[a, dsList, orders, \
+(# /. atomVals) &];\n        integrand = cpt /. atomVals /. dsrRules;\n       \
+ private = Union[Cases[integrand, x_Symbol /; Context[x] === \
+\"FRGscalarMSR`Private`\", {0, Infinity}, Heads -> True]];\n        \
+FRGAssert[\"Assemble.noIntermediates\", private === {} && FreeQ[integrand, \
+GammaAtom | ScaleAtom | DeltaCoefficient | \\[CapitalDelta] | dsR | \
+LoopMomentumSquared],\n         {r[\"Flowing\"], private}, \"internal: \
+intermediate symbols left in the explicit equation\"];\n        \
+Join[KeyTake[r, {\"Pair\", \"Frequency\", \"Momentum\", \"GammaK\", \
+\"Normalisation\", \"Flowing\"}],\n         <|\"Compact\" -> cpt, \
+\"Integrand\" -> integrand, \"DsR\" -> dsList, \"DsCouplings\" -> \
+Union[Cases[integrand, _dsCoupling, {0, Infinity}]],\n          \
+\"IdenticallyZero\" -> (cpt === 0), \"CompactForm\" -> how,\n          \
+\"LeafCount\" -> <|\"Compact\" -> atomLeaves[cpt], \"Explicit\" -> \
+LeafCount[cpt /. atomVals], \"Integrand\" -> LeafCount[integrand]|>,\n        \
+  \"Seconds\" -> AbsoluteTime[] - t1|>]]], {closure[\"Equations\"], raw}];",
+   "Program"],
 
 Cell[TextData[{
  StyleBox["MapThread[f, {list1, list2}]",
@@ -952,83 +952,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 92, 0, 70, "Title",ExpressionUUID->"84fedad8-ebd5-4fff-8011-fe46e5c5b4ab"],
-Cell[649, 22, 1321, 43, 70, "Text",ExpressionUUID->"1ad9a68a-6fb3-4abc-8030-a41e5049b776"],
-Cell[1973, 67, 347, 9, 70, "Text",ExpressionUUID->"0aa7315e-1030-4d09-a7bd-25aa766fc6fc"],
-Cell[2323, 78, 235, 4, 70, "Input",ExpressionUUID->"2063b422-5dc3-4125-bf65-483f24a23789"],
-Cell[2561, 84, 85, 0, 70, "Section",ExpressionUUID->"cc081517-0c96-46e1-a6c1-5155a212c2be"],
-Cell[2649, 86, 111, 0, 70, "Input",ExpressionUUID->"a083054c-6c27-47aa-8496-c858609cf8e8"],
-Cell[2763, 88, 100, 0, 70, "Input",ExpressionUUID->"89d698d3-23b2-4b23-8408-e26d45fd58cd"],
-Cell[2866, 90, 473, 10, 70, "Text",ExpressionUUID->"e6c1f39e-7eac-42cd-9c69-51254053bfec"],
-Cell[3342, 102, 112, 0, 70, "Input",ExpressionUUID->"ab59088b-2178-4b86-8a10-cf56791535a5"],
-Cell[3457, 104, 97, 0, 70, "Section",ExpressionUUID->"b512361c-01ad-4c5a-b148-e9a77e46e8fb"],
-Cell[3557, 106, 695, 13, 70, "Program",ExpressionUUID->"ef59c2d7-1a7a-4ddb-aa4a-8f1523e00295"],
-Cell[4255, 121, 978, 21, 70, "Program",ExpressionUUID->"4fa01895-d677-4570-aa5d-2c7c0406d6b3"],
-Cell[5236, 144, 572, 18, 70, "Text",ExpressionUUID->"4499e92b-1147-4518-ae68-78a77b7cf46c"],
-Cell[5811, 164, 168, 3, 70, "Input",ExpressionUUID->"017a866f-affd-4857-b1aa-757bb608e5c6"],
-Cell[5982, 169, 994, 27, 70, "Text",ExpressionUUID->"d7fff77a-3c42-49fe-ab08-ddcd1dee8190"],
-Cell[6979, 198, 120, 0, 70, "Input",ExpressionUUID->"9c1c0e88-825a-419b-9422-1f38ef7b9772"],
-Cell[7102, 200, 1316, 36, 70, "Text",ExpressionUUID->"d7c8a800-e06a-4c6e-898b-661325a20175"],
-Cell[8421, 238, 110, 0, 70, "Section",ExpressionUUID->"3710f933-ec1d-425b-81b1-d119a5890ab1"],
-Cell[8534, 240, 2747, 49, 70, "Program",ExpressionUUID->"0bf321d7-9d36-4432-9e41-59cb126d0abb"],
-Cell[11284, 291, 1728, 54, 70, "Text",ExpressionUUID->"49de9c13-61f6-4a2a-8c53-13b8fe056a56"],
-Cell[13015, 347, 270, 6, 70, "Input",ExpressionUUID->"853965c3-706c-49a3-893a-0039639aeb5c"],
-Cell[13288, 355, 1219, 36, 70, "Text",ExpressionUUID->"abeac9e0-bc53-441a-b065-fdcca1cd2a46"],
-Cell[14510, 393, 252, 5, 70, "Input",ExpressionUUID->"3b68329b-92e3-434b-811e-908328ac1328"],
-Cell[14765, 400, 669, 19, 70, "Text",ExpressionUUID->"79135118-7f2a-412c-bb4c-80818ed1b742"],
-Cell[15437, 421, 100, 0, 70, "Section",ExpressionUUID->"629b4394-b75b-4a1d-8f4d-e89cbe8b5355"],
-Cell[15540, 423, 287, 5, 70, "Program",ExpressionUUID->"38d76c22-5ae3-482b-8671-81555538e14f"],
-Cell[15830, 430, 306, 5, 70, "Program",ExpressionUUID->"1e0c5d30-b9a4-420d-9843-b21ef377c8d7"],
-Cell[16139, 437, 1206, 23, 70, "Program",ExpressionUUID->"74e15223-8122-4c82-b245-4c11f2a33459"],
-Cell[17348, 462, 1664, 51, 70, "Text",ExpressionUUID->"594bf8dd-3321-4de6-bc53-a7af3b8fd17f"],
-Cell[19015, 515, 320, 7, 70, "Input",ExpressionUUID->"9698c0d5-2b24-4aea-96da-ccfc4d711aea"],
-Cell[19338, 524, 1049, 31, 70, "Text",ExpressionUUID->"856eec46-87f4-48f3-b02a-14593c23fce9"],
-Cell[20390, 557, 246, 4, 70, "Input",ExpressionUUID->"eed6e1a4-14bd-4aaf-8f86-017f94a9b2cd"],
-Cell[20639, 563, 1285, 34, 70, "Text",ExpressionUUID->"58b9922e-060e-439e-9ac7-ef82b38ae6be"],
-Cell[21927, 599, 725, 21, 70, "Text",ExpressionUUID->"9c2736b9-a44a-4a6f-a5a8-88ceabb2e5bb"],
-Cell[22655, 622, 115, 0, 70, "Section",ExpressionUUID->"6edff521-0d5a-4bbc-8220-c12648d2adee"],
-Cell[22773, 624, 1731, 55, 70, "Text",ExpressionUUID->"8e3d8a18-dc4e-47a8-a813-b12489a8ea88"],
-Cell[24507, 681, 1588, 29, 70, "Program",ExpressionUUID->"e7ddafcb-7492-4cf5-b3db-d41dd26a559d"],
-Cell[26098, 712, 341, 7, 70, "Text",ExpressionUUID->"68df4e81-0738-4894-99f0-ad2e2650f37c"],
-Cell[26442, 721, 212, 4, 70, "Program",ExpressionUUID->"de9202aa-afcf-42e6-82e9-974937a9bce0"],
-Cell[26657, 727, 1026, 18, 70, "Program",ExpressionUUID->"363b55f6-e817-4e43-bee5-5426278d7c3b"],
-Cell[27686, 747, 83, 0, 70, "Section",ExpressionUUID->"b7209024-b2f1-4509-a3f4-e7fe298b66a4"],
-Cell[27772, 749, 109, 0, 70, "Subsection",ExpressionUUID->"e52b61b9-0e11-4596-9cb0-8846224e3680"],
-Cell[27884, 751, 476, 13, 70, "Text",ExpressionUUID->"b6e5f4a4-f0cf-4b93-b75b-8ecd9778d438"],
-Cell[CellGroupData[{
-Cell[28385, 768, 88, 0, 70, "Subsubsection",ExpressionUUID->"e5ec143e-0c54-4846-9246-54e0bfc95c83"],
-Cell[28476, 770, 146, 2, 70, "Input",ExpressionUUID->"19f12b96-6451-436d-9ac7-a5696370dd05"]
-}, Closed]],
-Cell[28637, 775, 110, 0, 70, "Subsection",ExpressionUUID->"a7631cb1-9eee-433d-900d-2974419426f1"],
-Cell[28750, 777, 587, 17, 70, "Text",ExpressionUUID->"c6707c63-d78b-4c16-aec9-29fcae82e718"],
-Cell[CellGroupData[{
-Cell[29362, 798, 88, 0, 70, "Subsubsection",ExpressionUUID->"f5cb4c03-88b5-4f2b-9570-14456a0793e2"],
-Cell[29453, 800, 161, 3, 70, "Input",ExpressionUUID->"75f799cb-c3ed-423a-bddb-505c3b314037"],
-Cell[29617, 805, 461, 13, 70, "Text",ExpressionUUID->"e6196630-1247-4474-90b8-77be1b67fae6"]
-}, Closed]],
-Cell[30093, 821, 103, 0, 70, "Subsection",ExpressionUUID->"b3f7b660-674b-4a37-8154-3a4c7d0c710a"],
-Cell[30199, 823, 1569, 65, 70, "Text",ExpressionUUID->"a789b5a8-ad1f-47d7-ba13-7bb4a2761512"],
-Cell[CellGroupData[{
-Cell[31793, 892, 88, 0, 70, "Subsubsection",ExpressionUUID->"4bb80b17-1607-4cb0-b2c3-8876dca0fa49"],
-Cell[31884, 894, 443, 12, 70, "Text",ExpressionUUID->"e01febe7-f8af-4390-b233-4ecf890db620"],
-Cell[32330, 908, 450, 8, 70, "Input",ExpressionUUID->"8cd37fe8-0597-4788-a03e-846ba4765619"],
-Cell[32783, 918, 405, 7, 70, "Input",ExpressionUUID->"4c7efef3-f20a-4ac1-88c7-f716b7cbd3fa"],
-Cell[33191, 927, 273, 5, 70, "Input",ExpressionUUID->"6ea7d42d-49e5-4cd1-a31b-067c42c14cd1"],
-Cell[33467, 934, 442, 12, 70, "Text",ExpressionUUID->"e9c315ea-bc58-43f1-b24d-57c34c27c091"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

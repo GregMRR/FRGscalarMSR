@@ -22,3 +22,17 @@ test["KPZ: shapes kept abstract in q^2/k^2", Union[Cases[eqD["Integrand"], (rn |
 kpzOracle = quiet[RunOracle[kpzEquations, "ZeroFlows" -> True]];
 test["KPZ oracle (d = 2, 3), equations and every flow that must vanish", Length[kpzOracle["Results"]], 20];
 test["KPZ oracle max error below 1e-8", Max[kpzOracle["Results"][[All, "Error"]]] < 10^-8, True];
+
+Module[{n = AssembleModel`Private`nu, a, v, r, s, lp, closure, eqs},
+  a = quiet[DefineAnsatz[kpzTheory, "Density" -> hbar (dt[h] - n lap[h] - lamk/2 grad[h].grad[h]) - Dk hbar^2,
+    "Couplings" -> {n, lamk, Dk}]];
+  v = quiet[BuildVertices[a]];
+  r = quiet[DefineRegulator[a, {hbar, hbar} -> -2 Dk k^2, "Shapes" -> {rd}]];
+  s = quiet[DeclareSymmetries[a, Neglected[_, "Reason" -> "beyond the ansatz"],
+    "TruncationOrders" -> <|"Frequency" -> 1, "Momentum" -> 1|>]];
+  lp = quiet[BuildLoopIntegrands[v, BuildPropagator[v, r], r]];
+  closure = quiet[CheckClosure[IntegrateFrequencies[ProjectOnMonomials[lp, s]], s]];
+  eqs = quiet[AssembleEquations[closure]];
+  test["assembly preserves user symbols from a private context", ! FreeQ[EquationOf[eqs, Dk]["Integrand"], n], True];
+  Block[{q = 0},
+    expectFail["an assigned fallback momentum cannot enter the assembled equations", AssembleEquations[closure], "Assemble.loopMomentum"]]];

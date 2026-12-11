@@ -39,12 +39,9 @@ tagRecord[tag_, kind_] := Module[{pat = First[tag], o = Association[Rest[List @@
 
 tagMatchQ[t_, {a_, b_}, m_, n_] := pairMatchQ[t["Pattern"], {a, b}] && specMatchQ[t["Frequency"], m] && specMatchQ[t["Momentum"], n];
 
-(* coefficient of (I nu)^m (p^2)^n in a Gamma2 entry written with scal[p, p] *)
-gammaCoefficient[e_, nu_, p_, m_, n_] := Expand[Coefficient[Coefficient[Expand[e /. scal[p, p] -> pp2], pp2, n], nu, m]/I^m];
-
 DeclareSymmetries[ansatz_, args___] := Block[{$FRGModule = "Symmetries"},
   Module[{t0 = AbsoluteTime[], theory, fields, phis, pos, opts, trunc, mf, mp, tags, prot, negl, nonren, v, g2, pairs, cls, checks = {}, warns = {},
-    used = {}, stage, cps, bad, declOutside},
+    used = {}, stage, cps, bad, declOutside, coefficients},
    validateStage[ansatz, "Ansatz"];
    theory = ansatz["Theory"]; fields = theory["Fields"]; phis = theory["Scalars"]; cps = ansatz["Couplings"];
    pos[a_] := First[FirstPosition[fields, a]];
@@ -70,9 +67,9 @@ DeclareSymmetries[ansatz_, args___] := Block[{$FRGModule = "Symmetries"},
    (* Gamma_k coefficients (regulator off) from the vertices; silent: BuildVertices prints its own table *)
    v = Block[{Print}, BuildVertices[ansatz]];
    pairs = Select[Tuples[fields, 2], pos[#[[1]]] <= pos[#[[2]]] &];
-   cls = Flatten[Table[Module[{a = pr[[1]], b = pr[[2]], e, coef, cl, reason, pt, nt},
-       e = VertexValue[v, {a, b}, {{nu, p}}];
-       coef = gammaCoefficient[e, nu, p, m, n];
+   coefficients[pr_] := coefficients[pr] = Association[CoefficientRules[VertexValue[v, pr, {{nu, p}}] /. scal[p, p] -> pp2, {nu, pp2}]];
+   cls = Flatten[Table[Module[{a = pr[[1]], b = pr[[2]], coef, cl, reason, pt, nt},
+       coef = Expand[Lookup[coefficients[pr], Key[{m, n}], 0]/I^m];
        pt = Select[prot, tagMatchQ[#, {a, b}, m, n] &]; nt = Select[negl, tagMatchQ[#, {a, b}, m, n] &];
        {cl, reason} = Which[
          ! IntersectingQ[{a, b}, theory["ResponseFields"]], {"Causality", "Gamma_{phi phi} = 0 (causality); its flow is checked to vanish"},
@@ -91,8 +88,8 @@ DeclareSymmetries[ansatz_, args___] := Block[{$FRGModule = "Symmetries"},
      "every monomial up to the truncation orders must be declared in the ansatz, Protected or Neglected", ToString[Length[cls]] <> " monomials classified"]];
 
    (* declared monomials of the ansatz beyond the truncation orders would be silently ignored *)
-   declOutside = Select[Flatten[Table[{pr, m, n}, {pr, pairs}, {m, 0, 2 mf + 4}, {n, 0, Max[2, Max[ansatz["Monomials"][[All, "MomentumOrder"]]]/2]}], 2],
-     (#[[2]] > mf || #[[3]] > mp) && gammaCoefficient[VertexValue[v, #[[1]], {{nu, p}}], nu, p, #[[2]], #[[3]]] =!= 0 &];
+   declOutside = Flatten[Function[pr, Map[Prepend[#, pr] &,
+        Select[Keys[coefficients[pr]], #[[1]] > mf || #[[2]] > mp &]]] /@ pairs, 1];
    AppendTo[checks, assertCheck["Symmetries.truncationCoversAnsatz", declOutside === {}, declOutside,
      "the ansatz contains Gamma2 monomials beyond \"TruncationOrders\": raise the orders", "the truncation contains every monomial of the ansatz"]];
 

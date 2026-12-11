@@ -15,6 +15,7 @@ test["round trip: equations usable downstream", Length[quiet[AssembleEquations[l
 (* a different ansatz (an extra coupling) makes the saved stage stale *)
 otherAnsatz = quiet[DefineAnsatz[kpzTheory, "Density" -> hbar (dt[h] - nuk lap[h] - lamk/2 grad[h].grad[h]) - Dk hbar^2 + mk hbar h, "Couplings" -> {nuk, lamk, Dk, mk}]];
 expectFail["stale LoadStage", LoadStage[stageFile, "Expect" -> {otherAnsatz}], "Stages.stale"];
+expectFail["modified Expect stage", LoadStage[stageFile, "Expect" -> {Append[kpzTheory, "Dimension" -> DimOther]}], "Stage.fingerprint"];
 Export[stageFile, Append[kpzClosure, "Equations" -> {}], "WDX"];
 expectFail["modified file", LoadStage[stageFile], "Stage.fingerprint"];
 expectFail["missing file", LoadStage[stageFile <> ".none"], "Stages.file"];

@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     52466,       1405]
-NotebookOptionsPosition[     44835,       1310]
-NotebookOutlinePosition[     45172,       1325]
-CellTagsIndexPosition[     45129,       1322]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 01 - Theory", "Title",ExpressionUUID->"546d5e18-ba92-4ed1-a384-18a5a359eaf1"],
@@ -133,47 +122,39 @@ Cell["\<\
 Options[DefineTheory] = {\"Scalars\" -> {}, \"Dimension\" -> None};\
 \>", "Program",ExpressionUUID->"26be52e5-18ff-4716-ae88-66df601a4774"],
 
-Cell["\<\
-(* Kernel/Theory.wl:21-44 *)
-DefineTheory[opts : OptionsPattern[]] := Block[{$FRGModule = \"Theory\"}, \
-Module[{t0 = AbsoluteTime[], phis, bars, dim, checks, stage},
-    FRGAssert[\"Theory.options\", MatchQ[{opts}, {(Rule | \
-RuleDelayed)[\"Scalars\" | \"Dimension\", _] ...}], {opts},
-     \"only the options \\\"Scalars\\\" and \\\"Dimension\\\" are \
-accepted\"];
-    phis = OptionValue[\"Scalars\"]; dim = OptionValue[\"Dimension\"];
-    FRGAssert[\"Theory.scalarList\", ListQ[phis] && phis =!= {}, phis, \
-\"\\\"Scalars\\\" -> {H, Psi, ...} is required\"];
-    checks = {assertCheck[\"Theory.N\", 1 <= Length[phis] <= 2, Length[phis],
-       \"v1 supports N = 1 or 2 scalars: the propagator denominator must have \
-degree <= 2 in w (see docs/FUTURE.md)\",
-       \"N = \" <> ToString[Length[phis]] <> \" (supported: 1, 2)\"]};
-    assertFreshSymbols[\"Theory.scalars\", phis, \"scalars\"];
-    bars = Symbol[Context[#] <> SymbolName[#] <> \"bar\"] & /@ phis;
-    assertFreshSymbols[\"Theory.responseFields\", bars, \"response fields \
-(auto-generated <name>bar)\"];
-    FRGAssert[\"Theory.dimension\", (Head[dim] === Symbol && dim =!= None) || \
-dim === FixedDimension[2], dim,
-     \"\\\"Dimension\\\" -> Dim is required: a symbol, or FixedDimension[2] \
-(needed by jac)\"];
-    If[dim === FixedDimension[2], dim = 2,
-     assertFreshSymbols[\"Theory.dimension\", {dim}, \"the dimension symbol\"];
-     FRGAssert[\"Theory.dimensionDistinct\", ! MemberQ[Join[phis, bars], \
-dim], dim, \"the dimension symbol must not be a field\"]];
-    AppendTo[checks, assertCheck[\"Theory.symbols\", True, Null, \"\", \
-\"fields and Dim are fresh and collision-free\"]];
-    stage = stampStage[<|\"Stage\" -> \"Theory\", \"Pipeline\" -> \
-\"DerivativeExpansion\", \"Upstream\" -> {},
-       \"Scalars\" -> phis, \"ResponseFields\" -> bars, \"Fields\" -> \
-Flatten[Transpose[{phis, bars}]],
-       \"ResponseOf\" -> AssociationThread[phis -> bars], \"Dimension\" -> dim,
-       \"Checks\" -> checks, \"Timing\" -> AbsoluteTime[] - t0|>];
-    Print[\"Theory: fields in order \", stage[\"Fields\"], \", dimension \", \
-If[dim === 2, \"2 (declared)\", dim], \" (response fields are created \
-automatically)\"];
-    PrintCard[stage];
-    stage]];\
-\>", "Program",ExpressionUUID->"594b24f5-04c4-4ab6-a441-c652d9596508"],
+Cell["(* Kernel/Theory.wl:21-44 \
+*)\nDefineTheory[opts : OptionsPattern[]] := Block[{$FRGModule = \"Theory\"}, \
+Module[{t0 = AbsoluteTime[], phis, bars, dim, checks, stage},\n    \
+FRGAssert[\"Theory.options\", MatchQ[{opts}, {(Rule | \
+RuleDelayed)[\"Scalars\" | \"Dimension\", _] ...}], {opts},\n     \"only the \
+options \\\"Scalars\\\" and \\\"Dimension\\\" are accepted\"];\n    phis = \
+OptionValue[\"Scalars\"]; dim = OptionValue[\"Dimension\"];\n    \
+FRGAssert[\"Theory.scalarList\", ListQ[phis] && phis =!= {}, phis, \
+\"\\\"Scalars\\\" -> {H, Psi, ...} is required\"];\n    checks = \
+{assertCheck[\"Theory.N\", 1 <= Length[phis] <= 2, Length[phis],\n       \"v1 \
+supports N = 1 or 2 scalars: the propagator denominator must have degree <= 2 \
+in w (see docs/STATUS.md)\",\n       \"N = \" <> ToString[Length[phis]] <> \" \
+(supported: 1, 2)\"]};\n    assertFreshSymbols[\"Theory.scalars\", phis, \
+\"scalars\"];\n    bars = freshNamedSymbol[\"Theory.responseFields.fresh\", \
+Context[#] <> SymbolName[#] <> \"bar\", phis] & /@ phis;\n    \
+assertFreshSymbols[\"Theory.responseFields\", bars, \"response fields \
+(auto-generated <name>bar)\"];\n    FRGAssert[\"Theory.dimension\", \
+(Head[dim] === Symbol && dim =!= None) || dim === FixedDimension[2], dim,\n   \
+  \"\\\"Dimension\\\" -> Dim is required: a symbol, or FixedDimension[2] \
+(needed by jac)\"];\n    If[dim === FixedDimension[2], dim = 2,\n     \
+assertFreshSymbols[\"Theory.dimension\", {dim}, \"the dimension symbol\"];\n  \
+   FRGAssert[\"Theory.dimensionDistinct\", ! MemberQ[Join[phis, bars], dim], \
+dim, \"the dimension symbol must not be a field\"]];\n    AppendTo[checks, \
+assertCheck[\"Theory.symbols\", True, Null, \"\", \"fields and Dim are fresh \
+and collision-free\"]];\n    stage = stampStage[<|\"Stage\" -> \"Theory\", \
+\"Pipeline\" -> \"DerivativeExpansion\", \"Upstream\" -> {},\n       \
+\"Scalars\" -> phis, \"ResponseFields\" -> bars, \"Fields\" -> \
+Flatten[Transpose[{phis, bars}]],\n       \"ResponseOf\" -> \
+AssociationThread[phis -> bars], \"Dimension\" -> dim,\n       \"Checks\" -> \
+checks, \"Timing\" -> AbsoluteTime[] - t0|>];\n    Print[\"Theory: fields in \
+order \", stage[\"Fields\"], \", dimension \", If[dim === 2, \"2 \
+(declared)\", dim], \" (response fields are created automatically)\"];\n    \
+PrintCard[stage];\n    stage]];", "Program"],
 
 Cell[TextData[{
  "Every constructor in the library has this skeleton: ",
@@ -442,15 +423,12 @@ showFailure[DefineTheory[\"Scalars\" -> {u1, u2, u3}, \"Dimension\" -> Dim]]\
 
 Cell["The symbols must be fresh", "Subsection",ExpressionUUID->"f5513ba6-eaf3-4908-8422-4ef53ed7e5fe"],
 
-Cell[TextData[{
- StyleBox["assertFreshSymbols",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " (lesson 00, section 6) runs on the scalars, then on the generated response \
-fields, then on the dimension symbol. Note what happens with a symbol that \
-has a value:"
-}], "Text",ExpressionUUID->"5f293943-d6ab-45b1-ad9f-bf3c3b50d9ae"],
+Cell[TextData[{StyleBox["assertFreshSymbols",
+      FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]], " (lesson 00, section 6) runs on the \
+scalars, the generated response fields and the dimension symbol. The \
+generated names also get a held check before evaluation. Note what happens \
+with a scalar that has a value:"}], "Text"],
 
 Cell["\<\
 uu = 1;
@@ -510,104 +488,40 @@ Cell[TextData[{
 
 Cell["Making the response fields", "Subsection",ExpressionUUID->"57dee4ea-d4b7-46ed-97ae-bbf9076c334d"],
 
-Cell[TextData[{
- StyleBox["Mathematica: Symbol and SymbolName",
-  FontWeight->Bold],
- "\n",
- StyleBox["Symbol[\"name\"]",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " returns the symbol with that name, creating it if needed; ",
- StyleBox["SymbolName[s]",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " and ",
- StyleBox["Context[s]",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " give its short name and its context.",
- "\n\n",
- StyleBox["Symbol[Context[#] <> SymbolName[#] <> \"bar\"] & /@ phis",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " turns ",
- StyleBox["{h}",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " into ",
- StyleBox["{hbar}",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- ". Passing the full name ",
- StyleBox["\"Global`hbar\"",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " puts the new symbol in the same context as ",
- StyleBox["h",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- ", whatever ",
- StyleBox["$Context",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " is when the library runs. ",
- StyleBox["Context",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " has the attribute ",
- StyleBox["HoldFirst",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " (",
- StyleBox["Hold attributes",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- StyleBox[" (Glossary, lesson 00)",
-  FontSlant->Italic,
-  FontColor->GrayLevel[0.4]],
- "): it looks at the expression as written. ",
- StyleBox["Context[#] &",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " works because the pure function puts ",
- StyleBox["h",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " itself in place of ",
- StyleBox["#",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " before ",
- StyleBox["Context",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " runs; on a computed expression, write ",
- StyleBox["Context @@ {expr}",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " (AGENTS.md, Gotchas)."
-}], "Text",
- CellFrame->{{4, 0}, {0, 0}},
- CellFrameColor->RGBColor[0.3, 0.5, 0.85],
- Background->RGBColor[
-  0.91, 0.95, 1.],ExpressionUUID->"edba37fa-e9d4-410e-9b3e-262d3c7abdc4"],
+Cell[TextData[{StyleBox["Mathematica: Symbol and SymbolName",
+      FontWeight -> Bold], "\n", StyleBox["Symbol[\"name\"]",
+      FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]],
+     " returns the symbol with that name, creating it if needed; ",
+     StyleBox["SymbolName[s]", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     " and ", StyleBox["Context[s]", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     " give its short name and its context.", "\n\n", "The library appends ",
+     StyleBox["\"bar\"", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     " to each qualified scalar name. It checks the response name in held \
+form before evaluating it. The check rejects an existing definition or a \
+collision with a scalar. Passing a full name such as ",
+     StyleBox["\"Global`hbar\"", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     " puts the new symbol in the same context as ",
+     StyleBox["h", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     ". ", StyleBox["Context", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     " has the attribute ", StyleBox["HoldFirst",
+      FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]], " (", StyleBox["Hold attributes",
+      FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]], StyleBox[" (Glossary, lesson 00)",
+      FontSlant -> Italic, FontColor -> GrayLevel[0.4]], "): it looks at the \
+expression as written. On a computed expression, write ",
+     StyleBox["Context @@ {expr}", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     "."}], "Text", Background -> RGBColor[0.91, 0.95, 1.],
+   CellFrame -> {{4, 0}, {0, 0}}, CellFrameColor ->
+    RGBColor[0.3, 0.5, 0.85]],
 
 Cell["\<\
 {Attributes[Context], Context @@ {First[{h}]}, \
@@ -1038,10 +952,9 @@ ResponseField[theory_Association, phi_Symbol] := Block[{$FRGModule = \"Theory\
    theory[\"ResponseOf\"][phi]];\
 \>", "Program",ExpressionUUID->"408ca83b-9c6b-4296-9159-c51d960f4908"],
 
-Cell["\<\
-A small accessor with its own check: asking for the response field of \
-something that is not a physical scalar aborts.\
-\>", "Text",ExpressionUUID->"4a3399e7-cb9f-4b03-814d-7f7388efe82f"],
+Cell[TextData[{"A small accessor with its own check: asking for the \
+response field of something that is not a physical scalar aborts."}],
+   "Text"],
 
 Cell["\<\
 {ResponseField[theory, h], showFailure[ResponseField[theory, hbar]]}\
@@ -1049,10 +962,8 @@ Cell["\<\
 
 Cell["4. The running example from now on", "Section",ExpressionUUID->"dedf1afd-108d-4619-8008-2adc2e88d7cf"],
 
-Cell["\<\
-From the next lesson on, each lesson starts by rebuilding the KPZ example up \
-to the stage it needs, with the cards hidden:\
-\>", "Text",ExpressionUUID->"ce64dbf7-e055-4e54-b819-d0c81c3d4212"],
+Cell[TextData[{"From the next lesson on, each lesson starts by rebuilding \
+the KPZ example up to the stage it needs, with the cards hidden:"}], "Text"],
 
 Cell["\<\
 (* lessons/LessonSetup.wl:8-11 *)
@@ -1211,45 +1122,16 @@ Cell[TextData[{
  ". Which check fails? Clean up afterwards."
 }], "Text",ExpressionUUID->"fb6fdeab-5437-41ed-ac75-251453bc275e"],
 
-Cell[CellGroupData[{
-
-Cell["Solution", "Subsubsection",ExpressionUUID->"7d58c848-fde0-49ce-97ab-426947711cac"],
-
-Cell["\<\
-Phibar = 0;
-showFailure[DefineTheory[\"Scalars\" -> {Phi}, \"Dimension\" -> Dim]]\
-\>", "Input",ExpressionUUID->"d27380ad-0bf0-4ac8-ae15-afbbdfdaf4a6"],
-
-Cell["Clear[Phibar]", "Input",ExpressionUUID->"eebf1889-3147-4a0f-8ed7-598cff13b97f"],
-
-Cell[TextData[{
- StyleBox["Theory.responseFields.symbols",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- ", with offending value ",
- StyleBox["{0}",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- ": the generated name is checked like a user symbol. ",
- StyleBox["Symbol[\"...Phibar\"]",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " returns the existing symbol ",
- StyleBox["Phibar",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- ", which then evaluates to its value 0, exactly as ",
- StyleBox["uu",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- " did in section 2."
-}], "Text",ExpressionUUID->"0f8f93bb-68b3-4d14-9f10-353d19619930"]
-}, Closed]],
+Cell[CellGroupData[{Cell["Solution", "Subsubsection"],
+     Cell["Phibar = 0;\nshowFailure[DefineTheory[\"Scalars\" -> {Phi}, \
+\"Dimension\" -> Dim]]", "Input"], Cell["Clear[Phibar]", "Input"],
+     Cell[TextData[{StyleBox["Theory.responseFields.fresh",
+         FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12,
+           0.1], Background -> GrayLevel[0.92]], " reports the fully \
+qualified name. The library checks for definitions before evaluating ",
+        StyleBox["Phibar", FontFamily -> "Source Code Pro",
+         FontColor -> RGBColor[0.6, 0.12, 0.1], Background ->
+          GrayLevel[0.92]], "."}], "Text"]}, Closed]],
 
 Cell["Exercise: Read the stage", "Subsection",ExpressionUUID->"1367188b-6fda-4431-8284-9001f4d50f8b"],
 
@@ -1313,102 +1195,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 90, 0, 70, "Title",ExpressionUUID->"546d5e18-ba92-4ed1-a384-18a5a359eaf1"],
-Cell[647, 22, 773, 25, 70, "Text",ExpressionUUID->"e9682b09-a60b-41e2-9d06-75e6722849d3"],
-Cell[1423, 49, 487, 14, 70, "Text",ExpressionUUID->"c9466d5c-60af-442f-b373-49fda63322ed"],
-Cell[1913, 65, 199, 3, 70, "Input",ExpressionUUID->"5003983a-f5de-4ae1-95e8-8a531e5f9c34"],
-Cell[2115, 70, 85, 0, 70, "Section",ExpressionUUID->"e42d36a2-2b01-4516-9c42-a3f885870b6c"],
-Cell[2203, 72, 242, 7, 70, "Text",ExpressionUUID->"a2a0c936-175f-4dff-972c-2c93185b37d8"],
-Cell[2448, 81, 137, 1, 70, "Input",ExpressionUUID->"01f186d6-68a0-46f3-bb18-516b73149c54"],
-Cell[2588, 84, 532, 15, 70, "Text",ExpressionUUID->"df10804a-8773-42a2-a0f6-65787d0b4dc5"],
-Cell[3123, 101, 153, 2, 70, "Input",ExpressionUUID->"ac4916e4-7147-4f19-a9e5-8444b67d8893"],
-Cell[3279, 105, 609, 16, 70, "Text",ExpressionUUID->"e7b522fa-3a48-456e-a8ed-939ad07bcfda"],
-Cell[3891, 123, 170, 3, 70, "Input",ExpressionUUID->"ac7b832e-ed32-4a3a-aff3-6b46170eb7e3"],
-Cell[4064, 128, 106, 0, 70, "Section",ExpressionUUID->"9f707ff6-aba1-4353-b80b-044b56c4237a"],
-Cell[4173, 130, 175, 3, 70, "Program",ExpressionUUID->"26be52e5-18ff-4716-ae88-66df601a4774"],
-Cell[4351, 135, 2315, 40, 70, "Program",ExpressionUUID->"594b24f5-04c4-4ab6-a441-c652d9596508"],
-Cell[6669, 177, 1349, 36, 70, "Text",ExpressionUUID->"fda0d756-a80d-4f44-8df3-9f918a27621f"],
-Cell[8021, 215, 110, 0, 70, "Subsection",ExpressionUUID->"bd7e39f4-14c9-496b-9cbf-61a9da3aecff"],
-Cell[8134, 217, 1077, 33, 70, "Text",ExpressionUUID->"3cd52208-9e4f-45a0-9da2-4679e979ba04"],
-Cell[9214, 252, 2013, 65, 70, "Text",ExpressionUUID->"6ad0ea82-bde6-4f5a-ac84-58f3aa0e5e76"],
-Cell[11230, 319, 308, 7, 70, "Input",ExpressionUUID->"625d002a-3664-48b4-afc7-e76378019720"],
-Cell[11541, 328, 688, 18, 70, "Text",ExpressionUUID->"f2fd9806-eb5f-407e-ab1f-b82850a6d163"],
-Cell[12232, 348, 146, 2, 70, "Input",ExpressionUUID->"65cd2f36-822a-4934-87eb-7d12b6dad1fb"],
-Cell[12381, 352, 104, 0, 70, "Subsection",ExpressionUUID->"8d1f6c78-8316-4cbd-ac43-283a8b8901e4"],
-Cell[12488, 354, 1063, 28, 70, "Text",ExpressionUUID->"72614f9f-979a-43bf-ad1b-04492da7f3ed"],
-Cell[13554, 384, 1127, 35, 70, "Text",ExpressionUUID->"e01bcc62-1902-4aa3-9283-79c8a3e88c50"],
-Cell[14684, 421, 545, 15, 70, "Text",ExpressionUUID->"91dc5428-1b04-42e1-bf15-a2492ae234b8"],
-Cell[15232, 438, 156, 2, 70, "Input",ExpressionUUID->"e029a1f4-7d29-40f2-ad1c-24b20de7cb67"],
-Cell[15391, 442, 102, 0, 70, "Subsection",ExpressionUUID->"f5513ba6-eaf3-4908-8422-4ef53ed7e5fe"],
-Cell[15496, 444, 389, 8, 70, "Text",ExpressionUUID->"5f293943-d6ab-45b1-ad9f-bf3c3b50d9ae"],
-Cell[15888, 454, 156, 3, 70, "Input",ExpressionUUID->"a1fe9c73-c830-4ca6-8ac2-8f858873a385"],
-Cell[16047, 459, 81, 0, 70, "Input",ExpressionUUID->"8e3c50f2-d01b-4b8a-9172-125140488abd"],
-Cell[16131, 461, 1580, 47, 70, "Text",ExpressionUUID->"f774adf5-3fb0-4831-9cf6-a49a28106c54"],
-Cell[17714, 510, 103, 0, 70, "Subsection",ExpressionUUID->"57dee4ea-d4b7-46ed-97ae-bbf9076c334d"],
-Cell[17820, 512, 3066, 97, 70, "Text",ExpressionUUID->"edba37fa-e9d4-410e-9b3e-262d3c7abdc4"],
-Cell[20889, 611, 320, 7, 70, "Input",ExpressionUUID->"3cc364bc-0427-437e-8074-ddc0f6e4a44e"],
-Cell[21212, 620, 1876, 64, 70, "Text",ExpressionUUID->"a4422811-326d-4855-bd3a-3a874c3cdd24"],
-Cell[23091, 686, 1119, 34, 70, "Text",ExpressionUUID->"28d6102d-d3f3-4d7a-a193-3c9253867d19"],
-Cell[24213, 722, 1603, 46, 70, "Text",ExpressionUUID->"03a67a2c-2373-4d28-8d70-1d12da3f2319"],
-Cell[25819, 770, 994, 27, 70, "Text",ExpressionUUID->"86b1ee65-8404-4ab1-8bd3-f0b42671ea71"],
-Cell[26816, 799, 90, 0, 70, "Subsection",ExpressionUUID->"af4cb5b3-4ca4-4aac-93ed-f47e1c20fa81"],
-Cell[26909, 801, 274, 7, 70, "Text",ExpressionUUID->"79b8790e-bbbb-4c6e-afab-4982b0ff7a50"],
-Cell[27186, 810, 1468, 41, 70, "Text",ExpressionUUID->"f269dd9d-1a6b-44d2-a602-e0db627c8f83"],
-Cell[28657, 853, 227, 4, 70, "Input",ExpressionUUID->"5f91667d-e18b-4e65-a614-37404faf13ad"],
-Cell[28887, 859, 2053, 64, 70, "Text",ExpressionUUID->"d0451af2-86b9-4327-b897-936286e2fd87"],
-Cell[30943, 925, 191, 4, 70, "Input",ExpressionUUID->"2aa737b0-70d8-4692-a6db-30185cfa8a1c"],
-Cell[31137, 931, 230, 7, 70, "Text",ExpressionUUID->"a1db761a-6f5f-4380-a7fc-cff4a64ee265"],
-Cell[31370, 940, 145, 2, 70, "Input",ExpressionUUID->"3b76b5fc-a41e-46d5-8b30-b97809b8bb92"],
-Cell[31518, 944, 1436, 38, 70, "Text",ExpressionUUID->"760168e7-0bf8-41d2-adc6-96a900041e8b"],
-Cell[32957, 984, 86, 0, 70, "Subsection",ExpressionUUID->"b9295488-b1bd-4896-9b8d-e12d44ab85cb"],
-Cell[33046, 986, 1385, 41, 70, "Text",ExpressionUUID->"a832f5d6-0b31-47af-b8c6-c0d10c466ec8"],
-Cell[34434, 1029, 90, 0, 70, "Section",ExpressionUUID->"21465a2e-643a-4bd0-b537-e6665b97e8d3"],
-Cell[34527, 1031, 340, 7, 70, "Program",ExpressionUUID->"408ca83b-9c6b-4296-9159-c51d960f4908"],
-Cell[34870, 1040, 198, 3, 70, "Text",ExpressionUUID->"4a3399e7-cb9f-4b03-814d-7f7388efe82f"],
-Cell[35071, 1045, 148, 2, 70, "Input",ExpressionUUID->"b4f746cd-60d3-494d-bc5a-fb4dc9c8edc0"],
-Cell[35222, 1049, 108, 0, 70, "Section",ExpressionUUID->"dedf1afd-108d-4619-8008-2adc2e88d7cf"],
-Cell[35333, 1051, 203, 3, 70, "Text",ExpressionUUID->"ce64dbf7-e055-4e54-b819-d0c81c3d4212"],
-Cell[35539, 1056, 489, 8, 70, "Program",ExpressionUUID->"606e7b5a-a61b-4a19-a2fb-17c6c353478d"],
-Cell[36031, 1066, 1461, 26, 70, "Program",ExpressionUUID->"ad93353f-a6e1-4ff2-b763-fe9f8e43a240"],
-Cell[37495, 1094, 1138, 23, 70, "Program",ExpressionUUID->"78d5acb1-bb9d-4d6e-9fa6-a841b8be4e0b"],
-Cell[38636, 1119, 1235, 35, 70, "Text",ExpressionUUID->"a60aeead-2c01-48be-a1e3-ffefcf1c17e3"],
-Cell[39874, 1156, 125, 3, 70, "Input",ExpressionUUID->"385de267-85ef-4135-baa2-b8f67e513086"],
-Cell[40002, 1161, 83, 0, 70, "Section",ExpressionUUID->"54b7233a-4699-45f2-80c5-6a573fe8a5b9"],
-Cell[40088, 1163, 102, 0, 70, "Subsection",ExpressionUUID->"42c983cb-acde-4357-9dfd-591dedecbee5"],
-Cell[40193, 1165, 407, 12, 70, "Text",ExpressionUUID->"7a535545-344d-43c4-89f4-6d9d5bae71cc"],
-Cell[CellGroupData[{
-Cell[40625, 1181, 88, 0, 70, "Subsubsection",ExpressionUUID->"2ad45657-ebe0-4929-88d2-e01d131b2c57"],
-Cell[40716, 1183, 147, 2, 70, "Input",ExpressionUUID->"ce1d68c9-2985-43df-8226-c0a34f06f322"],
-Cell[40866, 1187, 295, 7, 70, "Text",ExpressionUUID->"3fc00046-72b7-4352-b104-2cffdfbdd103"]
-}, Closed]],
-Cell[41176, 1197, 123, 0, 70, "Subsection",ExpressionUUID->"1d00ccdc-3079-448d-8bac-ad661e5c6538"],
-Cell[41302, 1199, 421, 12, 70, "Text",ExpressionUUID->"fb6fdeab-5437-41ed-ac75-251453bc275e"],
-Cell[CellGroupData[{
-Cell[41748, 1215, 88, 0, 70, "Subsubsection",ExpressionUUID->"7d58c848-fde0-49ce-97ab-426947711cac"],
-Cell[41839, 1217, 161, 3, 70, "Input",ExpressionUUID->"d27380ad-0bf0-4ac8-ae15-afbbdfdaf4a6"],
-Cell[42003, 1222, 85, 0, 70, "Input",ExpressionUUID->"eebf1889-3147-4a0f-8ed7-598cff13b97f"],
-Cell[42091, 1224, 929, 26, 70, "Text",ExpressionUUID->"0f8f93bb-68b3-4d14-9f10-353d19619930"]
-}, Closed]],
-Cell[43035, 1253, 101, 0, 70, "Subsection",ExpressionUUID->"1367188b-6fda-4431-8284-9001f4d50f8b"],
-Cell[43139, 1255, 467, 12, 70, "Text",ExpressionUUID->"931ea7dc-f9f9-49db-bc3e-ed0790512895"],
-Cell[CellGroupData[{
-Cell[43631, 1271, 88, 0, 70, "Subsubsection",ExpressionUUID->"15d91017-e519-4778-a875-f3f04e5fe912"],
-Cell[43722, 1273, 255, 4, 70, "Input",ExpressionUUID->"b607c97a-01b1-476f-9262-4c31a689b1e3"],
-Cell[43980, 1279, 839, 28, 70, "Text",ExpressionUUID->"fea95c9f-b5a3-4c53-b3a0-42e7f6ad0013"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

@@ -26,6 +26,15 @@ expectFail["time-mirrored convention aborts (E1)", BuildVertices[vAnsatz[hbar (-
 test["no damping: convention check is a warning", MemberQ[quiet[BuildVertices[vAnsatz[hbar dt[h] - Dk hbar^2, {Dk}]]]["Warnings"][[All, "Check"]],
    "Vertices.retardedPole[h]"], True];
 
+Module[{t = quiet[DefineTheory["Scalars" -> {h, g}, "Dimension" -> Dim]], stable, unstable, poleReport},
+  stable = quiet[BuildVertices[DefineAnsatz[t, "Density" -> hbar (dt[h] - h - 2 g) + gbar (dt[g] + 2 h + 3 g)]]];
+  unstable = quiet[BuildVertices[DefineAnsatz[t, "Density" -> hbar (dt[h] + h + 2 g) + gbar (dt[g] + 2 h + g)]]];
+  poleReport[v_] := SelectFirst[v["Warnings"], #Check === "Vertices.coupledRetardedPoles" &];
+  test["coupled stability can hold despite a lower half-plane pole of a diagonal reciprocal",
+    {poleReport[stable]["Status"], StringEndsQ[poleReport[stable]["Detail"], inputForm[{I, I}]]}, {"INFO", True}];
+  test["coupled instability can occur with two stable diagonal reciprocals",
+    {poleReport[unstable]["Status"], StringEndsQ[poleReport[unstable]["Detail"], inputForm[{-I, 3 I}]]}, {"WARN", True}]];
+
 (* a deliberately wrong vertex: monomials that do not match the density (simulated parser bug) *)
 Module[{a = vAnsatz[hbar (dt[h] - nuk lap[h]), {nuk}], wrong},
   wrong = FRGscalarMSR`Internal`stampStage[KeyDrop[MapAt[ReplacePart[#, {2, "Coefficient"} -> 2 nuk] &, a, "Monomials"], "Fingerprint"]];

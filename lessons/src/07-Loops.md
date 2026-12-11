@@ -20,7 +20,7 @@ propagator = lessonUpTo["Propagator"];
 loops = BuildLoopIntegrands[kpzVertices, propagator, kpzRegulator];
 ```
 
-The card has no PASS line that tests the formula, and an ASSUMPTION line that says what was tested elsewhere: the bubble against Canet's KPZ flow (`tests/acceptance/KPZ.wl`), the tadpole not at all.
+The card identifies the trace normalization. The tests compare the bubble to Canet's KPZ flow and a scalar quartic tadpole to the derivative of the background half-trace.
 
 ```wl
 {wq = LoopVariables[loops], LeafCount[LoopIntegrand[loops, {hbar, hbar}, nu, p]]}
@@ -41,14 +41,14 @@ The loop variables are private symbols (`wL`, `qL`): they appear in the integran
 ```
 :::
 
-The tadpole is included only when there is a quartic vertex (`"HasGamma4"`), and then with a WARN: its prefactor −½ is derived by hand but has never been tested against an independent result.
+The tadpole appears when there is a quartic vertex (`"HasGamma4"`). An identically zero scale derivative contributes zero to the insertion. The corresponding regulator entry still contributes to the propagator.
 
 :::why The integrand as a function of the entry
 The stage stores the vertices, the propagator, the regulator and the abstract ∂sR matrix, and `LoopIntegrand[loops, {a, b}, nu, p]` assembles the integrand only when it is asked for. The projection (lesson 08) needs it for a few entries only, and expanded around different external momenta; building all entries in advance would compute and store expressions nobody uses. Holding the full upstream stages inside the Loops stage also keeps it self-contained: a later module can reach the vertices or the propagator through it, and its fingerprint covers them.
 :::
 
-:::why Say on the card what has not been tested
-The loop formula is the one part of the pipeline that is only derived by hand, never computed twice (review E3/E4). The library cannot check it by itself; an acceptance test fixes the bubble's prefactor, sign and 2π against an independent result from the literature (Canet, arXiv:2509.01472, Eq. (20)), and nothing yet tests the tadpole. Instead of a PASS line that would suggest otherwise, the card carries an ASSUMPTION and, when Γ⁽⁴⁾ ≠ 0, a WARN. The benchmarks in `benchmarks/` exist for the same reason: they test the pipeline against papers.
+:::why Independent checks of the trace formula
+The numerical oracle shares the trace formula. Its comparison checks evaluation of the same expression. The KPZ and scalar quartic tests check the normalization against independent results.
 :::
 
 ## 3. What the integrand looks like
@@ -85,7 +85,7 @@ Block[{Print},
   p4 = BuildPropagator[v4, r4]];
 BuildLoopIntegrands[v4, p4, r4];
 ```
-A WARN `Loops.tadpole`: Γ⁽⁴⁾_{h̄hhh} ≠ 0, so the tadpole term is included, and it is untested. (`Block[{Print}, ...]` hides the cards of the intermediate stages, as `lessonUpTo` does.)
+An INFO line `Loops.tadpole` identifies the contribution when Γ⁽⁴⁾_{h̄hhh} is nonzero. `Block[{Print}, ...]` hides the cards of the intermediate stages.
 :::
 
 :::exercise A propagator from elsewhere

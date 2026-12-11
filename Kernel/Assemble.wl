@@ -75,7 +75,7 @@ AssembleEquations[closure_] := Block[{$FRGModule = "Assemble"},
    prop = closure["Integrated"]["Projection"]["Loops"]["Propagator"];
    reg = closure["Integrated"]["Projection"]["Loops"]["Regulator"];
    k = reg["Scale"]; cps = reg["Couplings"]; shapes = reg["Shapes"];
-   qU = Replace[reg["LoopMomentum"], None -> Symbol["Global`q"]];
+   qU = Replace[reg["LoopMomentum"], None :> freshNamedSymbol["Assemble.loopMomentum", "Global`q"]];
    toQ = LoopMomentumSquared -> qU^2;
 
    (* Delta coefficients and their s-derivatives in GammaAtom atoms *)
@@ -109,7 +109,7 @@ AssembleEquations[closure_] := Block[{$FRGModule = "Assemble"},
         FRGAssert["Assemble.linearInDsR", ExactlyZeroQ[{lin, a /. _dsR -> 0}, "Seeds" -> {1}], r["Flowing"], "the RHS must be linear and homogeneous in the d_s R entries"];
         {cpt, how} = compactify[a, dsList, orders, (# /. atomVals) &];
         integrand = cpt /. atomVals /. dsrRules;
-        private = Union[Cases[integrand, x_Symbol /; StringContainsQ[Context[x], "Private`"], {0, Infinity}, Heads -> True]];
+        private = Union[Cases[integrand, x_Symbol /; Context[x] === "FRGscalarMSR`Private`", {0, Infinity}, Heads -> True]];
         FRGAssert["Assemble.noIntermediates", private === {} && FreeQ[integrand, GammaAtom | ScaleAtom | DeltaCoefficient | \[CapitalDelta] | dsR | LoopMomentumSquared],
          {r["Flowing"], private}, "internal: intermediate symbols left in the explicit equation"];
         Join[KeyTake[r, {"Pair", "Frequency", "Momentum", "GammaK", "Normalisation", "Flowing"}],

@@ -22,6 +22,20 @@ Module[{th, an, sy, ve, re, pr, lo, eq},
 expectFail["symbolic d: {4} aborts", RunOracle[kpzEquations, "Dimensions" -> {4}], "Oracle.declaredDimension"];
 test["symbolic d: Automatic = {2, 3}", Union[quiet[RunOracle[kpzEquations]]["Results"][[All, "Dimension"]]], {2, 3}];
 
+Module[{th, an, sy, ve, re, pr, lo, eq},
+  th = quiet[DefineTheory["Scalars" -> {hOracle}, "Dimension" -> Dim]];
+  an = quiet[DefineAnsatz[th, "Density" -> hOraclebar (dt[hOracle] + oracleMass hOracle) + oracleNoise4 dt[dt[hOraclebar]]^2,
+    "Couplings" -> {oracleMass, oracleNoise4}]];
+  sy = quiet[DeclareSymmetries[an, Neglected[_, "Reason" -> "beyond the ansatz"],
+    "TruncationOrders" -> <|"Frequency" -> 4, "Momentum" -> 0|>]];
+  ve = quiet[BuildVertices[an]];
+  re = quiet[DefineRegulator[an, {hOraclebar, hOracle} -> oracleMass oracleShape[q^2/k^2], "Shapes" -> {oracleShape}]];
+  pr = quiet[BuildPropagator[ve, re]];
+  lo = quiet[BuildLoopIntegrands[ve, pr, re]];
+  eq = quiet[AssembleEquations[CheckClosure[IntegrateFrequencies[ProjectOnMonomials[lo, sy]], sy]]];
+  test["frequency-four derivation still assembles its flow", EquationOf[eq, oracleNoise4]["Frequency"], 4];
+  expectFail["frequency-four DE oracle aborts before sampling", RunOracle[eq, "Dimensions" -> {2}], "Oracle.frequencyOrder"]];
+
 (* (Laplacian_p)^n / N_n by nested stencils (design/MOMENTUMPROJECTION.md step 5) on F((p + q)^2), F = 1/(1 + x): exact coefficient
    F''/2 + 2 Q F'''/d + 2 Q^2 F''''/(d (d + 2)) at n = 2; values at 60 digits, h = 10^-5, Richardson (h, h/2) *)
 Module[{F = Function[x, 1/(1 + x)], q = {3/10, -1/2, 2/5}, exact, num, f},

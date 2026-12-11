@@ -14,7 +14,7 @@ Generated from the doc comments in the source files. One page per file, in load 
 | [Symmetries](Symmetries.md) | DeclareSymmetries: classify every monomial (I w)^m (q^2)^n of every Gamma2 entry up to the truncation orders as declared / Protected / Neglected / vanishing by… | 5 |
 | [Loops](Loops.md) | BuildLoopIntegrands: the one-loop integrand of d\_s Gamma2\_ab(nu, p) at fixed loop frequency and momentum (w, q), d\_s Gamma2\_ab(nu, p) = Int dw/(2 Pi) d^dq/(2 P… | 3 |
 | [Projection](Projection.md) | ProjectOnMonomials: for every classified monomial (I nu)^m (p^2)^n of d\_s Gamma2\_ab(nu, p), apply (d/d(I nu))^m / m! | 3 |
-| [FrequencyIntegration](FrequencyIntegration.md) | IntegrateFrequencies: every projected integrand is a sum of monomials w^n Delta(w)^-a Delta(-w)^-b; each is integrated over the real w-axis exactly by residues… | 6 |
+| [FrequencyIntegration](FrequencyIntegration.md) | IntegrateFrequencies: integrate projected sums of w^n Delta(w)^-a Delta(-w)^-b. | 6 |
 | [Closure](Closure.md) | CheckClosure: decide, monomial by monomial, whether the integrated flows close on the ansatz. | 2 |
 | [Assemble](Assemble.md) | AssembleEquations: the declared equations in compact form, written in scale-stripped atoms generated from the propagator atoms (replaces the hand-written toAto… | 4 |
 | [ExternalMomentum](ExternalMomentum.md) | BuildLOEquations: the LO pipeline (design/LOPIPELINE.md step 5). | 3 |
@@ -34,7 +34,7 @@ Generated from the doc comments in the source files. One page per file, in load 
 | [`$FRGModule`](Core.md#frgmodule) | Core | \$FRGModule is the module name printed in FAIL blocks (set with Block by each constructor). |
 | [`$FRGExitOnFail`](Core.md#frgexitonfail) | Core | \$FRGExitOnFail: if True a failed check calls `Exit[2]` instead of `Abort[]` (default: True in math -script runs). |
 | [`ExactlyZeroQ`](Core.md#exactlyzeroq) | Core | `ExactlyZeroQ[expr]` is True iff expr vanishes exactly at several random rational points: every non-System symbol (couplings, q, k, Dim, ...) gets an independent… |
-| [`RandomRationalPoint`](Core.md#randomrationalpoint) | Core | `RandomRationalPoint[syms, seed]` gives rules sym -> random rational in (0, 1), reproducible from seed. |
+| [`RandomRationalPoint`](Core.md#randomrationalpoint) | Core | `RandomRationalPoint[syms, seed]` gives rules sym -> random rational in (0, 1), reproducible from seed, with a local random state. |
 | [`PrintCard`](Core.md#printcard) | Core | `PrintCard[stage]` prints the stage summary card: PASS/WARN/INFO/ASSUMPTION lines, LeafCount, timing, fingerprint. |
 | [`scal`](Core.md#scal) | Core | `scal[a, b]` is the scalar product of the vectors a, b (bare symbols). |
 | [`wedge`](Core.md#wedge) | Core | `wedge[a, b]` = eps\_ij a\_i b\_j (d = 2, eps\_12 = +1) of the vectors a, b (bare symbols). |
@@ -51,7 +51,7 @@ Generated from the doc comments in the source files. One page per file, in load 
 | [`SpaceIndex`](Ansatz.md#spaceindex) | Ansatz | `SpaceIndex[n]` is a summed spatial index in a parsed monomial. |
 | [`EpsIndex`](Ansatz.md#epsindex) | Ansatz | `EpsIndex[s]` (s = 1, 2) is the s-th index of eps\_ij in a parsed monomial: `jac[a, b]` gives `EpsIndex[1]` on the factor of a and `EpsIndex[2]` on the factor of b. |
 | [`ShowMonomials`](Ansatz.md#showmonomials) | Ansatz | `ShowMonomials[ansatz]` prints the table of parsed monomials (coefficient \\| fields \\| operators). |
-| [`MonomialString`](Ansatz.md#monomialstring) | Ansatz | `MonomialString[monomial]` writes the field part of a parsed monomial back in the DSL. |
+| [`MonomialString`](Ansatz.md#monomialstring) | Ansatz | `MonomialString[monomial]` formats the field part of a parsed monomial. |
 | [`fn`](Ansatz.md#fn) | Ansatz | `fn[f, X]` in the ansatz density is f(-Laplacian) acting on X: X is one field, optionally under grad/lap, and f a function declared in DefineAnsatz "Functions" -… |
 | [`MonomialFunction`](Ansatz.md#monomialfunction) | Ansatz | `MonomialFunction[monomial]` is the function f of the fn factor of a parsed monomial, or None. |
 | [`BuildVertices`](Vertices.md#buildvertices) | Vertices | `BuildVertices[ansatz]` Fourier-transforms every monomial (dt -> +I w, grad -> -I q, all momenta incoming), builds every nonzero vertex Gamma^(n), n = 2..4, chec… |
@@ -85,7 +85,7 @@ Generated from the doc comments in the source files. One page per file, in load 
 | [`ShowClassification`](Symmetries.md#showclassification) | Symmetries | `ShowClassification[symmetries]` prints the classification table of all monomials. |
 | [`MonomialClasses`](Symmetries.md#monomialclasses) | Symmetries | Classes of a monomial: "Declared" (equation), "DeclaredNumeric" (numeric coefficient: flow must vanish), "Protected" (flow must vanish), "Neglected" (flow repo… |
 | [`BuildLoopIntegrands`](Loops.md#buildloopintegrands) | Loops | `BuildLoopIntegrands[vertices, prop, regulator]` returns the "Loops" stage; `LoopIntegrand[loops, {a, b}, nu, p]` is the integrand of d\_s Gamma2\_ab(nu, p) (leg a a… |
-| [`LoopIntegrand`](Loops.md#loopintegrand) | Loops | `LoopIntegrand[loops, {a, b}, nu, p]` is the integrand of d\_s Gamma2\_ab(nu, p), with abstract d\_s R entries `dsR[c, d]`. |
+| [`LoopIntegrand`](Loops.md#loopintegrand) | Loops | `LoopIntegrand[loops, {a, b}, nu, p]` is the integrand of d\_s Gamma2\_ab(nu, p), with abstract d\_s R entries `dsR[c, d]` for nonzero scale derivatives. |
 | [`LoopVariables`](Loops.md#loopvariables) | Loops | `LoopVariables[loops]` = {w, q}: the loop frequency and the loop momentum (a vector symbol) used by LoopIntegrand. |
 | [`ProjectOnMonomials`](Projection.md#projectonmonomials) | Projection | `ProjectOnMonomials[loops, symmetries]` returns the "Projection" stage: one w-integrand per classified monomial (all classes except "Structure"), at nu = p = 0,… |
 | [`LoopMomentumSquared`](Projection.md#loopmomentumsquared) | Projection | LoopMomentumSquared is the symbol for q^2 in projected integrands and in the flow equations. |
@@ -96,7 +96,7 @@ Generated from the doc comments in the source files. One page per file, in load 
 | [`FrequencyIntegralFamilies`](FrequencyIntegration.md#frequencyintegralfamilies) | FrequencyIntegration | `FrequencyIntegralFamilies[n, {{a1, b1, deg}, {a2, b2, deg}}]` = `Integrate[w^n / Prod_j (Delta_j(w)^aj Delta_j(-w)^bj), {w, -Infinity, Infinity}]` for two pole fa… |
 | [`FrequencyIntegralShift`](FrequencyIntegration.md#frequencyintegralshift) | FrequencyIntegration | `FrequencyIntegralShift[j]` is the real frequency shift s\_j of a "Shifted" pole family j in FrequencyIntegralFamilies results: the family's factors are Delta\_j(w… |
 | [`ShowFlow`](FrequencyIntegration.md#showflow) | FrequencyIntegration | `ShowFlow[integrated, {a, b}, {m, n}]` prints the integrated flow of a monomial (symbolic, or its sampled values). |
-| [`CheckClosure`](Closure.md#checkclosure) | Closure | `CheckClosure[integrated, symmetries]` asserts that every Protected, DeclaredNumeric and Causality flow vanishes, warns about every Neglected flow with its value… |
+| [`CheckClosure`](Closure.md#checkclosure) | Closure | `CheckClosure[integrated, symmetries]` asserts that every Protected, DeclaredNumeric and Causality flow vanishes, reports a Neglected flow's value when a causal… |
 | [`ShowClosureReport`](Closure.md#showclosurereport) | Closure | `ShowClosureReport[closure]` prints, for every monomial, its class and the outcome of the closure check. |
 | [`AssembleEquations`](Assemble.md#assembleequations) | Assemble | `AssembleEquations[closure]` writes every declared equation d\_s(comb) = RHS in compact form (scale-stripped atoms `ScaleAtom[...]`, abstract dsR) and in explicit f… |
 | [`ScaleAtom`](Assemble.md#scaleatom) | Assemble | `ScaleAtom[a, b, m, j]` is a scale-stripped atom of the compact equations: `GammaAtom[a, b, m]`(s) = scale(s) `ScaleAtom[a, b, m, 0]`, and its j-th s-derivative = (s… |
@@ -107,7 +107,7 @@ Generated from the doc comments in the source files. One page per file, in load 
 | [`ShowLOEquation`](ExternalMomentum.md#showloequation) | ExternalMomentum | `ShowLOEquation[equations, f]` prints the LO flow of the function f: prefactor, divided power of p^2, loop integrand and its p -> 0 limit. |
 | [`RunOracle`](Oracle.md#runoracle) | Oracle | `RunOracle[equations, opts]` (an NLO LO-pipeline stage: at w = 3/10, 7/5, 4, even and odd parts) compares every equation (and, with "ZeroFlows" -> True, every fl… |
 | [`SaveStage`](Stages.md#savestage) | Stages | `SaveStage[stage, file]` writes a stage (with every stage it embeds) to file (.wdx) and returns the file name. |
-| [`LoadStage`](Stages.md#loadstage) | Stages | `LoadStage[file, "Expect" -> {stage1, ...}]` reads a stage saved by SaveStage, checks its fingerprint and that it was built from every stage listed in "Expect" (… |
+| [`LoadStage`](Stages.md#loadstage) | Stages | `LoadStage[file, "Expect" -> {stage1, ...}]` reads a stage saved by SaveStage, checks its fingerprint and that it was built from every valid stage listed in "Exp… |
 | [`StageFingerprints`](Stages.md#stagefingerprints) | Stages | `StageFingerprints[stage]` lists the fingerprints of the stage, of every stage it embeds and of their upstream stages. |
 | [`DeriveDimensions`](Dimensions.md#derivedimensions) | Dimensions | `DeriveDimensions[ansatz, "References" -> {nk -> "nu", Dhk -> "h", Dphik -> "phi"}, "Dimensionless" -> {Ak, ...}]` derives the dimension of every coupling, field… |
 | [`ShowDimensions`](Dimensions.md#showdimensions) | Dimensions | `ShowDimensions[dims]` prints the dimension table: coupling \\| monomials it appears in \\| dimension \\| dimensionless name \\| linear part of its flow; then the fields… |
@@ -117,8 +117,8 @@ Generated from the doc comments in the source files. One page per file, in load 
 | [`AnsatzOf`](Dimensions.md#ansatzof) | Dimensions | `AnsatzOf[stage]` returns the Ansatz stage embedded in a later stage (e.g. |
 | [`EmbeddedStage`](Dimensions.md#embeddedstage) | Dimensions | `EmbeddedStage[stage, name]` returns the stage called name embedded (at any depth) in stage, or Missing. |
 | [`AdimensionalEquations`](Adimensional.md#adimensionalequations) | Adimensional | `AdimensionalEquations[equations, dims, "State" -> {gk, lk, ...}]` returns the "Adimensional" stage: for each state coupling c (dimensionless name chat) d\_s chat… |
-| [`ShowBeta`](Adimensional.md#showbeta) | Adimensional | `ShowBeta[adim, c]` prints the dimensionless flow of the state coupling c: linear part, loop integrand, atoms used. |
-| [`ShowEtaSystem`](Adimensional.md#showetasystem) | Adimensional | `ShowEtaSystem[adim]` prints the eta system row by row (running references: eta from their equation; fixed references: placeholder row eta = 0, to be fixed at ru… |
+| [`ShowBeta`](Adimensional.md#showbeta) | Adimensional | `ShowBeta[adim, c]` prints the dimensionless flow of state coupling c or an LO or NLO function c. |
+| [`ShowEtaSystem`](Adimensional.md#showetasystem) | Adimensional | `ShowEtaSystem[adim]` prints the eta system in its stored order. |
 | [`AdimAtom`](Adimensional.md#adimatom) | Adimensional | `AdimAtom[a, b, m, j]` is a dimensionless propagator atom (the scale-stripped atom `ScaleAtom[a, b, m, j]` in dimensionless couplings and aq); its value is adim\["A… |
 | [`ShowCausalPoles`](Adimensional.md#showcausalpoles) | Adimensional | `ShowCausalPoles[adim]` prints the causal-pole conditions in minimal dimensionless form: each entry must be > 0 at every aq (exported as causal\_poles; design/CAU… |
 | [`LoopMeasure`](Adimensional.md#loopmeasure) | Adimensional | `LoopMeasure[d, aq]` = 2 Pi^(d/2)/`Gamma[d/2]` aq^(d-1)/(2 Pi)^d: Integral d^dq/(2 Pi)^d f(q^2) = k^d Integral daq `LoopMeasure[d, aq]` f(k^2 aq^2). |

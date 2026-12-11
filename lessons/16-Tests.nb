@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     32113,        819]
-NotebookOptionsPosition[     27357,        754]
-NotebookOutlinePosition[     27694,        769]
-CellTagsIndexPosition[     27651,        766]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 16 - Tests", "Title",ExpressionUUID->"9d70ca58-09cf-4fb8-9490-d0010974596d"],
@@ -374,61 +363,50 @@ global variables. Heavy setups (",
 
 Cell["3. A unit test file", "Section",ExpressionUUID->"3b2a884b-dd23-43b9-97bd-e0a85eb1a610"],
 
-Cell["\<\
-(* tests/unit/TheoryTest.wl:1-34 *)
-(* ::Package:: *)
-
-(* Theory: response fields, field order, collisions *)
-
-Module[{th = quiet[DefineTheory[\"Scalars\" -> {H, Psi}, \"Dimension\" -> \
-Dim]]},
-  test[\"two scalars: field order\", th[\"Fields\"], {H, Hbar, Psi, Psibar}];
-  test[\"two scalars: response fields\", th[\"ResponseFields\"], {Hbar, \
-Psibar}];
-  test[\"response field of Psi\", ResponseField[th, Psi], Psibar];
-  test[\"stage key\", th[\"Stage\"], \"Theory\"]];
-
-test[\"one scalar (KPZ)\", quiet[DefineTheory[\"Scalars\" -> {h}, \"Dimension\
-\" -> Dim]][\"Fields\"], {h, hbar}];
-
-expectFail[\"N = 3 aborts (deg Delta <= 2)\", DefineTheory[\"Scalars\" -> \
-{f1, f2, f3}, \"Dimension\" -> Dim], \"Theory.N\"];
-expectFail[\"reserved name k\", DefineTheory[\"Scalars\" -> {k}, \
-\"Dimension\" -> Dim], \"Theory.scalars.reserved\"];
-expectFail[\"library name collision\", DefineTheory[\"Scalars\" -> {scal}, \
-\"Dimension\" -> Dim], \"Theory.scalars.library\"];
-expectFail[\"System symbol\", DefineTheory[\"Scalars\" -> {Pi}, \"Dimension\" \
--> Dim], \"Theory.scalars.system\"];
-hh = 3;
-expectFail[\"scalar with a value\", DefineTheory[\"Scalars\" -> {hh}, \
-\"Dimension\" -> Dim], \"Theory.scalars.symbols\"];
-ClearAll[hh];
-hf[x_] := x;
-expectFail[\"scalar with a definition\", DefineTheory[\"Scalars\" -> {hf}, \
-\"Dimension\" -> Dim], \"Theory.scalars.values\"];
-ClearAll[hf];
-expectFail[\"missing dimension\", DefineTheory[\"Scalars\" -> {H}], \
-\"Theory.dimension\"];
-expectFail[\"dimension equal to a field\", DefineTheory[\"Scalars\" -> {H}, \
-\"Dimension\" -> Hbar], \"Theory.dimensionDistinct\"];
-expectFail[\"duplicate scalars\", DefineTheory[\"Scalars\" -> {H, H}, \
-\"Dimension\" -> Dim], \"Theory.scalars.duplicates\"];
-expectFail[\"unknown option\", DefineTheory[\"Scalars\" -> {H}, \"Dimension\" \
--> Dim, \"Foo\" -> 1], \"Theory.options\"];
-
-(* declared dimension (jac, design/LEVICIVITA.md) *)
-test[\"FixedDimension[2] accepted: the stage stores 2\", \
+Cell["(* tests/unit/TheoryTest.wl:1-39 *)\n(* ::Package:: *)\n\n(* Theory: \
+response fields, field order, collisions *)\n\nModule[{th = \
+quiet[DefineTheory[\"Scalars\" -> {H, Psi}, \"Dimension\" -> Dim]]},\n  \
+test[\"two scalars: field order\", th[\"Fields\"], {H, Hbar, Psi, Psibar}];\n \
+ test[\"two scalars: response fields\", th[\"ResponseFields\"], {Hbar, \
+Psibar}];\n  test[\"response field of Psi\", ResponseField[th, Psi], \
+Psibar];\n  test[\"stage key\", th[\"Stage\"], \"Theory\"]];\n\ntest[\"one \
+scalar (KPZ)\", quiet[DefineTheory[\"Scalars\" -> {h}, \"Dimension\" -> \
+Dim]][\"Fields\"], {h, hbar}];\n\nexpectFail[\"N = 3 aborts (deg Delta <= \
+2)\", DefineTheory[\"Scalars\" -> {f1, f2, f3}, \"Dimension\" -> Dim], \
+\"Theory.N\"];\nexpectFail[\"reserved name k\", DefineTheory[\"Scalars\" -> \
+{k}, \"Dimension\" -> Dim], \
+\"Theory.scalars.reserved\"];\nexpectFail[\"library name collision\", \
+DefineTheory[\"Scalars\" -> {scal}, \"Dimension\" -> Dim], \
+\"Theory.scalars.library\"];\nexpectFail[\"System symbol\", \
+DefineTheory[\"Scalars\" -> {Pi}, \"Dimension\" -> Dim], \
+\"Theory.scalars.system\"];\nhh = 3;\nexpectFail[\"scalar with a value\", \
+DefineTheory[\"Scalars\" -> {hh}, \"Dimension\" -> Dim], \
+\"Theory.scalars.symbols\"];\nClearAll[hh];\nhf[x_] := \
+x;\nexpectFail[\"scalar with a definition\", DefineTheory[\"Scalars\" -> \
+{hf}, \"Dimension\" -> Dim], \
+\"Theory.scalars.values\"];\nClearAll[hf];\nexpectFail[\"missing dimension\", \
+DefineTheory[\"Scalars\" -> {H}], \
+\"Theory.dimension\"];\nexpectFail[\"dimension equal to a field\", \
+DefineTheory[\"Scalars\" -> {H}, \"Dimension\" -> Hbar], \
+\"Theory.dimensionDistinct\"];\nexpectFail[\"duplicate scalars\", \
+DefineTheory[\"Scalars\" -> {H, H}, \"Dimension\" -> Dim], \
+\"Theory.scalars.duplicates\"];\nexpectFail[\"a generated response cannot be \
+a physical scalar\", DefineTheory[\"Scalars\" -> {H, Hbar}, \"Dimension\" -> \
+Dim],\n  \"Theory.responseFields.fresh\"];\nBlock[{Hbar = responseAlias},\n  \
+expectFail[\"an assigned response cannot alias another symbol\", \
+DefineTheory[\"Scalars\" -> {H}, \"Dimension\" -> Dim],\n    \
+\"Theory.responseFields.fresh\"]];\nexpectFail[\"unknown option\", \
+DefineTheory[\"Scalars\" -> {H}, \"Dimension\" -> Dim, \"Foo\" -> 1], \
+\"Theory.options\"];\n\n(* declared dimension (jac, design/LEVICIVITA.md) \
+*)\ntest[\"FixedDimension[2] accepted: the stage stores 2\", \
 quiet[DefineTheory[\"Scalars\" -> {H}, \"Dimension\" -> \
-FixedDimension[2]]][\"Dimension\"], 2];
-expectFail[\"FixedDimension[3] aborts\", DefineTheory[\"Scalars\" -> {H}, \
-\"Dimension\" -> FixedDimension[3]], \"Theory.dimension\"];
-expectFail[\"a literal 2 aborts\", DefineTheory[\"Scalars\" -> {H}, \
-\"Dimension\" -> 2], \"Theory.dimension\"];
-Dim = 2;
-expectFail[\"a leftover Dim = 2 still aborts\", DefineTheory[\"Scalars\" -> \
-{H}, \"Dimension\" -> Dim], \"Theory.dimension\"];
-ClearAll[Dim];\
-\>", "Program",ExpressionUUID->"ecac8d71-0845-42f2-ba2d-b297d6acac86"],
+FixedDimension[2]]][\"Dimension\"], 2];\nexpectFail[\"FixedDimension[3] \
+aborts\", DefineTheory[\"Scalars\" -> {H}, \"Dimension\" -> \
+FixedDimension[3]], \"Theory.dimension\"];\nexpectFail[\"a literal 2 \
+aborts\", DefineTheory[\"Scalars\" -> {H}, \"Dimension\" -> 2], \
+\"Theory.dimension\"];\nDim = 2;\nexpectFail[\"a leftover Dim = 2 still \
+aborts\", DefineTheory[\"Scalars\" -> {H}, \"Dimension\" -> Dim], \
+\"Theory.dimension\"];\nClearAll[Dim];", "Program"],
 
 Cell[TextData[{
  "Each check of lesson 01 has an ",
@@ -736,93 +714,16 @@ Cell[TextData[{
 on this machine?"
 }], "Text",ExpressionUUID->"71929f20-de5d-4337-a008-09c5a75f463a"],
 
-Cell[CellGroupData[{
-
-Cell["Solution", "Subsubsection",ExpressionUUID->"b8db3461-cf45-428b-94b5-05a6f57b5002"],
-
-Cell["\<\
-StringCases[RunProcess[{\"math\", \"-script\", FileNameJoin[{$FRGRoot, \
-\"tests\", \"runTests.wl\"}], \"--only\", \"KPZ\"}, \"StandardOutput\"], \
-(\"SKIP\" | \"===\") ~~ Except[\"\\n\"] ..]\
-\>", "Input",ExpressionUUID->"bba09529-477f-4897-8ba6-4a614ee2d61f"],
-
-Cell["\<\
-With Julia and FlowRG installed, the round-trip tests run and count among the \
-passed ones; otherwise they print SKIP with the reason.\
-\>", "Text",ExpressionUUID->"47ce07d6-18a1-4a22-954e-bd373c831564"]
-}, Closed]]
+Cell[CellGroupData[{Cell["Solution", "Subsubsection"],
+     Cell["StringCases[RunProcess[{\"math\", \"-script\", \
+FileNameJoin[{$FRGRoot, \"tests\", \"runTests.wl\"}], \"--only\", \"KPZ\"}, \
+\"StandardOutput\"], (\"SKIP\" | \"===\") ~~ Except[\"\\n\"] ..]", "Input"],
+     Cell[TextData[{"With Julia and FlowRG installed, the round-trip tests \
+run and count among the passed ones; otherwise they print SKIP with the \
+reason."}], "Text"]}, Closed]]
 },
 CellContext->Notebook,
 FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 89, 0, 70, "Title",ExpressionUUID->"9d70ca58-09cf-4fb8-9490-d0010974596d"],
-Cell[646, 22, 534, 10, 70, "Text",ExpressionUUID->"980ab5f9-8873-4101-8854-8acf123df282"],
-Cell[1183, 34, 199, 3, 70, "Input",ExpressionUUID->"24237fe8-6b20-4204-b9b5-6ec1f60fc421"],
-Cell[1385, 39, 94, 0, 70, "Section",ExpressionUUID->"ef4560d4-ae69-4607-84b5-6cb71d986cc5"],
-Cell[1482, 41, 891, 23, 70, "Text",ExpressionUUID->"7989ceb0-05c4-4f23-93f2-895b2f6b9a48"],
-Cell[2376, 66, 792, 21, 70, "Text",ExpressionUUID->"312ddfc7-bb92-4a17-b83e-356933630ee6"],
-Cell[3171, 89, 334, 7, 70, "Input",ExpressionUUID->"2df6c76b-ba38-48ed-8731-0fe4361e982c"],
-Cell[3508, 98, 88, 0, 70, "Section",ExpressionUUID->"1f84df2a-30a8-4c5a-892e-2b94e55b230b"],
-Cell[3599, 100, 511, 10, 70, "Program",ExpressionUUID->"98ce28a7-ba29-4587-b00f-768ae2ca5c0c"],
-Cell[4113, 112, 1181, 34, 70, "Text",ExpressionUUID->"e19094bf-542e-48c5-bfca-2bc67c83e16a"],
-Cell[5297, 148, 386, 7, 70, "Program",ExpressionUUID->"c596675d-e46b-44b7-b7ba-efbb4a193373"],
-Cell[5686, 157, 618, 11, 70, "Program",ExpressionUUID->"49735d00-9ace-4d6f-9cb9-8282802f6f9b"],
-Cell[6307, 170, 469, 9, 70, "Program",ExpressionUUID->"4207ce83-aacf-4522-8f41-adf2bbba8daf"],
-Cell[6779, 181, 567, 11, 70, "Program",ExpressionUUID->"572e8c20-f844-4ea7-8cd4-6eddb5c32488"],
-Cell[7349, 194, 669, 21, 70, "Item",ExpressionUUID->"cd3a501d-f0c5-4874-99b7-0c25683053bd"],
-Cell[8021, 217, 1065, 34, 70, "Item",ExpressionUUID->"32373db5-d0c2-4b59-bb02-1ac6a6e28333"],
-Cell[9089, 253, 988, 29, 70, "Item",ExpressionUUID->"21d8e001-ca20-44d0-9352-283f7032162a"],
-Cell[10080, 284, 278, 6, 70, "Item",ExpressionUUID->"df678e89-d058-4275-9ab3-219a5ab1d66f"],
-Cell[10361, 292, 673, 20, 70, "Text",ExpressionUUID->"46f2c927-51c3-4c30-9adc-47238e1806b7"],
-Cell[11037, 314, 1231, 25, 70, "Program",ExpressionUUID->"7f0d6e60-5a49-48f3-bf94-e320103cb3e0"],
-Cell[12271, 341, 1111, 31, 70, "Text",ExpressionUUID->"0a7ba9e5-8d53-4b84-b285-5b153783dba9"],
-Cell[13385, 374, 93, 0, 70, "Section",ExpressionUUID->"3b2a884b-dd23-43b9-97bd-e0a85eb1a610"],
-Cell[13481, 376, 2560, 54, 70, "Program",ExpressionUUID->"ecac8d71-0845-42f2-ba2d-b297d6acac86"],
-Cell[16044, 432, 846, 23, 70, "Text",ExpressionUUID->"d713d29e-f6ad-4c28-84e4-cb5883b8e334"],
-Cell[16893, 457, 1417, 39, 70, "Text",ExpressionUUID->"bf6b2385-08d3-4514-971a-355580865a8e"],
-Cell[18313, 498, 91, 0, 70, "Section",ExpressionUUID->"01ccafdd-faee-49a8-ae43-d2f3e6351dab"],
-Cell[18407, 500, 361, 10, 70, "Item",ExpressionUUID->"57ada96f-5270-4105-8ab8-f9c5d5772fd2"],
-Cell[18771, 512, 948, 25, 70, "Item",ExpressionUUID->"89af3edc-2802-46ec-bd9e-4644075c3bda"],
-Cell[19722, 539, 538, 14, 70, "Item",ExpressionUUID->"a3d8f00c-713c-4c4b-b9e5-69690317ce6c"],
-Cell[20263, 555, 1168, 35, 70, "Item",ExpressionUUID->"080b04d2-7cb8-4e89-b098-34f701e3ae64"],
-Cell[21434, 592, 1175, 24, 70, "Program",ExpressionUUID->"99d9cd0d-b07b-44cb-a245-7d2a5dc5d31d"],
-Cell[22612, 618, 292, 6, 70, "Text",ExpressionUUID->"0c6e31aa-884f-458a-819e-7b3a0fa4a53a"],
-Cell[22907, 626, 83, 0, 70, "Section",ExpressionUUID->"fa2fc542-56e7-4c7c-ad3b-2441610056e4"],
-Cell[22993, 628, 106, 0, 70, "Subsection",ExpressionUUID->"f92644bd-9095-4afc-9b49-2702cbbb1cbe"],
-Cell[23102, 630, 775, 23, 70, "Text",ExpressionUUID->"879ba695-e979-4ed7-b92f-bec2076fffef"],
-Cell[CellGroupData[{
-Cell[23902, 657, 88, 0, 70, "Subsubsection",ExpressionUUID->"21b5a7d6-d471-4387-bec3-31ee1c80a87e"],
-Cell[23993, 659, 175, 3, 70, "Input",ExpressionUUID->"19ff6463-7b58-44a6-ae8d-ccc626d56653"]
-}, Closed]],
-Cell[24183, 665, 120, 0, 70, "Subsection",ExpressionUUID->"fb507fa1-b00d-4f5b-8372-bc353a6e8db9"],
-Cell[24306, 667, 776, 22, 70, "Text",ExpressionUUID->"ec3fbac6-9678-4963-b09f-ada3d1fd9cfa"],
-Cell[CellGroupData[{
-Cell[25107, 693, 88, 0, 70, "Subsubsection",ExpressionUUID->"384c394a-7736-44e4-928a-09f87a8cb514"],
-Cell[25198, 695, 189, 3, 70, "Input",ExpressionUUID->"15782b77-348a-40e6-83d0-d644d416db39"],
-Cell[25390, 700, 875, 23, 70, "Text",ExpressionUUID->"1e0bb5c7-df16-482f-9c52-ec679955b213"]
-}, Closed]],
-Cell[26280, 726, 107, 0, 70, "Subsection",ExpressionUUID->"8e79f51d-0dae-470f-a6e5-2f45982c3f2a"],
-Cell[26390, 728, 347, 8, 70, "Text",ExpressionUUID->"71929f20-de5d-4337-a008-09c5a75f463a"],
-Cell[CellGroupData[{
-Cell[26762, 740, 88, 0, 70, "Subsubsection",ExpressionUUID->"b8db3461-cf45-428b-94b5-05a6f57b5002"],
-Cell[26853, 742, 271, 4, 70, "Input",ExpressionUUID->"bba09529-477f-4897-8ba6-4a614ee2d61f"],
-Cell[27127, 748, 214, 3, 70, "Text",ExpressionUUID->"47ce07d6-18a1-4a22-954e-bd373c831564"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

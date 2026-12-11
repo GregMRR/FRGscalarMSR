@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     45702,       1109]
-NotebookOptionsPosition[     39327,       1027]
-NotebookOutlinePosition[     39664,       1042]
-CellTagsIndexPosition[     39621,       1039]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 14 - Adimensional", "Title",ExpressionUUID->"5301ad27-c5cb-41c3-900b-7f97b53b55d1"],
@@ -148,70 +137,57 @@ the integration (",
 
 Cell["2. Units out, by Leibniz", "Section",ExpressionUUID->"9496c2cf-ad41-4c9f-a92d-7323bb3ed879"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:92-124 *)
-AdimensionalEquations[equations_, dims_, opts : OptionsPattern[]] := \
-Block[{$FRGModule = \"Adimensional\"},
-  Module[{t0 = AbsoluteTime[], checks = {}, warns = {}, ansatz, theory, \
-fields, cps, refs, etas, names, vecs, basis, nb, unitIndex, kk, qU, aq,
-    dimSym, nonren, regC, reg, eqs, combs, toUnits, form, gamma2Dim, kind, \
-defEq, running, fixed, state, dsC, lhs, unknowns, uEqs, mat, rhsVec,
-    sol, loopSym, dsOf, betaL, betaNL, betaNLExplicit, atomVals, atomVecs, \
-adimAtoms, compactPiece, explicitPiece, etaRows, mL, mNL, bL, bNL,
-    mustFix, stage, testDims, cand, bad, compactAtoms, etaRowsExplicit, mNLx, \
-bNLx, causalRaw, causalOrig, causalStripped, causalMin,
-    causalExpl, causalKeep},
-   validateStage[equations, \"Equations\"]; validateStage[dims, \
-\"Dimensions\"];
-   FRGAssert[\"Adimensional.options\", MatchQ[{opts}, {(Rule | \
-RuleDelayed)[\"State\", _] ...}], {opts}, \"only the option \\\"State\\\" is \
-accepted\"];
-   If[equations[\"Pipeline\"] === \"LO\", Return[adimensionalLO[equations, \
-dims, opts], Module]];
-   ansatz = AnsatzOf[equations];
-   AppendTo[checks, assertCheck[\"Adimensional.sameAnsatz\", \
-ansatz[\"Fingerprint\"] === dims[\"Ansatz\"][\"Fingerprint\"],
-     {ansatz[\"Fingerprint\"], dims[\"Ansatz\"][\"Fingerprint\"]}, \"the \
-dimensions were derived from another ansatz: \
-DeriveDimensions[AnsatzOf[equations], ...]\",
-     \"dimensions and equations from the same ansatz\"]];
-   theory = ansatz[\"Theory\"]; fields = theory[\"Fields\"]; cps = \
-ansatz[\"Couplings\"];
-   refs = dims[\"References\"]; etas = dims[\"Etas\"]; names = \
-dims[\"Names\"]; vecs = dims[\"Vectors\"]; basis = dims[\"Basis\"]; nb = \
-Length[basis];
-   kk = dims[\"Scale\"]; dimSym = dims[\"Dimension\"]; qU = \
-equations[\"LoopMomentum\"]; aq = Symbol[\"Global`aq\"];
-   FRGAssert[\"Adimensional.scale\", equations[\"Scale\"] === kk, {equations[\
-\"Scale\"], kk}, \"the regulator scale and the \\\"Scale\\\" of \
-DeriveDimensions differ\"];
-   unitIndex = AssociationThread[basis -> Range[nb]];
-   nonren = First /@ EmbeddedStage[equations, \
-\"Symmetries\"][\"NonRenormalised\"];
-   testDims = If[dimSym === 2, {2}, {2, 3}];
-
-   AppendTo[checks, assertCheck[\"Adimensional.referencesFlow\", \
-Intersection[refs, nonren] === {}, Intersection[refs, nonren],
-     \"a NonRenormalised coupling cannot be a reference: choose another \
-one\", \"no reference is NonRenormalised\"]];
-
-   (* D4: d_s R may contain d_s of reference couplings only *)
-   regC = Union[Cases[equations[\"DsRRules\"][[All, 2]], dsCoupling[c_] :> c, \
-{0, Infinity}]];
-   AppendTo[checks, assertCheck[\"Adimensional.regulatorReferences\", \
-SubsetQ[refs, regC], Complement[regC, refs],
-     \"regulator prefactors may contain reference couplings only (e.g. nk q^2 \
-arnh, not nk (1 + Ak) q^2 arnh); lifting this is in docs/FUTURE.md\",
-     \"regulator prefactors contain references only: \" <> \
-StringRiffle[ToString /@ regC, \", \"]]];
-   (* units: c -> chat [c] for non-references, q -> k aq, d_s ref -> -eta ref \
-*)
-   form[c_] := basisForm[vecs[c], basis];
-   toUnits = Join[(# -> names[#] form[#]) & /@ Complement[cps, refs], {qU -> \
-kk aq}, (dsCoupling[#] -> -etas[#] #) & /@ refs];
-   gamma2Dim[{a_, b_}] := Expand[dimSym UnitVector[nb, 1] - dims[\"Time\"] - \
-vecs[a] - vecs[b]];\
-\>", "Program",ExpressionUUID->"cedf1b17-c910-4b05-b2a7-932c3c846db3"],
+Cell["(* Kernel/Adimensional.wl:112-145 \
+*)\nAdimensionalEquations[equations_, dims_, opts : OptionsPattern[]] := \
+Block[{$FRGModule = \"Adimensional\"},\n  Module[{t0 = AbsoluteTime[], checks \
+= {}, warns = {}, ansatz, theory, fields, cps, refs, etas, names, vecs, \
+basis, nb, unitIndex, kk, qU, aq,\n    dimSym, nonren, regC, reg, eqs, combs, \
+toUnits, form, gamma2Dim, kind, defEq, running, fixed, state, dsC, lhs, \
+unknowns, uEqs, mat, rhsVec,\n    sol, loopSym, dsOf, betaL, betaNL, \
+betaNLExplicit, atomVals, atomVecs, adimAtoms, compactPiece, explicitPiece, \
+etaRows, mL, mNL, bL, bNL,\n    mustFix, stage, testDims, cand, bad, \
+compactAtoms, etaRowsExplicit, mNLx, bNLx, causalRaw, causalOrig, \
+causalStripped, causalMin,\n    causalExpl, causalKeep},\n   \
+validateStage[equations, \"Equations\"]; validateStage[dims, \
+\"Dimensions\"];\n   FRGAssert[\"Adimensional.options\", MatchQ[{opts}, \
+{(Rule | RuleDelayed)[\"State\", _] ...}], {opts}, \"only the option \
+\\\"State\\\" is accepted\"];\n   If[equations[\"Pipeline\"] === \"LO\", \
+Return[adimensionalLO[equations, dims, opts], Module]];\n   ansatz = \
+AnsatzOf[equations];\n   AppendTo[checks, \
+assertCheck[\"Adimensional.sameAnsatz\", ansatz[\"Fingerprint\"] === \
+dims[\"Ansatz\"][\"Fingerprint\"],\n     {ansatz[\"Fingerprint\"], \
+dims[\"Ansatz\"][\"Fingerprint\"]}, \"the dimensions were derived from \
+another ansatz: DeriveDimensions[AnsatzOf[equations], ...]\",\n     \
+\"dimensions and equations from the same ansatz\"]];\n   theory = \
+ansatz[\"Theory\"]; fields = theory[\"Fields\"]; cps = \
+ansatz[\"Couplings\"];\n   refs = dims[\"References\"]; etas = \
+dims[\"Etas\"]; names = dims[\"Names\"]; vecs = dims[\"Vectors\"]; basis = \
+dims[\"Basis\"]; nb = Length[basis];\n   kk = dims[\"Scale\"]; dimSym = \
+dims[\"Dimension\"]; qU = equations[\"LoopMomentum\"];\n   aq = \
+freshNamedSymbol[\"Adimensional.transport\", \"Global`aq\", \
+adimTransportConflicts[equations, dims]];\n   \
+FRGAssert[\"Adimensional.scale\", equations[\"Scale\"] === kk, \
+{equations[\"Scale\"], kk}, \"the regulator scale and the \\\"Scale\\\" of \
+DeriveDimensions differ\"];\n   unitIndex = AssociationThread[basis -> \
+Range[nb]];\n   nonren = First /@ EmbeddedStage[equations, \
+\"Symmetries\"][\"NonRenormalised\"];\n   testDims = If[dimSym === 2, {2}, \
+{2, 3}];\n\n   AppendTo[checks, assertCheck[\"Adimensional.referencesFlow\", \
+Intersection[refs, nonren] === {}, Intersection[refs, nonren],\n     \"a \
+NonRenormalised coupling cannot be a reference: choose another one\", \"no \
+reference is NonRenormalised\"]];\n\n   (* D4: d_s R may contain d_s of \
+reference couplings only *)\n   regC = \
+Union[Cases[equations[\"DsRRules\"][[All, 2]], dsCoupling[c_] :> c, {0, \
+Infinity}]];\n   AppendTo[checks, \
+assertCheck[\"Adimensional.regulatorReferences\", SubsetQ[refs, regC], \
+Complement[regC, refs],\n     \"regulator prefactors may contain reference \
+couplings only (e.g. nk q^2 arnh, not nk (1 + Ak) q^2 arnh); lifting this is \
+in docs/STATUS.md\",\n     \"regulator prefactors contain references only: \" \
+<> StringRiffle[ToString /@ regC, \", \"]]];\n   (* units: c -> chat [c] for \
+non-references, q -> k aq, d_s ref -> -eta ref *)\n   form[c_] := \
+basisForm[vecs[c], basis];\n   toUnits = Join[(# -> names[#] form[#]) & /@ \
+Complement[cps, refs], {qU -> kk aq}, (dsCoupling[#] -> -etas[#] #) & /@ \
+refs];\n   gamma2Dim[{a_, b_}] := Expand[dimSym UnitVector[nb, 1] - \
+dims[\"Time\"] - vecs[a] - vecs[b]];", "Program"],
 
 Cell[TextData[{
  "The substitution ",
@@ -256,51 +232,40 @@ Cell[TextData[{
  " (lesson 13) would be caught."
 }], "Text",ExpressionUUID->"72bec52c-79ab-4c9c-9be1-fe14019f5695"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:163-188 *)
-   (* Leibniz: d_s(comb) = sum_c (d comb/d c) d_s c, d_s ref = -eta ref, d_s \
-c = 0 for NonRenormalised c; one loop symbol per equation *)
-   loopSym = Array[loopOf, Length[eqs]];
-   lhs = Function[comb, Expand[Total[(D[comb, #] dsC[#]) & /@ \
-Variables[comb]] /. Join[(dsC[#] -> -etas[#] #) & /@ refs, (dsC[#] -> 0) & /@ \
-nonren]]] /@ combs;
-   unknowns = Union[Cases[lhs, _dsC, {0, Infinity}]];
-   uEqs = Select[Range[Length[eqs]], ! FreeQ[lhs[[#]], dsC] &];
-   bad = Complement[Range[Length[eqs]], uEqs, Values[defEq]];
-   FRGAssert[\"Adimensional.unusedEquation\", bad === {}, combs[[bad]], \
-\"these equations determine no coupling and no eta (check the references and \
-NonRenormalised tags)\"];
-   FRGAssert[\"Adimensional.leibnizSquare\", Length[uEqs] == \
-Length[unknowns], {combs[[uEqs]], unknowns},
-    \"the equations do not determine each flowing coupling exactly once \
-(Leibniz system not square)\"];
-   sol = If[unknowns === {}, <||>,
-     mat = Table[Coefficient[lhs[[e]], u], {e, uEqs}, {u, unknowns}];
-     FRGAssert[\"Adimensional.leibnizSolvable\", ! ExactlyZeroQ[Det[mat]], \
-{combs[[uEqs]], unknowns}, \"the Leibniz system is singular\"];
-     rhsVec = loopSym[[uEqs]] - (lhs[[uEqs]] /. _dsC -> 0);
-     AssociationThread[(First /@ unknowns) -> Expand[LinearSolve[mat, \
-rhsVec]]]];
-   AppendTo[checks, assertCheck[\"Adimensional.leibniz\", True, Null, \"\", \
-ToString[Length[unknowns]] <> \" flowing couplings solved from \" <>
-       ToString[Length[uEqs]] <> \" equations: \" <> StringRiffle[ToString /@ \
-Keys[sol], \", \"]]];
-
-   (* state *)
-   state = Replace[OptionValue[\"State\"], Automatic -> Select[cps, ! \
-MemberQ[refs, #] &]];
-   FRGAssert[\"Adimensional.state\", ListQ[state] && DuplicateFreeQ[state] && \
-SubsetQ[Complement[cps, refs], state], state,
-    \"\\\"State\\\" -> {couplings of the ansatz that are not references}\"];
-   bad = Select[state, ! KeyExistsQ[sol, #] && ! MemberQ[nonren, #] &];
-   FRGAssert[\"Adimensional.noBeta\", bad === {}, bad, \"these state \
-couplings get no flow: no equation determines them and they are not \
-NonRenormalised\"];
-   bad = Complement[Keys[sol], state];
-   FRGAssert[\"Adimensional.stateMissing\", bad === {}, bad, \"these \
-couplings have a flow equation but are missing from \\\"State\\\"\"];
-   dsOf[c_] := Lookup[sol, c, 0];\
-\>", "Program",ExpressionUUID->"9d3806d3-62de-4964-9030-ded5fe481db4"],
+Cell["(* Kernel/Adimensional.wl:184-209 *)\n   (* Leibniz: \
+d_s(comb) = sum_c (d comb/d c) d_s c, d_s ref = -eta ref, d_s c = 0 for \
+NonRenormalised c; one loop symbol per equation *)\n   loopSym = \
+Array[loopOf, Length[eqs]];\n   lhs = Function[comb, Expand[Total[(D[comb, #] \
+dsC[#]) & /@ Variables[comb]] /. Join[(dsC[#] -> -etas[#] #) & /@ refs, \
+(dsC[#] -> 0) & /@ nonren]]] /@ combs;\n   unknowns = Union[Cases[lhs, _dsC, \
+{0, Infinity}]];\n   uEqs = Select[Range[Length[eqs]], ! FreeQ[lhs[[#]], dsC] \
+&];\n   bad = Complement[Range[Length[eqs]], uEqs, Values[defEq]];\n   \
+FRGAssert[\"Adimensional.unusedEquation\", bad === {}, combs[[bad]], \"these \
+equations determine no coupling and no eta (check the references and \
+NonRenormalised tags)\"];\n   FRGAssert[\"Adimensional.leibnizSquare\", \
+Length[uEqs] == Length[unknowns], {combs[[uEqs]], unknowns},\n    \"the \
+equations do not determine each flowing coupling exactly once (Leibniz system \
+not square)\"];\n   sol = If[unknowns === {}, <||>,\n     mat = \
+Table[Coefficient[lhs[[e]], u], {e, uEqs}, {u, unknowns}];\n     \
+FRGAssert[\"Adimensional.leibnizSolvable\", ! ExactlyZeroQ[Det[mat]], \
+{combs[[uEqs]], unknowns}, \"the Leibniz system is singular\"];\n     rhsVec \
+= loopSym[[uEqs]] - (lhs[[uEqs]] /. _dsC -> 0);\n     \
+AssociationThread[(First /@ unknowns) -> Expand[LinearSolve[mat, \
+rhsVec]]]];\n   AppendTo[checks, assertCheck[\"Adimensional.leibniz\", True, \
+Null, \"\", ToString[Length[unknowns]] <> \" flowing couplings solved from \" \
+<>\n       ToString[Length[uEqs]] <> \" equations: \" <> \
+StringRiffle[ToString /@ Keys[sol], \", \"]]];\n\n   (* state *)\n   state = \
+Replace[OptionValue[\"State\"], Automatic -> Select[cps, ! MemberQ[refs, #] \
+&]];\n   FRGAssert[\"Adimensional.state\", ListQ[state] && \
+DuplicateFreeQ[state] && SubsetQ[Complement[cps, refs], state], state,\n    \
+\"\\\"State\\\" -> {couplings of the ansatz that are not references}\"];\n   \
+bad = Select[state, ! KeyExistsQ[sol, #] && ! MemberQ[nonren, #] &];\n   \
+FRGAssert[\"Adimensional.noBeta\", bad === {}, bad, \"these state couplings \
+get no flow: no equation determines them and they are not \
+NonRenormalised\"];\n   bad = Complement[Keys[sol], state];\n   \
+FRGAssert[\"Adimensional.stateMissing\", bad === {}, bad, \"these couplings \
+have a flow equation but are missing from \\\"State\\\"\"];\n   dsOf[c_] := \
+Lookup[sol, c, 0];", "Program"],
 
 Cell[TextData[{
  "A flowing combination such as ",
@@ -350,55 +315,39 @@ Cell["{Variables[nuk Dk + lamk^2], Array[loopOf, 3]}", "Input",ExpressionUUID->"
 
 Cell["3. Proving homogeneity", "Section",ExpressionUUID->"cbd58425-a981-48b8-99f4-937ebdf8eca3"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:28-45 *)
-(* ---------- homogeneity in the units (generalises HomVec/HomClean of \
-AdimensionalFlowEQGenericRegLargeScale.nb) ----------
-   hom[e] = {v, rest}: e = (product of units with exponent vector v) x rest, \
-rest free of units. Every term of a sum must carry the
-   same v; units may not appear in exponents or in function arguments. \
-Exponents may depend on the symbolic dimension. *)
-homVec[e_, unitIndex_Association, nb_] := Module[{zero = ConstantArray[0, \
-nb], hv},
-   hv[s_Symbol] := If[KeyExistsQ[unitIndex, s], {UnitVector[nb, \
-unitIndex[s]], 1}, {zero, s}];
-   hv[x_?NumericQ] := {zero, x};
-   hv[x_Plus] := Module[{h = hv /@ List @@ x, v},
-     v = h[[1, 1]];
-     If[! AllTrue[h[[All, 1]], AllTrue[Expand[# - v], # === 0 &] &], \
-Throw[{\"a sum mixes dimensions\", DeleteDuplicates[h[[All, 1]]], x}, homTag]];
-     {v, Plus @@ h[[All, 2]]}];
-   hv[x_Times] := Module[{h = hv /@ List @@ x}, {Expand[Total[h[[All, 1]]]], \
-Times @@ h[[All, 2]]}];
-   hv[Power[b_, n_]] := Module[{hb = hv[b], hn = hv[n]},
-     If[hn[[1]] =!= zero, Throw[{\"a unit in an exponent\", Power[b, n]}, \
-homTag]];
-     {Expand[n hb[[1]]], hb[[2]]^n}];
-   hv[f_[args___]] := Module[{h = hv /@ {args}},
-     If[! AllTrue[h[[All, 1]], # === zero &], Throw[{\"a unit inside a \
-function argument\", f[args]}, homTag]];
-     {zero, f @@ h[[All, 2]]}];
-   hv[e]];\
-\>", "Program",ExpressionUUID->"7cfc0651-83c3-4c54-8436-c728591789ce"],
+Cell["(* Kernel/Adimensional.wl:31-48 *)\n(* ---------- homogeneity in the \
+units (generalises HomVec/HomClean of \
+AdimensionalFlowEQGenericRegLargeScale.nb) ----------\n   hom[e] = {v, rest}: \
+e = (product of units with exponent vector v) x rest, rest free of units. \
+Every term of a sum must carry the\n   same v; units may not appear in \
+exponents or in function arguments. Exponents may depend on the symbolic \
+dimension. *)\nhomVec[e_, unitIndex_Association, nb_] := Module[{zero = \
+ConstantArray[0, nb], hv},\n   hv[s_Symbol] := If[KeyExistsQ[unitIndex, s], \
+{UnitVector[nb, unitIndex[s]], 1}, {zero, s}];\n   hv[x_?NumericQ] := {zero, \
+x};\n   hv[x_Plus] := Module[{h = hv /@ List @@ x, v},\n     v = h[[1, 1]];\n \
+    If[! AllTrue[h[[All, 1]], AllTrue[Expand[# - v], # === 0 &] &], \
+Throw[{\"a sum mixes dimensions\", DeleteDuplicates[h[[All, 1]]], x}, \
+homTag]];\n     {v, Plus @@ h[[All, 2]]}];\n   hv[x_Times] := Module[{h = hv \
+/@ List @@ x}, {Expand[Total[h[[All, 1]]]], Times @@ h[[All, 2]]}];\n   \
+hv[Power[b_, n_]] := Module[{hb = hv[b], hn = hv[n]},\n     If[hn[[1]] =!= \
+zero, Throw[{\"a unit in an exponent\", Power[b, n]}, homTag]];\n     \
+{Expand[n hb[[1]]], hb[[2]]^n}];\n   hv[f_[args___]] := Module[{h = hv /@ \
+{args}},\n     If[! AllTrue[h[[All, 1]], # === zero &], Throw[{\"a unit \
+inside a function argument\", f[args]}, homTag]];\n     {zero, f @@ h[[All, \
+2]]}];\n   hv[e]];", "Program"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:47-55 *)
-(* dimension vector of e (units substituted); aborts with the reason if e is \
-not homogeneous *)
-dimensionVector[check_, e_, unitIndex_, nb_, what_] := Module[{r = \
-Catch[homVec[e, unitIndex, nb], homTag]},
-   FRGAssert[check, MatchQ[r, {_List, _}] && Length[r[[1]]] == nb, {what, r}, \
-\"not homogeneous in the units k, references: \" <> ToString[First[r]]];
-   r];
-(* rest of e after asserting that its dimension is exactly v *)
-homClean[check_, e_, v_, unitIndex_, nb_, what_] := Module[{r = \
-dimensionVector[check, e, unitIndex, nb, what]},
-   FRGAssert[check, AllTrue[Expand[r[[1]] - v], # === 0 &], {what, \"residual \
-dimension\" -> Expand[r[[1]] - v]},
-    \"the expression still depends on the units k, references (dimension \
-mismatch)\"];
-   r[[2]]];\
-\>", "Program",ExpressionUUID->"c4f2d6de-6f93-4558-8ca2-e273e4b0a5e3"],
+Cell["(* Kernel/Adimensional.wl:50-58 *)\n(* \
+dimension vector of e (units substituted); aborts with the reason if e is not \
+homogeneous *)\ndimensionVector[check_, e_, unitIndex_, nb_, what_] := \
+Module[{r = Catch[homVec[e, unitIndex, nb], homTag]},\n   FRGAssert[check, \
+MatchQ[r, {_List, _}] && Length[r[[1]]] == nb, {what, r}, \"not homogeneous \
+in the units k, references: \" <> ToString[First[r]]];\n   r];\n(* rest of e \
+after asserting that its dimension is exactly v *)\nhomClean[check_, e_, v_, \
+unitIndex_, nb_, what_] := Module[{r = dimensionVector[check, e, unitIndex, \
+nb, what]},\n   FRGAssert[check, AllTrue[Expand[r[[1]] - v], # === 0 &], \
+{what, \"residual dimension\" -> Expand[r[[1]] - v]},\n    \"the expression \
+still depends on the units k, references (dimension mismatch)\"];\n   \
+r[[2]]];", "Program"],
 
 Cell[TextData[{
  StyleBox["homVec",
@@ -478,84 +427,67 @@ FRGscalarMSR`Private`homTag]}\
  Background->RGBColor[
   0.91, 0.95, 1.],ExpressionUUID->"419b6b81-b9d3-4b9b-be4a-13039f013fd0"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:57-69 *)
-(* independent route (review E8): e must be unchanged when every unit is \
-multiplied by a random factor. Units are random perfect
-   powers so that every fractional power stays rational; d is set to each \
-test dimension. *)
-unitInvariantQ[e_, units_, dimSym_, ds_, seed_] := AllTrue[ds, Function[d, \
-Module[{ed = e /. dimSym -> d, den, pt, lam, memo, atom, val, syms},
-     den = LCM @@ Denominator[Cases[ed, Power[_, x_?NumericQ] :> x, {0, \
-Infinity}] /. {} -> {1}];
-     SeedRandom[seed + d];
-     syms = Complement[Union[Cases[ed, s_Symbol /; Context[s] =!= \
-\"System`\", {0, Infinity}, Heads -> False]], units];
-     pt = Thread[syms -> RandomInteger[{2, 40}, \
-Length[syms]]/RandomInteger[{41, 97}, Length[syms]]];
-     lam = Thread[units -> (RandomInteger[{2, 7}, \
-Length[units]]/RandomInteger[{2, 7}, Length[units]])^den];
-     memo[x_] := memo[x] = RandomInteger[{2, 60}]/RandomInteger[{61, 97}];
-     (* not Core's whole-atom rule (design/MOMENTUMPROJECTION.md step 0): \
-enough here, AdimAtom[..] takes no argument and shapes are symbols *)
-     atom = x : (Derivative[__][_Symbol][___] | (h_Symbol /; Context[h] =!= \
-\"System`\")[___]) :> memo[x];
-     val[u_] := Together[(ed /. Thread[units -> (u units)] /. pt /. \
-Thread[units -> (Last /@ lam)] /. atom)];
-     Together[val[1] - val[Last /@ lam]] === 0]]];\
-\>", "Program",ExpressionUUID->"65d27780-266d-4a50-ac4c-e3395baad1c5"],
+Cell["(* Kernel/Adimensional.wl:60-73 *)\n(* independent route (review E8): \
+e must be unchanged when every unit is multiplied by a random factor. Units \
+are random perfect\n   powers so that every fractional power stays rational; \
+d is set to each test dimension. *)\nunitInvariantQ[e_, units_, dimSym_, ds_, \
+seed_] := BlockRandom[\n  AllTrue[ds, Function[d, Module[{ed = e /. dimSym -> \
+d, den, pt, lam, memo, atom, val, syms},\n     den = LCM @@ \
+Denominator[Cases[ed, Power[_, x_?NumericQ] :> x, {0, Infinity}] /. {} -> \
+{1}];\n     SeedRandom[seed + d];\n     syms = Complement[Union[Cases[ed, \
+s_Symbol /; Context[s] =!= \"System`\", {0, Infinity}, Heads -> False]], \
+units];\n     pt = Thread[syms -> RandomInteger[{2, 40}, \
+Length[syms]]/RandomInteger[{41, 97}, Length[syms]]];\n     lam = \
+Thread[units -> (RandomInteger[{2, 7}, Length[units]]/RandomInteger[{2, 7}, \
+Length[units]])^den];\n     memo[x_] := memo[x] = RandomInteger[{2, \
+60}]/RandomInteger[{61, 97}];\n     (* not Core's whole-atom rule \
+(design/MOMENTUMPROJECTION.md step 0): enough here, AdimAtom[..] takes no \
+argument and shapes are symbols *)\n     atom = x : \
+(Derivative[__][_Symbol][___] | (h_Symbol /; Context[h] =!= \
+\"System`\")[___]) :> memo[x];\n     val[u_] := Together[(ed /. Thread[units \
+-> (u units)] /. pt /. Thread[units -> (Last /@ lam)] /. atom)];\n     \
+Together[val[1] - val[Last /@ lam]] === 0]]]];", "Program"],
 
-Cell["\<\
-The independent route (review E8): every loop piece, before the units are \
-stripped, is evaluated with every unit multiplied by a random factor, in d = \
-2 and 3, and must not change. Structural homogeneity and numerical invariance \
-are two different arguments for the same fact.\
-\>", "Text",ExpressionUUID->"c06d8fac-3198-4001-85d8-ba3a301f8079"],
+Cell[TextData[{"The independent route (review E8): every loop piece, before \
+the units are stripped, is evaluated with every unit multiplied by a random \
+factor, in d = 2 and 3, and must not change. Structural homogeneity and \
+numerical invariance are two different arguments for the same fact."}],
+   "Text"],
 
 Cell["4. The \[Beta] functions and the \[Eta] system", "Section",ExpressionUUID->"95b89811-6aa9-479d-9bd4-36d58e2e41dd"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:222-243 *)
-   (* a loop piece  alpha x Integral d^dq/(2 Pi)^d I(q) / [c]  as the \
-integrand of Integral daq LoopMeasure: alpha k^d I(k aq)/[c] *)
-   explicitPiece[alpha_, e_, v_, what_] := Module[{x = (alpha kk^dimSym \
-eqs[[e]][\"Integrand\"]) /. toUnits},
-     FRGAssert[\"Adimensional.unitInvariance\", unitInvariantQ[x, basis, \
-dimSym, testDims, e], what,
-      \"the loop integrand changes when the units are rescaled: it is not \
-dimensionless (independent route)\"];
-     homClean[\"Adimensional.homogeneous\", x, v, unitIndex, nb, what]];
-   compactPiece[alpha_, e_, v_, what_] := Module[{x = (alpha kk^dimSym \
+Cell["(* Kernel/Adimensional.wl:243-264 *)\n   (* a loop piece \
+ alpha x Integral d^dq/(2 Pi)^d I(q) / [c]  as the integrand of Integral daq \
+LoopMeasure: alpha k^d I(k aq)/[c] *)\n   explicitPiece[alpha_, e_, v_, \
+what_] := Module[{x = (alpha kk^dimSym eqs[[e]][\"Integrand\"]) /. \
+toUnits},\n     FRGAssert[\"Adimensional.unitInvariance\", unitInvariantQ[x, \
+basis, dimSym, testDims, e], what,\n      \"the loop integrand changes when \
+the units are rescaled: it is not dimensionless (independent route)\"];\n     \
+homClean[\"Adimensional.homogeneous\", x, v, unitIndex, nb, what]];\n   \
+compactPiece[alpha_, e_, v_, what_] := Module[{x = (alpha kk^dimSym \
 (eqs[[e]][\"Compact\"] /. equations[\"DsRRules\"] /. compactAtoms)) /. \
-toUnits},
-     homClean[\"Adimensional.homogeneousCompact\", x, v, unitIndex, nb, what]];
-
-   (* beta functions: d_s chat = chat (-x + Sum y eta) + (d_s c)/[c], local \
-part not integrated, loop part per Integral daq *)
-   betaL = <||>; betaNL = <||>; betaNLExplicit = <||>;
-   Do[Module[{ds = dsOf[c], v = vecs[c], hat = names[c], local, alphas},
-      alphas = Coefficient[ds, #] & /@ loopSym;
-      local = Expand[ds /. Thread[loopSym -> 0]];
-      betaL[c] = Expand[hat linearPart[v, Values[etas]] + \
+toUnits},\n     homClean[\"Adimensional.homogeneousCompact\", x, v, \
+unitIndex, nb, what]];\n\n   (* beta functions: d_s chat = chat (-x + Sum y \
+eta) + (d_s c)/[c], local part not integrated, loop part per Integral daq \
+*)\n   betaL = <||>; betaNL = <||>; betaNLExplicit = <||>;\n   Do[Module[{ds \
+= dsOf[c], v = vecs[c], hat = names[c], local, alphas},\n      alphas = \
+Coefficient[ds, #] & /@ loopSym;\n      local = Expand[ds /. Thread[loopSym \
+-> 0]];\n      betaL[c] = Expand[hat linearPart[v, Values[etas]] + \
 homClean[\"Adimensional.homogeneousLocal\", (local/form[c]) /. toUnits, \
-ConstantArray[0, nb], unitIndex, nb, c]];
-      betaNL[c] = Total[MapThread[If[#1 === 0 || \
-eqs[[#2]][\"IdenticallyZero\"], 0, compactPiece[#1/form[c], #2, \
-ConstantArray[0, nb], c]] &, {alphas, Range[Length[eqs]]}]];
-      betaNLExplicit[c] = Total[MapThread[If[#1 === 0 || \
-eqs[[#2]][\"IdenticallyZero\"], 0, explicitPiece[#1/form[c], #2, \
-ConstantArray[0, nb], c]] &, {alphas, Range[Length[eqs]]}]]],
-    {c, state}];
-   AppendTo[checks, assertCheck[\"Adimensional.homogeneous\", True, Null, \"\",
-     \"every beta free of k and the references: homogeneity of every sum \
-(structural) and invariance under random unit rescaling (numerical, d = \" <>
-      StringRiffle[ToString /@ testDims, \", \"] <> \")\"]];
-   AppendTo[checks, assertCheck[\"Adimensional.linearNoMomentum\", \
+ConstantArray[0, nb], unitIndex, nb, c]];\n      betaNL[c] = \
+Total[MapThread[If[#1 === 0 || eqs[[#2]][\"IdenticallyZero\"], 0, \
+compactPiece[#1/form[c], #2, ConstantArray[0, nb], c]] &, {alphas, \
+Range[Length[eqs]]}]];\n      betaNLExplicit[c] = Total[MapThread[If[#1 === 0 \
+|| eqs[[#2]][\"IdenticallyZero\"], 0, explicitPiece[#1/form[c], #2, \
+ConstantArray[0, nb], c]] &, {alphas, Range[Length[eqs]]}]]],\n    {c, \
+state}];\n   AppendTo[checks, assertCheck[\"Adimensional.homogeneous\", True, \
+Null, \"\",\n     \"every beta free of k and the references: homogeneity of \
+every sum (structural) and invariance under random unit rescaling (numerical, \
+d = \" <>\n      StringRiffle[ToString /@ testDims, \", \"] <> \")\"]];\n   \
+AppendTo[checks, assertCheck[\"Adimensional.linearNoMomentum\", \
 FreeQ[Values[betaL], aq | qU | kk], Select[betaL, ! FreeQ[#, aq | qU | kk] \
-&],
-     \"internal: a linear part depends on the loop momentum\", \"linear parts \
-free of aq (not integrated)\"]];\
-\>", "Program",ExpressionUUID->"a9dd33ba-2e54-4d8a-abb4-96b64c4234db"],
+&],\n     \"internal: a linear part depends on the loop momentum\", \"linear \
+parts free of aq (not integrated)\"]];", "Program"],
 
 Cell[TextData[{
  StyleBox["linearPart",
@@ -580,35 +512,26 @@ Cell[TextData[{
  "daq with k^d from the measure."
 }], "Text",ExpressionUUID->"d58c5d6e-3922-413e-bdbc-1754a5c450bf"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:26 *)
-LoopMeasure[d_, aq_] := 2 Pi^(d/2)/Gamma[d/2] aq^(d - 1)/(2 Pi)^d;\
-\>", "Program",ExpressionUUID->"e97f92ac-de1c-47c9-8a39-0e55f3fe5f7b"],
+Cell["(* Kernel/Adimensional.wl:29 *)\nLoopMeasure[d_, aq_] := 2 \
+Pi^(d/2)/Gamma[d/2] aq^(d - 1)/(2 Pi)^d;", "Program"],
 
 Cell["{LoopMeasure[3, aq], LoopMeasure[Dim, aq]}", "Input",ExpressionUUID->"497f50d2-afde-4310-b924-623f83d1f7d3"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:245-256 *)
-   (* eta system: running ref r: eta_r = -(loop of its equation)/r (amplitude \
-counted as 1); fixed ref: placeholder row eta = 0 *)
-   etaRows = Table[If[kind[r] === \"Running\", compactPiece[-1/r, defEq[r], \
-ConstantArray[0, nb], \"eta\" <> dims[\"EtaNames\"][r]], None], {r, refs}];
-   etaRowsExplicit = Table[If[kind[r] === \"Running\", explicitPiece[-1/r, \
-defEq[r], ConstantArray[0, nb], \"eta\" <> dims[\"EtaNames\"][r]], 0], {r, \
-refs}];
-   {bNL, mNL} = Module[{rows = Replace[etaRows, None -> 0, {1}], ca},
-     ca = Normal[CoefficientArrays[rows, Values[etas]]];
-     FRGAssert[\"Adimensional.etaLinear\", Length[ca] == 2, rows, \"the eta \
-system is not linear in the etas\"];
-     {ca[[1]], -ca[[2]]}];
-   {bNLx, mNLx} = Module[{ca = Normal[CoefficientArrays[etaRowsExplicit, \
-Values[etas]]]}, {ca[[1]], -ca[[2]]}];
-   mL = IdentityMatrix[Length[refs]]; bL = ConstantArray[0, Length[refs]];
-   mustFix = dims[\"EtaNames\"] /@ fixed;
-   AppendTo[checks, assertCheck[\"Adimensional.etaSystem\", True, Null, \"\",
-     \"eta system: \" <> ToString[Length[running]] <> \" running row(s)\" <> \
-If[fixed === {}, \"\", \", placeholder row(s) eta = 0 for \" <>\
-\>", "Program",ExpressionUUID->"9fc257b8-58fd-47cd-a023-07f80e5a429c"],
+Cell["(* Kernel/Adimensional.wl:266-275 *)\n   (* eta system: running ref \
+r: eta_r = -(loop of its equation)/r (amplitude counted as 1); fixed ref: \
+placeholder row eta = 0 *)\n   etaRows = Table[If[kind[r] === \"Running\", \
+compactPiece[-1/r, defEq[r], ConstantArray[0, nb], \"eta\" <> \
+dims[\"EtaNames\"][r]], None], {r, refs}];\n   etaRowsExplicit = \
+Table[If[kind[r] === \"Running\", explicitPiece[-1/r, defEq[r], \
+ConstantArray[0, nb], \"eta\" <> dims[\"EtaNames\"][r]], 0], {r, refs}];\n   \
+{bNL, mNL} = adimEtaCoefficients[Replace[etaRows, None -> 0, {1}], \
+Values[etas]];\n   {bNLx, mNLx} = adimEtaCoefficients[etaRowsExplicit, \
+Values[etas]];\n   mNL = -mNL; mNLx = -mNLx;\n   mL = \
+IdentityMatrix[Length[refs]]; bL = ConstantArray[0, Length[refs]];\n   \
+mustFix = dims[\"EtaNames\"] /@ fixed;\n   AppendTo[checks, \
+assertCheck[\"Adimensional.etaSystem\", True, Null, \"\",\n     \"eta system: \
+\" <> ToString[Length[running]] <> \" running row(s)\" <> If[fixed === {}, \
+\"\", \", placeholder row(s) eta = 0 for \" <>", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: CoefficientArrays",
@@ -666,39 +589,30 @@ Cell["Normal[CoefficientArrays[{a e1 + b e2 + c, d e1}, {e1, e2}]]", "Input",
 
 Cell["5. References: running or fixed", "Section",ExpressionUUID->"f57c66b0-7ac0-46b8-bd4a-551ac2bf9ad8"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:141-159 *)
-   (* references: running (eta from the equation of ref or ref x amplitude) \
-or fixed (eta given at run time) *)
-   cand[r_] := Select[Range[Length[eqs]], With[{q = Together[combs[[#]]/r]},
-        PolynomialQ[q, cps] && FreeQ[q /. Thread[dims[\"Dimensionless\"] -> \
-1], Alternatives @@ cps] && Exponent[combs[[#]], r] == 1] &];
-   kind = <||>; defEq = <||>;
-   Do[Module[{c = cand[r], alone, mode = dims[\"ReferenceModes\"][r], eqSpec \
-= dims[\"ReferenceEquations\"][r]},
-      alone = Select[c, Expand[combs[[#]] - r] === 0 &];
-      Which[
-       alone =!= {},
-       FRGAssert[\"Adimensional.referenceMode\", mode =!= \"Fixed\", r, \
-\"this reference appears alone in an equation, so its eta is determined \
-(Running); drop \\\"Mode\\\" -> \\\"Fixed\\\"\"];
-       kind[r] = \"Running\"; defEq[r] = First[alone],
-       c === {},
-       FRGAssert[\"Adimensional.referenceEquation\", False, r, \"no equation \
-has this reference alone or times dimensionless amplitudes: it cannot set an \
-eta\"],
-       mode === \"Running\",
-       If[eqSpec =!= Automatic, c = Select[c, Expand[combs[[#]] - eqSpec] === \
-0 &]];
-       FRGAssert[\"Adimensional.referenceEquation\", Length[c] == 1, {r, \
-combs[[cand[r]]]},
-        \"several (or no) equations can define this eta: choose one with \
-\\\"Equation\\\" -> comb in DeriveDimensions \\\"References\\\"\"];
-       kind[r] = \"Running\"; defEq[r] = First[c],
-       True, kind[r] = \"Fixed\"]], {r, refs}];
-   running = Select[refs, kind[#] === \"Running\" &]; fixed = Select[refs, \
-kind[#] === \"Fixed\" &];\
-\>", "Program",ExpressionUUID->"d8472aca-002f-4900-8cde-fc5e6d408f9b"],
+Cell["(* Kernel/Adimensional.wl:162-180 *)\n   (* references: \
+running (eta from the equation of ref or ref x amplitude) or fixed (eta given \
+at run time) *)\n   cand[r_] := Select[Range[Length[eqs]], With[{q = \
+Together[combs[[#]]/r]},\n        PolynomialQ[q, cps] && FreeQ[q /. \
+Thread[dims[\"Dimensionless\"] -> 1], Alternatives @@ cps] && \
+Exponent[combs[[#]], r] == 1] &];\n   kind = <||>; defEq = <||>;\n   \
+Do[Module[{c = cand[r], alone, mode = dims[\"ReferenceModes\"][r], eqSpec = \
+dims[\"ReferenceEquations\"][r]},\n      alone = Select[c, Expand[combs[[#]] \
+- r] === 0 &];\n      Which[\n       alone =!= {},\n       \
+FRGAssert[\"Adimensional.referenceMode\", mode =!= \"Fixed\", r, \"this \
+reference appears alone in an equation, so its eta is determined (Running); \
+drop \\\"Mode\\\" -> \\\"Fixed\\\"\"];\n       kind[r] = \"Running\"; \
+defEq[r] = First[alone],\n       c === {},\n       \
+FRGAssert[\"Adimensional.referenceEquation\", False, r, \"no equation has \
+this reference alone or times dimensionless amplitudes: it cannot set an \
+eta\"],\n       mode === \"Running\",\n       If[eqSpec =!= Automatic, c = \
+Select[c, Expand[combs[[#]] - eqSpec] === 0 &]];\n       \
+FRGAssert[\"Adimensional.referenceEquation\", Length[c] == 1, {r, \
+combs[[cand[r]]]},\n        \"several (or no) equations can define this eta: \
+choose one with \\\"Equation\\\" -> comb in DeriveDimensions \
+\\\"References\\\"\"];\n       kind[r] = \"Running\"; defEq[r] = First[c],\n  \
+     True, kind[r] = \"Fixed\"]], {r, refs}];\n   running = Select[refs, \
+kind[#] === \"Running\" &]; fixed = Select[refs, kind[#] === \"Fixed\" &];",
+   "Program"],
 
 Cell[TextData[{
  "A reference that appears alone in an equation (KPZ: ",
@@ -775,29 +689,22 @@ integrals depend on the state at which FlowRG evaluates them."
 
 Cell["6. Causal poles in minimal form", "Section",ExpressionUUID->"dc9cc2ed-438d-4bfd-bda3-04b146966db4"],
 
-Cell["\<\
-(* Kernel/Adimensional.wl:73-86 *)
-(* numeric coefficient of one term of an expanded polynomial *)
-causalPolesCoefficient[t_] := Which[NumberQ[t], t, Head[t] === Times, Times \
-@@ Select[List @@ t, NumberQ], True, 1];
-(* exponent of aq in one term, outside function arguments: rn[aq^2] does not \
-count *)
-causalPolesAqExponent[t_, aq_] := Exponent[t /. (h_Symbol /; Context[h] =!= \
-\"System`\")[___] :> 1, aq];
-(* {content, minimal}: rest = content minimal, content = positive numeric \
-content x aq^(smallest exponent) *)
-causalPolesStrip[rest_, aq_] := Module[{e = Expand[rest], terms, num, m},
-   If[e === 0, Return[{1, 0}]];
-   terms = If[Head[e] === Plus, List @@ e, {e}];
-   num = Abs[GCD @@ (causalPolesCoefficient /@ terms)];
-   m = Min[causalPolesAqExponent[#, aq] & /@ terms];
-   {num aq^m, Expand[e/(num aq^m)]}];
-(* a product of a positive number and powers of the given symbols *)
-causalPolesPositiveQ[s_, syms_] := AllTrue[If[Head[s] === Times, List @@ s, \
-{s}],
-   (NumberQ[#] && # > 0) || MatchQ[#, Alternatives @@ syms] || MatchQ[#, \
-Power[Alternatives @@ syms, _]] &];\
-\>", "Program",ExpressionUUID->"b3c78424-09db-45b7-916f-a83081946fe3"],
+Cell["(* Kernel/Adimensional.wl:77-90 *)\n(* numeric coefficient of one \
+term of an expanded polynomial *)\ncausalPolesCoefficient[t_] := \
+Which[NumberQ[t], t, Head[t] === Times, Times @@ Select[List @@ t, NumberQ], \
+True, 1];\n(* exponent of aq in one term, outside function arguments: \
+rn[aq^2] does not count *)\ncausalPolesAqExponent[t_, aq_] := Exponent[t /. \
+(h_Symbol /; Context[h] =!= \"System`\")[___] :> 1, aq];\n(* {content, \
+minimal}: rest = content minimal, content = positive numeric content x \
+aq^(smallest exponent) *)\ncausalPolesStrip[rest_, aq_] := Module[{e = \
+Expand[rest], terms, num, m},\n   If[e === 0, Return[{1, 0}]];\n   terms = \
+If[Head[e] === Plus, List @@ e, {e}];\n   num = Abs[GCD @@ \
+(causalPolesCoefficient /@ terms)];\n   m = Min[causalPolesAqExponent[#, aq] \
+& /@ terms];\n   {num aq^m, Expand[e/(num aq^m)]}];\n(* a product of a \
+positive number and powers of the given symbols *)\ncausalPolesPositiveQ[s_, \
+syms_] := AllTrue[If[Head[s] === Times, List @@ s, {s}],\n   (NumberQ[#] && # \
+> 0) || MatchQ[#, Alternatives @@ syms] || MatchQ[#, Power[Alternatives @@ \
+syms, _]] &];", "Program"],
 
 Cell[TextData[{
  "Each condition e > 0 is brought to p > 0 with p a polynomial (",
@@ -845,11 +752,22 @@ Cell["{NumeratorDenominator[(a + b)/c], GCD[6, 9, 12], Sign[-3]}", "Input",Expre
 
 Cell["7. The stage", "Section",ExpressionUUID->"45b79268-0f11-4055-92fb-0695d4174e32"],
 
-Cell[BoxData[
- $CellContext`regionCells[
- "Kernel/Adimensional.wl", "stage = stampStage[<", 
-  "\"Stage\" -> \"Adimensional\"", "PrintCard[stage];"]], "Input",ExpressionUU\
-ID->"1335112e-05f7-4206-8c4b-1d66aa0b6d09"],
+Cell["(* Kernel/Adimensional.wl:284-292 *)\n   stage = \
+stampStage[<|\"Stage\" -> \"Adimensional\", \"Pipeline\" -> \
+equations[\"Pipeline\"], \"Upstream\" -> {equations[\"Fingerprint\"], \
+dims[\"Fingerprint\"]},\n      \"Equations\" -> equations, \"Dimensions\" -> \
+dims, \"State\" -> state, \"Couplings\" -> (names /@ state),\n      \
+\"References\" -> refs, \"ReferenceKinds\" -> kind, \"Etas\" -> Values[etas], \
+\"EtaNames\" -> (dims[\"EtaNames\"] /@ refs), \"MustFix\" -> mustFix,\n      \
+\"BetaL\" -> (betaL /@ state), \"BetaNL\" -> (betaNL /@ state), \
+\"BetaNLExplicit\" -> (betaNLExplicit /@ state),\n      \"EtaML\" -> mL, \
+\"EtaMNL\" -> mNL, \"EtaBL\" -> bL, \"EtaBNL\" -> bNL, \"EtaMNLExplicit\" -> \
+mNLx, \"EtaBNLExplicit\" -> bNLx, \"Atoms\" -> adimAtoms,\n      \
+\"CausalPoles\" -> <|\"Compact\" -> causalMin, \"Explicit\" -> causalExpl, \
+\"Stripped\" -> causalStripped|>,\n      \"LoopMomentum\" -> aq, \"Measure\" \
+-> LoopMeasure[dimSym, aq], \"Dimension\" -> dimSym, \"Shapes\" -> \
+equations[\"Shapes\"],\n      \"Checks\" -> checks, \"Warnings\" -> warns, \
+\"Timing\" -> AbsoluteTime[] - t0|>];\n   PrintCard[stage];", "Program"],
 
 Cell[TextData[{
  StyleBox["\"Couplings\"",
@@ -1030,89 +948,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 96, 0, 70, "Title",ExpressionUUID->"5301ad27-c5cb-41c3-900b-7f97b53b55d1"],
-Cell[653, 22, 645, 25, 70, "Text",ExpressionUUID->"41f7ebcc-5616-451b-a49e-ceb056f9ca50"],
-Cell[1301, 49, 434, 16, 70, "Text",ExpressionUUID->"6d310109-5cae-430d-8596-b9c162aa38e0"],
-Cell[1738, 67, 531, 10, 70, "Text",ExpressionUUID->"2a94ef0b-54d8-406b-b715-da5ea0aaea44"],
-Cell[2272, 79, 418, 10, 70, "Text",ExpressionUUID->"2b3da6fe-bae6-4f78-9079-3055cd09427f"],
-Cell[2693, 91, 357, 6, 70, "Input",ExpressionUUID->"9b11c73a-1841-4b8b-b73a-fd1576233f2c"],
-Cell[3053, 99, 85, 0, 70, "Section",ExpressionUUID->"c97e2a2a-ffab-4611-81a1-b071a891fe62"],
-Cell[3141, 101, 118, 0, 70, "Input",ExpressionUUID->"305d2d3d-5263-4ce0-873b-f5874d31c6c9"],
-Cell[3262, 103, 375, 11, 70, "Text",ExpressionUUID->"78c3caa2-8fd9-4b43-b4cb-93a07b99d25f"],
-Cell[3640, 116, 92, 0, 70, "Input",ExpressionUUID->"8f2bbd9b-5d6b-4bc2-979a-46eb0bbed4d7"],
-Cell[3735, 118, 370, 11, 70, "Text",ExpressionUUID->"3437b080-7783-474a-9304-1cb6aebc7136"],
-Cell[4108, 131, 91, 0, 70, "Input",ExpressionUUID->"c1799d3a-b87d-4117-89c3-ac6b97c49dc1"],
-Cell[4202, 133, 93, 0, 70, "Input",ExpressionUUID->"eeb8f5aa-f0ab-4ec8-ac5c-4e4a5ed4b311"],
-Cell[4298, 135, 450, 11, 70, "Text",ExpressionUUID->"2514ca1e-cb84-435c-ad4b-cec09e016f33"],
-Cell[4751, 148, 98, 0, 70, "Section",ExpressionUUID->"9496c2cf-ad41-4c9f-a92d-7323bb3ed879"],
-Cell[4852, 150, 3412, 63, 70, "Program",ExpressionUUID->"cedf1b17-c910-4b05-b2a7-932c3c846db3"],
-Cell[8267, 215, 1263, 41, 70, "Text",ExpressionUUID->"72bec52c-79ab-4c9c-9be1-fe14019f5695"],
-Cell[9533, 258, 2435, 44, 70, "Program",ExpressionUUID->"9d3806d3-62de-4964-9030-ded5fe481db4"],
-Cell[11971, 304, 1292, 42, 70, "Text",ExpressionUUID->"546941ce-0fe8-48fe-ab6c-1f09215a2985"],
-Cell[13266, 348, 118, 0, 70, "Input",ExpressionUUID->"fa8f49d2-766c-44d2-adb0-2d3166a859cd"],
-Cell[13387, 350, 96, 0, 70, "Section",ExpressionUUID->"cbd58425-a981-48b8-99f4-937ebdf8eca3"],
-Cell[13486, 352, 1460, 29, 70, "Program",ExpressionUUID->"7cfc0651-83c3-4c54-8436-c728591789ce"],
-Cell[14949, 383, 881, 17, 70, "Program",ExpressionUUID->"c4f2d6de-6f93-4558-8ca2-e273e4b0a5e3"],
-Cell[15833, 402, 905, 24, 70, "Text",ExpressionUUID->"9e3cf85a-fbad-4a1e-bab0-ab61e51633a3"],
-Cell[16741, 428, 1381, 38, 70, "Text",ExpressionUUID->"62a9f946-d949-4b1f-8ca6-95b41570417e"],
-Cell[18125, 468, 426, 10, 70, "Input",ExpressionUUID->"419b6b81-b9d3-4b9b-be4a-13039f013fd0"],
-Cell[18554, 480, 1445, 25, 70, "Program",ExpressionUUID->"65d27780-266d-4a50-ac4c-e3395baad1c5"],
-Cell[20002, 507, 360, 5, 70, "Text",ExpressionUUID->"c06d8fac-3198-4001-85d8-ba3a301f8079"],
-Cell[20365, 514, 120, 0, 70, "Section",ExpressionUUID->"95b89811-6aa9-479d-9bd4-36d58e2e41dd"],
-Cell[20488, 516, 2364, 41, 70, "Program",ExpressionUUID->"a9dd33ba-2e54-4d8a-abb4-96b64c4234db"],
-Cell[22855, 559, 616, 21, 70, "Text",ExpressionUUID->"d58c5d6e-3922-413e-bdbc-1754a5c450bf"],
-Cell[23474, 582, 180, 3, 70, "Program",ExpressionUUID->"e97f92ac-de1c-47c9-8a39-0e55f3fe5f7b"],
-Cell[23657, 587, 114, 0, 70, "Input",ExpressionUUID->"497f50d2-afde-4310-b924-623f83d1f7d3"],
-Cell[23774, 589, 1288, 21, 70, "Program",ExpressionUUID->"9fc257b8-58fd-47cd-a023-07f80e5a429c"],
-Cell[25065, 612, 1483, 46, 70, "Text",ExpressionUUID->"5442a443-9d7e-45cf-9d0e-df20bdcc2a97"],
-Cell[26551, 660, 247, 4, 70, "Input",ExpressionUUID->"f6c46400-e4da-4810-8f32-e229c8939e21"],
-Cell[26801, 666, 105, 0, 70, "Section",ExpressionUUID->"f57c66b0-7ac0-46b8-bd4a-551ac2bf9ad8"],
-Cell[26909, 668, 1676, 32, 70, "Program",ExpressionUUID->"d8472aca-002f-4900-8cde-fc5e6d408f9b"],
-Cell[28588, 702, 1297, 44, 70, "Text",ExpressionUUID->"f9e0e18f-b565-4ea9-a8ce-91a189631c4a"],
-Cell[29888, 748, 978, 25, 70, "Text",ExpressionUUID->"95ed3979-e3f7-4d86-be23-c4a9766d8878"],
-Cell[30869, 775, 105, 0, 70, "Section",ExpressionUUID->"dc9cc2ed-438d-4bfd-bda3-04b146966db4"],
-Cell[30977, 777, 1172, 22, 70, "Program",ExpressionUUID->"b3c78424-09db-45b7-916f-a83081946fe3"],
-Cell[32152, 801, 1388, 40, 70, "Text",ExpressionUUID->"cf5306c5-4a42-4b6f-aaa3-8b79ab16250f"],
-Cell[33543, 843, 130, 0, 70, "Input",ExpressionUUID->"7b535da1-3d2a-4b5a-8855-19940a915dbd"],
-Cell[33676, 845, 86, 0, 70, "Section",ExpressionUUID->"45b79268-0f11-4055-92fb-0695d4174e32"],
-Cell[33765, 847, 216, 4, 70, "Input",ExpressionUUID->"1335112e-05f7-4206-8c4b-1d66aa0b6d09"],
-Cell[33984, 853, 1166, 39, 70, "Text",ExpressionUUID->"477f256f-c03d-4675-aa70-0e46970c00c6"],
-Cell[35153, 894, 151, 2, 70, "Input",ExpressionUUID->"c2711325-9ca7-4cdd-81ae-c58062d3e46c"],
-Cell[35307, 898, 83, 0, 70, "Section",ExpressionUUID->"d8314869-9bb7-469f-80ab-ad43ca210312"],
-Cell[35393, 900, 114, 0, 70, "Subsection",ExpressionUUID->"6dd486ae-d986-4d34-8b0f-c9914bf512de"],
-Cell[35510, 902, 227, 6, 70, "Text",ExpressionUUID->"dbde0eb7-6cf3-4261-94e8-3a7573789693"],
-Cell[CellGroupData[{
-Cell[35762, 912, 88, 0, 70, "Subsubsection",ExpressionUUID->"2afd4d71-402c-437f-b0b0-1b0eb1a8e003"],
-Cell[35853, 914, 253, 4, 70, "Input",ExpressionUUID->"38cc5b94-84f2-478f-8589-9ea37c6c38c0"],
-Cell[36109, 920, 576, 18, 70, "Text",ExpressionUUID->"2c5a35d5-c1f2-445c-84cb-33ae93b6993e"]
-}, Closed]],
-Cell[36700, 941, 125, 0, 70, "Subsection",ExpressionUUID->"821e1f14-0841-4cee-84a7-af66c8a97b8a"],
-Cell[36828, 943, 252, 5, 70, "Text",ExpressionUUID->"7c6841f4-7021-47f4-b9df-9ff935b3f8d2"],
-Cell[CellGroupData[{
-Cell[37105, 952, 88, 0, 70, "Subsubsection",ExpressionUUID->"2bb8f290-9db6-4781-89f5-0c5f72aeb679"],
-Cell[37196, 954, 205, 3, 70, "Input",ExpressionUUID->"77798ade-bf8e-4699-ae93-0bfabfb8ab07"],
-Cell[37404, 959, 701, 23, 70, "Text",ExpressionUUID->"82a3dba1-4a54-4817-8cc5-5f91dda1caa4"]
-}, Closed]],
-Cell[38120, 985, 112, 0, 70, "Subsection",ExpressionUUID->"e6df13f2-2bd3-4b0a-9caf-5d87dabd6656"],
-Cell[38235, 987, 647, 22, 70, "Text",ExpressionUUID->"028e2103-8cd7-40e2-943b-ef76f354de76"],
-Cell[CellGroupData[{
-Cell[38907, 1013, 88, 0, 70, "Subsubsection",ExpressionUUID->"c981e356-69bb-4d61-ba2a-96402c7d0044"],
-Cell[38998, 1015, 153, 2, 70, "Input",ExpressionUUID->"17cd85b9-c983-41ca-898d-99cd98e09245"],
-Cell[39154, 1019, 157, 5, 70, "Text",ExpressionUUID->"c303d3be-1e83-4b42-89ca-ad827908e33f"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

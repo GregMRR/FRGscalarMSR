@@ -73,7 +73,8 @@ evalDensity[e_, fieldVals_, tt_, xs_] := Module[{ev},
    ev[x_] := x;
    ev[e]];
 
-rescalingCheckQ[dens_, fields_, cps_, dimOf_, timeDim_, dimSym_, d_, seed_] := Module[{tt, xs, vec, den, lam, s, cv, fv, fvNew, cvNew, pt, lhs, rhs, deg = 3},
+rescalingCheckQ[dens_, fields_, cps_, dimOf_, timeDim_, dimSym_, d_, seed_] := BlockRandom[
+  Module[{tt, xs, vec, den, lam, s, cv, fv, fvNew, cvNew, pt, lhs, rhs, deg = 3},
    xs = Array[Unique["x"] &, d]; tt = Unique["t"];
    vec[v_] := v /. dimSym -> d;
    den = LCM @@ Denominator[Flatten[vec /@ Join[Values[dimOf], {timeDim}]]];
@@ -88,16 +89,16 @@ rescalingCheckQ[dens_, fields_, cps_, dimOf_, timeDim_, dimSym_, d_, seed_] := M
    pt = Thread[Prepend[xs, tt] -> RandomInteger[{1, 9}, d + 1]/RandomInteger[{1, 9}, d + 1]];
    lhs = evalDensity[dens /. Normal[cvNew], fvNew, tt, xs] /. pt;
    rhs = s[UnitVector[Length[timeDim], 1] dimSym - timeDim] (evalDensity[dens /. Normal[cv], fv, tt, xs] /. Prepend[Thread[xs -> First[lam] xs], tt -> tt/s[timeDim]] /. pt);
-   Together[lhs - rhs] === 0];
+   Together[lhs - rhs] === 0]];
 
 (* ---------- DeriveDimensions ---------- *)
 
-Options[DeriveDimensions] = {"References" -> {}, "Dimensionless" -> {}, "Names" -> <||>, "Scale" :> Symbol["Global`k"]};
+Options[DeriveDimensions] = {"References" -> {}, "Dimensionless" -> {}, "Names" -> <||>, "Scale" :> freshNamedSymbol["Dimensions.scale", "Global`k"]};
 
 DeriveDimensions[ansatz_, opts : OptionsPattern[]] := Block[{$FRGModule = "Dimensions"},
   Module[{t0 = AbsoluteTime[], theory, nS, cps, fields, mons, dimSym, refSpec, refs, refNames, refModes, refEqs, dl, kk, basis, nb,
     eqs, unknownCps, cols, colNames, mFull, nsFull, mU, consts, sol, vec, dimOf, timeDim, checks = {}, warns = {}, bad, names,
-    etaSyms, stage, ns, refRows, undet, conflicts, residual, nUnk, generated, aq, nameOverride},
+    etaSyms, stage, ns, refRows, undet, conflicts, residual, nUnk, generated, nameConflicts, nameOverride},
    validateStage[ansatz, "Ansatz"];
    FRGAssert["Dimensions.options", MatchQ[{opts}, {(Rule | RuleDelayed)["References" | "Dimensionless" | "Names" | "Scale", _] ...}], {opts},
     "only the options \"References\", \"Dimensionless\", \"Names\", \"Scale\" are accepted"];
@@ -173,15 +174,20 @@ DeriveDimensions[ansatz_, opts : OptionsPattern[]] := Block[{$FRGModule = "Dimen
      "action invariant under the derived rescaling (raw density, test fields, d = " <> If[dimSym === 2, "2", "2, 3"] <> ")"]];
 
    (* names of the dimensionless couplings and of the etas *)
-   names = Association[# -> Lookup[nameOverride, #, If[AllTrue[dimOf[#], # === 0 &], #, Symbol[Context[#] <> "a" <> SymbolName[#]]]] & /@
+   FRGAssert["Dimensions.names", AssociationQ[nameOverride] && AllTrue[Values[nameOverride], Head[#] === Symbol && Context[#] =!= "System`" &],
+    nameOverride, "\"Names\" -> <|coupling -> dimensionlessSymbol|>"];
+   nameConflicts = Join[cps, fields, {kk, dimSym}, First /@ Lookup[ansatz, "Functions", {}]];
+   names = Association[# -> Which[KeyExistsQ[nameOverride, #], nameOverride[#],
+       AllTrue[dimOf[#], # === 0 &], #,
+       True, freshNamedSymbol["Dimensions.names", Context[#] <> "a" <> SymbolName[#], nameConflicts]] & /@
       Select[cps, ! MemberQ[refs, #] &]];
-   etaSyms = With[{ctx = Context @@ {First[refs]}}, Symbol[ctx <> "eta" <> #] & /@ refNames];
-   aq = Symbol["Global`aq"];
+   etaSyms = With[{ctx = Context @@ {First[refs]}}, freshNamedSymbol["Dimensions.names", ctx <> "eta" <> #, nameConflicts] & /@ refNames];
    generated = Join[Cases[KeyValueMap[List, names], {c_, n_} /; c =!= n :> n], etaSyms];
-   bad = Union[Select[generated, MemberQ[Join[cps, fields, {kk, aq, dimSym}], #] || OwnValues[#] =!= {} || DownValues[#] =!= {} &],
+   bad = Union[Select[generated, MemberQ[nameConflicts, #] || Context[#] <> SymbolName[#] === "Global`aq" ||
+      OwnValues[#] =!= {} || DownValues[#] =!= {} || UpValues[#] =!= {} || SubValues[#] =!= {} &],
      Select[generated, Count[Join[Values[names], etaSyms], #] > 1 &]];
    FRGAssert["Dimensions.names", bad === {}, bad,
-    "a generated name collides with a coupling, a field, k, aq or another generated name, or has a value: rename with \"Names\" -> <|c -> newName|>"];
+    "a generated name collides with a model or transport symbol, or has a definition: rename with \"Names\" -> <|c -> newName|>"];
    AppendTo[checks, assertCheck["Dimensions.names", True, Null, "", "dimensionless names and eta symbols collision-free"]];
    With[{undeclared = Select[Complement[unknownCps, Keys[nameOverride]], AllTrue[dimOf[#], # === 0 &] &]},
     If[undeclared =!= {}, AppendTo[warns, infoCheck["INFO", "Dimensions.derivedDimensionless",

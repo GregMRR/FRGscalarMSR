@@ -11,6 +11,9 @@ Adimensional ⊃ { Equations, Dimensions }
 `EmbeddedStage[stage, "Name"]` returns the embedded stage (or `Missing`); then use that module's accessors from the
 [API reference](../reference/README.md).
 
+Use the original upstream stages with `LoadStage[..., "Expect" -> {...}]`. The loader validates them before comparing
+fingerprints. A fresh rebuild can give equivalent stages different fingerprints.
+
 | I want | Call (`eqs` = a loaded Equations stage) |
 |---|---|
 | the ansatz, its monomials | `ShowMonomials[AnsatzOf[eqs]]` |

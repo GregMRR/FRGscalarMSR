@@ -42,28 +42,28 @@ parts = JuliaParts[adim, 2];
 @quote Kernel/JuliaExport.wl toJulia atomName symTuple tupleString
 
 :::mma Expressions as text | `ToString[e, InputForm, PageWidth -> Infinity]` prints e on one line in input syntax; `StringReplace[s, {"a" -> "b", ...}]` rewrites the text; `RegularExpression["..."]` matches by a regex.
-Mathematica's input syntax is close to Julia's: `+ - * / ^` and parentheses are the same. The translation turns brackets into parentheses, renames constants (`Pi` → `pi`, through a placeholder symbol `juliaPi`, so that no other `Pi` in a name is touched), and removes every ``FRGscalarMSR`...`` context prefix with a regular expression, as `displayString` does (lesson 00).
+The printer translates complete identifiers in one pass. It uses unique placeholder symbols for constants and atom labels. A separate pass translates brackets. The source and target names stay distinct, so a coupling named `juliaPi` keeps its value.
 ```wl
 {ToString[x^2 + Sin[y], InputForm], FRGscalarMSR`Private`toJulia[aq^2 rn[aq^2] + Pi]}
 ```
 :::
 
-`StringReplace` with a list of rules makes **one pass** over the string: at each position it tries the rules in order, replaces, and moves on; the result of one rule is never seen by another. That explains a latent problem in `toJulia`: the rule `"Sqrt(" -> "sqrt("` can never match, because at that point the text still reads `Sqrt[`, and the `"[" -> "("` rule only produces the parenthesis in the output.
+`StringReplace` with a list of rules makes **one pass** over the string. The printer handles the function name and brackets in separate passes.
 
 ```wl
 {StringReplace["Sqrt[x]", {"[" -> "(", "]" -> ")", "Sqrt(" -> "sqrt("}], FRGscalarMSR`Private`toJulia[Sqrt[aq]]}
 ```
 
-A `Sqrt` in an exported expression would therefore be written `Sqrt(aq)`, which Julia does not know. It does not happen in the current models, whose exported expressions are rational in aq, but `JuliaExport.systemHeads` allows `Sqrt`, `Exp`, `Log`, `Abs`, so the check would not catch it. Two passes (brackets first, then names) would fix it.
+The exported square root is `sqrt(aq)`. The identifier check reserves `sqrt` and constants such as `pi` so arguments cannot shadow them.
 
 ## 4. Writing the file
 
-@region Kernel/JuliaExport.wl | (* one Julia definition; compact loop parts | Riffle[defs, ""]], "\n"] <> "\n", "Text"];
+@region Kernel/JuliaExport.wl | (* one Julia definition; compact loop parts | file, "could not write the Julia equations file"];
 
-The atoms are written through placeholder symbols `atomJ1Z`, `atomJ2Z`, ..., which `toJulia` prints like any symbol, and the placeholders are renamed to `atom_h_hbar_0_0` in the final string: a symbol name cannot contain the characters the Julia name needs, but a string can.
+The printer maps each temporary atom symbol to its Julia label, for example `atom_h_hbar_0_0`. It validates the labels in the same namespace as couplings and shape functions.
 
 :::mma Building text | `Riffle[list, x]` inserts x between the elements; `StringRiffle[list, sep]` joins strings; `DateString[...]` formats the date; `Export[file, string, "Text"]` writes text; `CreateDirectory` makes a folder.
-`Riffle[defs, ""]` puts an empty line between the function definitions. `Quiet[CreateDirectory[dir], CreateDirectory::eexist]` ([[Check and Quiet]]) creates the folder and silences only the "already exists" message.
+`Riffle[defs, ""]` puts an empty line between the function definitions. The exporter creates the output folder when needed and checks the write before reporting success ([[Check and Quiet]]).
 ```wl
 {Riffle[{a, b, c}, x], StringRiffle[{"a", "b"}, ", "], DateString[{"Year", "-", "Month", "-", "Day"}]}
 ```

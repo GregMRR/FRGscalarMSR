@@ -38,6 +38,12 @@ test["quartic allowed", Length[parse[swTheory, Hbar dt[H] + u4 Hbar H^3, {u4}]],
 kpzTheory = quiet[DefineTheory["Scalars" -> {h}, "Dimension" -> Dim]];
 test["KPZ table", parse[kpzTheory, hbar (dt[h] - nuk lap[h] - lamk/2 grad[h].grad[h]) - Dk hbar^2, {nuk, lamk, Dk}],
   Sort[{{1, "hbar dt[h]"}, {-nuk, "hbar lap[h]"}, {-lamk/2, "hbar grad[h].grad[h]"}, {-Dk, "hbar hbar"}}]];
+Module[{a, m, rebuilt},
+  a = quiet[DefineAnsatz[kpzTheory, "Density" -> hbar dt[h] + (grad[h].grad[hbar])^2]];
+  m = SelectFirst[a["Monomials"], #FieldCount == 4 &];
+  rebuilt = quiet[DefineAnsatz[kpzTheory, "Density" -> ToExpression[MonomialString[m]]]];
+  test["a displayed quartic monomial reparses with its original contraction pairs",
+    First[rebuilt["Monomials"]]["Factors"], m["Factors"]]];
 
 (* negative tests: each must abort through the named check *)
 bad[d_, c_ : {nk}] := DefineAnsatz[swTheory, "Density" -> d, "Couplings" -> c];

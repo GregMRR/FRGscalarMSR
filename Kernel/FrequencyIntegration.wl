@@ -1,26 +1,26 @@
 (* ::Package:: *)
 
-(* FrequencyIntegration.wl -- IntegrateFrequencies: every projected integrand is a sum of monomials w^n Delta(w)^-a Delta(-w)^-b;
-   each is integrated over the real w-axis exactly by residues (closing in the upper half plane, where the roots of Delta(w) lie),
+(* FrequencyIntegration.wl -- IntegrateFrequencies: integrate projected sums of w^n Delta(w)^-a Delta(-w)^-b.
+   Combine terms if their decay must be checked together. Use residues in the upper half plane, where the roots of Delta(w) lie,
    with a result rational in the coefficients c0, c1, c2 of Delta (no square roots). Generalises Iint/omegaIntegrate of DE4plus_fast.wl.
    Objective, assumptions and checks: docs/MODULES.md section "FrequencyIntegration". *)
 
 BeginPackage["FRGscalarMSR`", {"FRGscalarMSR`Internal`"}];
 
 IntegrateFrequencies::usage = "IntegrateFrequencies[projected] integrates every projected integrand over w. Declared monomials are \
-integrated symbolically (result in GammaAtom, DeltaCoefficient and dsR atoms); the others (Protected, DeclaredNumeric, Causality, \
-Neglected) are evaluated exactly at random rational points of all atoms. Returns the \"Integrated\" stage.";
+integrated symbolically in GammaAtom, DeltaCoefficient and dsR atoms. Required zero flows with rational coefficients are checked at coherent exact model points. \
+Neglected flows are sampled at a causal point if available. Returns the \"Integrated\" stage.";
 FrequencyIntegral::usage = "FrequencyIntegral[n, a, b, deg] = Integrate[w^n / (Delta(w)^a Delta(-w)^b), {w, -Infinity, Infinity}] with \
-Delta(w) = C0 + C1 (I w) + C2 (I w)^2 (deg = 2) or C0 + C1 (I w) (deg = 1), all roots of Delta(w) in the upper half plane; \
-rational in the coefficients FrequencyIntegralC[0..2].";
+Delta(w) = C0 + C1 (I w) + C2 (I w)^2 (deg = 2) or C0 + C1 (I w) (deg = 1), all roots of Delta(w) in the upper half plane. \
+The orders n, a and b are nonnegative integers. The result is rational in FrequencyIntegralC[0..2].";
 FrequencyIntegralC::usage = "FrequencyIntegralC[m] is the coefficient c_m of Delta in FrequencyIntegral results; FrequencyIntegralC[j, m] \
 the coefficient c_m of the Delta of pole family j in FrequencyIntegralFamilies results.";
 FrequencyIntegralFamilies::usage = "FrequencyIntegralFamilies[n, {{a1, b1, deg}, {a2, b2, deg}}] = Integrate[w^n / Prod_j (Delta_j(w)^aj \
 Delta_j(-w)^bj), {w, -Infinity, Infinity}] for two pole families Delta_j(w) = sum_m FrequencyIntegralC[j, m] (I w)^m (the propagator \
 Delta at q and at Q = p + q, external frequency 0), all roots of each Delta_j(w) in the upper half plane; rational in the coefficients \
 (LO pipeline, design/LOPIPELINE.md step 4). A family {aj, bj, deg, \"Shifted\"} stands for Delta_j(w + s_j)^aj Delta_j(-w - s_j)^bj with the \
-real shift s_j = FrequencyIntegralShift[j] (the external frequency at Q, NLO pipeline, design/NLOPIPELINE.md N1); the result is rational \
-in the coefficients and in s_j.";
+real shift s_j = FrequencyIntegralShift[j] (the external frequency at Q, NLO pipeline, design/NLOPIPELINE.md N1). The orders n, aj and bj \
+are nonnegative integers. The result is rational in the coefficients and in s_j.";
 FrequencyIntegralShift::usage = "FrequencyIntegralShift[j] is the real frequency shift s_j of a \"Shifted\" pole family j in \
 FrequencyIntegralFamilies results: the family's factors are Delta_j(w + s_j) and Delta_j(-w - s_j) (design/NLOPIPELINE.md N1).";
 ShowFlow::usage = "ShowFlow[integrated, {a, b}, {m, n}] prints the integrated flow of a monomial (symbolic, or its sampled values).";
@@ -32,6 +32,8 @@ cc[m_] := FrequencyIntegralC[m];
 (* residues at the roots z1, z2 of Delta(w) (upper half plane); z1,2 = I alpha +- beta, the result is even in beta *)
 FrequencyIntegral[n_Integer, a_Integer, b_Integer, deg_Integer] := FrequencyIntegral[n, a, b, deg] = Block[{$FRGModule = "FrequencyIntegration"},
    Module[{w, z1, z2, z, f1, f2, r, al, be, x, num, den},
+    FRGAssert["FrequencyIntegration.orders", Min[n, a, b] >= 0, {n, a, b}, "frequency and pole orders must be nonnegative"];
+    FRGAssert["FrequencyIntegration.degree", MemberQ[{1, 2}, deg], deg, "deg Delta must be 1 or 2"];
     FRGAssert["FrequencyIntegration.convergence", n - deg (a + b) <= -2, {n, a, b, deg},
      "divergent frequency integral: the integrand does not decay faster than 1/w^2"];
     Which[
@@ -51,8 +53,7 @@ FrequencyIntegral[n_Integer, a_Integer, b_Integer, deg_Integer] := FrequencyInte
        "internal: the residue sum is not symmetric in the two roots"];
       r = Together[((num /. be -> Sqrt[x]) /(den /. be -> Sqrt[x])) /. {x -> (4 cc[0] cc[2] - cc[1]^2)/(4 cc[2]^2), al -> cc[1]/(2 cc[2])}];
       FRGAssert["FrequencyIntegration.rational", FreeQ[r, be | x | al | Power[_, _Rational]], r, "internal: square roots survived"];
-      r,
-     True, FRGAssert["FrequencyIntegration.degree", False, deg, "deg Delta must be 1 or 2"]]]];
+      r]]];
 
 (* ---------- two pole families (LO): Delta(w, q^2) and Delta(w, Q^2), external frequency 0 ---------- *)
 
@@ -83,6 +84,8 @@ loFamilyShift[fam_, j_] := If[Length[fam] == 4, FrequencyIntegralShift[j], 0];
 FrequencyIntegralFamilies[n_Integer, fams : {({_Integer, _Integer, _Integer} | {_Integer, _Integer, _Integer, "Shifted"}) ..}] :=
   FrequencyIntegralFamilies[n, fams] = Block[{$FRGModule = "FrequencyIntegration"},
    Module[{w, roots, leads, shifts, f, r = 0, nf = Length[fams]},
+    FRGAssert["FrequencyIntegration.orders", n >= 0 && Min[fams[[All, 1 ;; 2]]] >= 0, {n, fams},
+     "frequency and pole orders must be nonnegative"];
     FRGAssert["FrequencyIntegration.convergence", n - Total[(#[[1]] + #[[2]]) #[[3]] & /@ fams] <= -2, {n, fams},
      "divergent frequency integral: the integrand does not decay faster than 1/w^2"];
     FRGAssert["FrequencyIntegration.degree", AllTrue[fams[[All, 3]], MemberQ[{1, 2}, #] &], fams, "deg Delta must be 1 or 2 per pole family"];
@@ -148,8 +151,8 @@ loIntegrate[e_, w_, {s1_, s2_}, deg_, nu_, part_] := Module[{exy, res, cv, terms
     "leftover w, Delta, shift or radicals"];
    res];
 
-(* dispatch on monomials w^n X^a Y^b, X = 1/Delta(w), Y = 1/Delta(-w): no table, nothing skipped *)
-integrate[e_, w_, deg_, cvals_] := Module[{exy, res},
+(* Dispatch individual monomials when possible. A sum can decay faster than its terms. *)
+deFrequencyTerms[e_, w_, deg_, cvals_, resolve_] := Module[{exy, terms, a, b, delta, numerator, bound, high},
    (* one momentum only: a loop with Delta(w, q^2) and Delta(w, Q^2) needs the two-family residues (review E4 of design/LOPIPELINE.md) *)
    With[{moms = Union[Cases[e, \[CapitalDelta][w | -w, s_] :> s, {0, Infinity}]]},
     FRGAssert["FrequencyIntegration.singleMomentum", Length[moms] <= 1, moms,
@@ -157,52 +160,103 @@ integrate[e_, w_, deg_, cvals_] := Module[{exy, res},
    exy = e /. {\[CapitalDelta][w, _] -> 1/xX, \[CapitalDelta][-w, _] -> 1/yY};
    FRGAssert["FrequencyIntegration.ready", FreeQ[exy, \[CapitalDelta] | Derivative[__][\[CapitalDelta]]], Cases[exy, _\[CapitalDelta], Infinity],
     "integrand not ready: Delta with another argument"];
-   res = Total[#[[2]] (FrequencyIntegral[#[[1, 1]], #[[1, 2]], #[[1, 3]], deg] /. cvals) & /@ CoefficientRules[exy, {w, xX, yY}]];
+   terms = DeleteCases[CoefficientRules[exy, {w, xX, yY}], HoldPattern[Rule[_, 0]]];
+   If[AllTrue[First /@ terms, First[#] - deg Total[Rest[#]] <= -2 &], Return[terms]];
+
+   {a, b} = Max /@ Transpose[Rest[First[#]] & /@ terms];
+   delta = Table[cc[m] (I w)^m, {m, 0, deg}];
+   numerator = Total[Function[term, With[{powers = term[[1]]},
+        term[[2]] w^powers[[1]] (Total[delta])^(a - powers[[2]]) (Total[delta /. w -> -w])^(b - powers[[3]])]] /@ terms];
+   terms = CoefficientRules[Expand[numerator], {w}];
+   bound = deg (a + b) - 2;
+   (* Resolve only the coefficients that must cancel to pass the decay bound. *)
+   high = Select[terms, #[[1, 1]] > bound &];
+   FRGAssert["FrequencyIntegration.convergence", AllTrue[high, Together[resolve[Last[#] /. cvals]] === 0 &], high,
+    "the combined frequency integrand does not decay at least as fast as 1/w^2"];
+   ({#[[1, 1]], a, b} -> (Last[#] /. cvals)) & /@ Select[terms, #[[1, 1]] <= bound &]];
+
+deResidueSum[terms_, deg_, cvals_] :=
+   Total[#[[2]] (FrequencyIntegral[#[[1, 1]], #[[1, 2]], #[[1, 3]], deg] /. cvals) & /@ terms];
+
+integrate[e_, w_, deg_, cvals_, resolve_ : Identity] := Module[{res},
+   res = deResidueSum[deFrequencyTerms[e, w, deg, cvals, resolve], deg, cvals];
    FRGAssert["FrequencyIntegration.complete", FreeQ[res, w | xX | yY | \[CapitalDelta] | Power[_, _Rational]], res, "leftover w, Delta or radicals"];
    res];
 
-(* random rational point of every atom, Delta coefficients consistent with the atoms, w and Delta kept *)
-samplePoint[e_, prop_, w_, seed_] := Module[{e1, syms, atoms, pt, memo},
-   e1 = e /. Join[{}, {DeltaCoefficient[m_][s_] :> prop["DeltaCoefficients"][s][[m + 1]],
-       Derivative[k_][DeltaCoefficient[m_]][s_] :> (D[prop["DeltaCoefficients"][xs][[m + 1]], {xs, k}] /. xs -> s)}] /. \[CapitalDelta] -> dd;
-   syms = DeleteCases[Union[Cases[e1, x_Symbol /; Context[x] =!= "System`", {0, Infinity}, Heads -> False], {LoopMomentumSquared}], w];
-   pt = RandomRationalPoint[syms, seed];
-   SeedRandom[seed + 104729];
-   memo[x_] := memo[x] = RandomInteger[{2, 60}]/RandomInteger[{61, 97}];
-   e1 = e1 /. pt /. x : (Derivative[__][GammaAtom[__]][_] | GammaAtom[__][_] | dsR[__] | dsCoupling[_]) :> memo[x];
-   {e1 /. dd -> \[CapitalDelta], pt, memo}];
+deModelCoefficients[e_, prop_, regulator_] := Module[{svar},
+   e /. {DeltaCoefficient[m_][s_] :> prop["DeltaCoefficients"][s][[m + 1]],
+      Derivative[j_][DeltaCoefficient[m_]][s_] :> (D[prop["DeltaCoefficients"][svar][[m + 1]], {svar, j}] /. svar -> s)} /.
+    AtomRules[prop] /. DsRRules[regulator, LoopMomentumSquared]];
 
-sampleValue[e_, prop_, w_, deg_, seed_] := Module[{e1, pt, memo, s, cv},
-   {e1, pt, memo} = samplePoint[e, prop, w, seed];
-   s = LoopMomentumSquared /. pt;
-   cv = Thread[cc /@ Range[0, 2] -> (prop["DeltaCoefficients"][s] /. x : (GammaAtom[__][_]) :> memo[x])];
-   {integrate[e1, w, deg, cv], validPointQ[prop, s, cv]}];
+(* All shapes in a DE projection are evaluated at the same q^2/k^2. The derivatives
+   of each shape at that argument can vary independently and must agree wherever reused. *)
+deShapeJets[e_, shapes_, y_] := e /. {
+   Derivative[j_Integer][f_Symbol /; MemberQ[shapes, f]][y] :> deShapeJet[f, j],
+   (f_Symbol /; MemberQ[shapes, f])[y] :> deShapeJet[f, 0]};
+
+deExactFiniteQ[x_] := NumericQ[x] && Precision[x] === Infinity && FreeQ[x, Indeterminate | DirectedInfinity[_] | ComplexInfinity];
+
+deRationalInQ[expressions_, variables_] := With[{sampled = Alternatives @@ variables},
+   Module[{rational},
+    rational[x_] := Which[
+      MatchQ[x, sampled] || FreeQ[x, sampled], True,
+      Head[x] === Plus || Head[x] === Times, AllTrue[List @@ x, rational],
+      MatchQ[x, Power[_, _Integer]], rational[First[x]],
+      True, False];
+    AllTrue[Flatten[expressions], rational]]];
 
 (* the point is physical: q^2 > 0 and every root of Delta(w) in the upper half plane (Propagator validity conditions) *)
 validPointQ[prop_, s_, cv_] := TrueQ[s > 0] && TrueQ[And @@ (prop["ValidityConditions"][s] /. DeltaCoefficient[m_][_] :> (cc[m] /. cv))];
 
-(* a sample at a valid point, for values that are reported as sizes (Neglected); zero tests do not need valid points *)
-validSample[e_, prop_, w_, deg_, seed_] := Module[{r},
-   Do[r = sampleValue[e, prop, w, deg, seed + 1009 j]; If[r[[2]], Return[r[[1]], Module]], {j, 0, 199}];
-   FRGAssert["FrequencyIntegration.validPoint", False, e, "no random point satisfies the validity conditions in 200 tries: check the signs of the ansatz"]];
+(* Required zero tests sample the rational residue expression away from singularities.
+   Only a diagnostic magnitude requires the sampled poles to be causal. *)
+deSampleValues[terms_, prop_, regulator_, dim_, cvals_, resolve_, causal_] := BlockRandom[
+  Module[{deg = prop["DeltaDegree"], expressions, variables, positive, couplings, usedPoints = {}, samples = {},
+    point, values, cv, value, count = If[causal, 1, 3], draw},
+   expressions = deShapeJets[resolve[{Last /@ terms, Last /@ cvals}], regulator["Shapes"], LoopMomentumSquared/regulator["Scale"]^2];
+   couplings = regulator["Couplings"];
+   variables = Union[couplings, dsCoupling /@ couplings, Cases[expressions, _deShapeJet, {0, Infinity}]];
+   positive = Join[{LoopMomentumSquared, regulator["Scale"]}, If[IntegerQ[dim], {}, {dim}]];
+   If[! causal, FRGAssert["FrequencyIntegration.nonRationalClosure", deRationalInQ[expressions, Join[positive, variables]],
+     First /@ terms, "a required zero test needs rational dependence on the sampled model values"]];
+   draw[n_] := RandomInteger[{2, 60}, n]/RandomInteger[{61, 97}, n];
+   SeedRandom[104730];
+   Do[
+    point = Join[Thread[positive -> draw[Length[positive]]],
+      Thread[variables -> RandomChoice[{-1, 1}, Length[variables]] draw[Length[variables]]]];
+    If[MemberQ[usedPoints, point], Continue[]];
+    values = Quiet[expressions /. point, {Power::infy, Infinity::indet}];
+    If[! AllTrue[Flatten[values], deExactFiniteQ] || ! AllTrue[Take[values[[2]], deg + 1], TrueQ[# != 0] &], Continue[]];
+    cv = Thread[cc /@ Range[0, 2] -> values[[2]]];
+    If[causal && ! validPointQ[prop, LoopMomentumSquared /. point, cv], Continue[]];
+    value = Quiet[Together[deResidueSum[Thread[(First /@ terms) -> values[[1]]], deg, cv]], {Power::infy, Infinity::indet}];
+    If[! deExactFiniteQ[value], Continue[]];
+    AppendTo[usedPoints, point];
+    AppendTo[samples, value];
+    If[Length[samples] == count, Break[]], {200}];
+   If[! causal, FRGAssert["FrequencyIntegration.inconclusiveSamples", Length[samples] == count,
+     First /@ terms, "could not find three distinct nonsingular model points for the closure check"]];
+   samples]];
 
 IntegrateFrequencies[projected_] := Block[{$FRGModule = "FrequencyIntegration"},
-  Module[{t0 = AbsoluteTime[], prop, w, deg, res, checks = {}, warns = {}, stage, symbolicC, nI},
+  Module[{t0 = AbsoluteTime[], prop, regulator, dim, resolve, w, deg, res, checks = {}, warns = {}, stage, symbolicC, nI},
    validateStage[projected, "Projection"];
    prop = projected["Loops"]["Propagator"]; w = projected["LoopFrequency"]; deg = prop["DeltaDegree"];
+   regulator = projected["Loops"]["Regulator"]; dim = projected["Symmetries"]["Dimension"];
+   resolve[e_] := deModelCoefficients[e, prop, regulator];
    symbolicC = Thread[cc /@ Range[0, 2] -> (DeltaCoefficient[#][LoopMomentumSquared] & /@ Range[0, 2])];
-   res = Function[r, Module[{t1 = AbsoluteTime[], out},
+   res = Function[r, Module[{t1 = AbsoluteTime[], out, samples, causal = r["Class"] === "Neglected"},
         out = If[r["Class"] === "Declared",
-          <|"Value" -> integrate[r["Integrand"], w, deg, symbolicC]|>,
-          If[r["Class"] === "Neglected",
-           <|"Samples" -> {validSample[r["Integrand"], prop, w, deg, 1]}, "SampleValid" -> True|>,
-           <|"Samples" -> Table[First[sampleValue[r["Integrand"], prop, w, deg, sd]], {sd, {1, 2, 3}}]|>]];
+          <|"Value" -> integrate[r["Integrand"], w, deg, symbolicC, resolve]|>,
+          samples = If[! causal && r["Integrand"] === 0, {0, 0, 0},
+            deSampleValues[deFrequencyTerms[r["Integrand"], w, deg, symbolicC, resolve], prop, regulator, dim, symbolicC, resolve, causal]];
+          If[causal, <|"Samples" -> samples, "SampleValid" -> (samples =!= {})|>, <|"Samples" -> samples|>]];
         Join[KeyDrop[r, "Integrand"], out, <|"Seconds" -> AbsoluteTime[] - t1|>]]] /@ projected["Integrands"];
    nI = Length[Select[DownValues[FrequencyIntegral], FreeQ[#, Pattern] &]];
    AppendTo[checks, assertCheck["FrequencyIntegration.allIntegrated", True, Null, "",
      ToString[Count[res, KeyValuePattern["Class" -> "Declared"]]] <> " symbolic, " <> ToString[Count[res, _?(KeyExistsQ[#, "Samples"] &)]] <>
       " sampled; no leftover w, Delta or radicals; " <> ToString[nI] <> " distinct residue integrals"]];
-   AppendTo[warns, infoCheck["INFO", "FrequencyIntegration.samples", "zero tests use 3 arbitrary random points; Neglected values use one point where q^2 > 0 and the validity conditions hold"]];
+   AppendTo[warns, infoCheck["INFO", "FrequencyIntegration.samples", "required zeros are literal or checked at three consistent model points. Neglected magnitudes use a causal point when available"]];
    AppendTo[warns, infoCheck["ASSUMPTION", "FrequencyIntegration.poles", "all roots of Delta(w) in the upper half plane (Propagator validity conditions)"]];
    stage = stampStage[<|"Stage" -> "Integrated", "Pipeline" -> "DerivativeExpansion", "Upstream" -> {projected["Fingerprint"]},
       "Projection" -> projected, "Flows" -> res, "Checks" -> checks, "Warnings" -> warns, "Timing" -> AbsoluteTime[] - t0|>];
@@ -212,7 +266,9 @@ IntegrateFrequencies[projected_] := Block[{$FRGModule = "FrequencyIntegration"},
 ShowFlow[it_Association, {a_, b_}, {m_, n_}] := Module[{r = SelectFirst[it["Flows"], #Pair === {a, b} && #Frequency == m && #Momentum == n &]},
    If[MissingQ[r], Print["no such monomial"],
     Print["d_s of (I nu)^", m, " (p^2)^", n, " in Gamma2[", a, ", ", b, "] (", r["Class"], "): ",
-     If[KeyExistsQ[r, "Value"], displayString[r["Value"]], "samples " <> inputForm[r["Samples"]]]]]];
+     Which[KeyExistsQ[r, "Value"], displayString[r["Value"]],
+       Lookup[r, "SampleValid", True] === False, "causal sample unavailable",
+       True, "samples " <> inputForm[r["Samples"]]]]]];
 
 End[];
 EndPackage[];

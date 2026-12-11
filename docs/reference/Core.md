@@ -29,7 +29,7 @@ assertions, exact zero tests, stage bookkeeping, summary cards, scal. Objective,
 
 ### `RandomRationalPoint`
 
-`RandomRationalPoint[syms, seed]` gives rules sym -> random rational in (0, 1), reproducible from seed.
+`RandomRationalPoint[syms, seed]` gives rules sym -> random rational in (0, 1), reproducible from seed, with a local random state.
 
 ### `PrintCard`
 
@@ -70,6 +70,10 @@ reservedNames: symbol names the user may not use for fields or couplings.
 ### `assertFreshSymbols`
 
 `assertFreshSymbols[check, syms, what]` asserts that user symbols are usable as fields / couplings.
+
+### `freshNamedSymbol`
+
+`freshNamedSymbol[check, qualifiedName, conflicting]` checks a symbol's definitions before evaluation and returns it if distinct from conflicting symbols.
 
 ### `inputForm`
 

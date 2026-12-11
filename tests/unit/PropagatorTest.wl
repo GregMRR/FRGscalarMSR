@@ -31,5 +31,16 @@ expectFail["degree-3 Delta aborts", BuildPropagator[quiet[BuildVertices[deg3]], 
 deg0 = quiet[DefineAnsatz[pTheory, "Density" -> hbar (-nuk lap[h]) - Dk hbar^2, "Couplings" -> {nuk, Dk}]];
 expectFail["Delta without w aborts", BuildPropagator[quiet[BuildVertices[deg0]], quiet[DefineRegulator[deg0, {hbar, h} -> nuk q^2 rn[q^2/k^2], "Shapes" -> {rn}]]],
   "Propagator.deltaDegree"];
+Module[{a = quiet[DefineAnsatz[twoTheory,
+     "Density" -> Hbar (zRank dt[H] + zRank dt[Psi] + H) + Psibar (zRank dt[H] + zRank dt[Psi] + Psi), "Couplings" -> {zRank}]], v, r},
+  v = quiet[BuildVertices[a]];
+  r = quiet[DefineRegulator[a, {Hbar, Hbar} -> -rn[q^2/k^2], "Shapes" -> {rn}]];
+  test["the explicit mixed determinant for the rank-one kinetic matrix is linear",
+    Expand[Det[Gamma2Matrix[v, ω, q][[{1, 3}, {2, 4}]]]], 1 + 2 I zRank ω];
+  expectFail["a determinant degree that changes under abstraction aborts", BuildPropagator[v, r], "Propagator.deltaDegreeMatch"]];
+Module[{a = quiet[DefineAnsatz[pTheory, "Density" -> hbar (dt[h] + h) + I hbar^2]], v, r},
+  v = quiet[BuildVertices[a]];
+  r = quiet[DefineRegulator[a, {hbar, h} -> rn[q^2/k^2], "Shapes" -> {rn}]];
+  expectFail["a pure imaginary numerical coefficient cannot bypass the real coefficient check", BuildPropagator[v, r], "Propagator.atomsReal"]];
 expectFail["regulator from another ansatz", BuildPropagator[quiet[BuildVertices[deg0]], pReg], "Propagator.sameAnsatz"];
 expectFail["arguments swapped", BuildPropagator[pReg, quiet[BuildVertices[pAnsatz]]], "Stage.input"];

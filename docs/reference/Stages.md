@@ -13,7 +13,7 @@ SaveStage / LoadStage: any stage to a .wdx file and back, with its fingerprint c
 
 ### `LoadStage`
 
-`LoadStage[file, "Expect" -> {stage1, ...}]` reads a stage saved by SaveStage, checks its fingerprint and that it was built from every stage listed in "Expect" (e.g. the current theory, ansatz, regulator and symmetries); a mismatch aborts.
+`LoadStage[file, "Expect" -> {stage1, ...}]` reads a stage saved by SaveStage, checks its fingerprint and that it was built from every valid stage listed in "Expect" (e.g. the current theory, ansatz, regulator and symmetries); a mismatch aborts. Use the original upstream stages with Expect. Rebuilding equivalent stages can change their fingerprints.
 
 ### `StageFingerprints`
 

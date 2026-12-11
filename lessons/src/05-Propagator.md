@@ -42,7 +42,7 @@ The explicit entries contain couplings and shape functions; G built from them wo
 
 ## 2. From Γ2 + R to atoms
 
-@region Kernel/Propagator.wl | BuildPropagator[vertices_, regulator_] | ToString[Length[atoms]] <> " real entry atoms"]];
+@region Kernel/Propagator.wl | BuildPropagator[vertices_, regulator_] | atoms = Keys[atomVals];
 
 `Propagator.sameAnsatz` compares the `"Upstream"` fingerprints of the two inputs ([[Hash]]): both must point to the same Ansatz stage.
 
@@ -99,7 +99,7 @@ A generic symbolic `Inverse` of a 4×4 matrix of polynomials works, but produces
 
 @region Kernel/Propagator.wl | (* validity: roots of Delta | " at every loop momentum q (not checked
 
-With u = iω, a root of Δ in the upper half ω-plane is a root u with negative real part. For degree 1, Δ = c0 + c1 u has its root at u = −c0/c1, so the condition is c0/c1 > 0; for degree 2 it is c1/c2 > 0 and c0/c2 > 0. The conditions are expressions like `DeltaCoefficient[0][s]/DeltaCoefficient[1][s] > 0`, which stay unevaluated as long as their atoms have no values: they are data ([[If and TrueQ]] explained why such an inequality cannot be decided).
+The constructor checks that the explicit determinant and its atomized form have the same frequency degree. With u = iω, a root of Δ in the upper half ω-plane is a root u with negative real part. For degree 1, Δ = c0 + c1 u has its root at u = −c0/c1, so the condition is c0/c1 > 0; for degree 2 it is c1/c2 > 0 and c0/c2 > 0. The conditions stay symbolic when their atoms have no values ([[If and TrueQ]]).
 
 ```wl
 ValidityConditions[propagator][s]

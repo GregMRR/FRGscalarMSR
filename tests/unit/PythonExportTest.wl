@@ -33,6 +33,11 @@ test["printer: powers, rationals, sqrt", FRGscalarMSR`Private`py[x^2 + 3/2 y^-1 
 
 pythonRoundTrip["KPZ LO", kpzloAdim, "KPZ", alamk^2];
 
+Module[{blocked = CreateTemporary[]},
+   expectFail["Python export cannot write beneath a regular file", ExportPython[kpzloAdim, "G" -> alamk^2, "Model" -> "KPZ",
+      "File" -> FileNameJoin[{blocked, "KPZ_LO.py"}]], "PythonExport.write"];
+   DeleteFile[blocked]];
+
 (* the checks, each on a stage that breaks it *)
 pyForge[changes_] := FRGscalarMSR`Internal`stampStage[KeyDrop[Join[kpzloAdim, changes], "Fingerprint"]];
 pyOut = FileNameJoin[{pyDir, "bad.py"}];

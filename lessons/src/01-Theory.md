@@ -69,7 +69,7 @@ showFailure[DefineTheory["Scalars" -> {u1, u2, u3}, "Dimension" -> Dim]]
 
 ### The symbols must be fresh
 
-`assertFreshSymbols` (lesson 00, section 6) runs on the scalars, then on the generated response fields, then on the dimension symbol. Note what happens with a symbol that has a value:
+`assertFreshSymbols` (lesson 00, section 6) runs on the scalars, the generated response fields and the dimension symbol. The generated names also get a held check before evaluation. Note what happens with a scalar that has a value:
 
 ```wl
 uu = 1;
@@ -85,7 +85,7 @@ The offending expression is `{1}`, not `{uu}`: Mathematica evaluated the argumen
 ### Making the response fields
 
 :::mma Symbol and SymbolName | `Symbol["name"]` returns the symbol with that name, creating it if needed; `SymbolName[s]` and `Context[s]` give its short name and its context.
-`Symbol[Context[#] <> SymbolName[#] <> "bar"] & /@ phis` turns `{h}` into `{hbar}`. Passing the full name `` "Global`hbar" `` puts the new symbol in the same context as `h`, whatever `$Context` is when the library runs. `Context` has the attribute `HoldFirst` ([[Hold attributes]]): it looks at the expression as written. `Context[#] &` works because the pure function puts `h` itself in place of `#` before `Context` runs; on a computed expression, write `Context @@ {expr}` (AGENTS.md, Gotchas).
+The library appends `"bar"` to each qualified scalar name. It checks the response name in held form before evaluating it. The check rejects an existing definition or a collision with a scalar. Passing a full name such as `` "Global`hbar" `` puts the new symbol in the same context as `h`. `Context` has the attribute `HoldFirst` ([[Hold attributes]]): it looks at the expression as written. On a computed expression, write `Context @@ {expr}`.
 ```wl
 {Attributes[Context], Context @@ {First[{h}]}, Quiet[Check[Context[First[{h}]], "error: Context saw First[{h}], not h"]]}
 ```
@@ -189,7 +189,7 @@ showFailure[DefineTheory["Scalars" -> {Phi}, "Dimension" -> Dim]]
 ```wl
 Clear[Phibar]
 ```
-`Theory.responseFields.symbols`, with offending value `{0}`: the generated name is checked like a user symbol. `Symbol["...Phibar"]` returns the existing symbol `Phibar`, which then evaluates to its value 0, exactly as `uu` did in section 2.
+`Theory.responseFields.fresh` reports the fully qualified name. The library checks for definitions before evaluating `Phibar`.
 :::
 
 :::exercise Read the stage

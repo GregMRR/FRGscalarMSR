@@ -20,6 +20,13 @@ test["ExactlyZeroQ sees DeltaCoefficient''", ExactlyZeroQ[Derivative[2][DeltaCoe
 test["ExactlyZeroQ GammaAtom' and GammaAtom independent", ExactlyZeroQ[Derivative[1][GammaAtom[hb, h, 0]][QQ] - GammaAtom[hb, h, 0][QQ]], False];
 test["ExactlyZeroQ chain rule through an atom", ExactlyZeroQ[D[GammaAtom[a, b, 0][x^2], x] - 2 x Derivative[1][GammaAtom[a, b, 0]][x^2]], True];
 expectFail["ExactlyZeroQ refuses a non-numeric leftover", ExactlyZeroQ["text"], "ExactlyZeroQ.numeric"];
+test["symbolic checks preserve the caller's random sequence",
+  BlockRandom[SeedRandom[123]; RandomRationalPoint[{a, b}, 1]; ExactlyZeroQ[a - b]; RandomInteger[10^8]],
+  BlockRandom[SeedRandom[123]; RandomInteger[10^8]]];
+expectFail["fixed names reject a value before evaluation",
+  Block[{heldAlias = a}, FRGscalarMSR`Internal`freshNamedSymbol["Core.heldName", "Global`heldAlias"]], "Core.heldName"];
+expectFail["fixed names reject a conflicting symbol",
+  FRGscalarMSR`Internal`freshNamedSymbol["Core.heldName", "Global`heldAlias", {heldAlias}], "Core.heldName"];
 
 test["scal Orderless", scal[b, a] === scal[a, b], True];
 test["scal linear over sums", scal[a + b, c], scal[a, c] + scal[b, c]];

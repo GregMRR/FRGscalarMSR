@@ -129,13 +129,13 @@ The first derivation (sections 3–4) is fast and produces the structured form t
 
 ## 8. The other checks
 
-@region Kernel/Vertices.wl | stage = <|"Fields" -> fields | checks = Join[checks
+@region Kernel/Vertices.wl | stage = <|"Fields" -> fields | If[conv["Status"] === "PASS"
 
 `Gamma2Matrix` is first called on a provisional association that has only the keys it needs (`"Fields"`, `"VertexTable"`): the accessors are plain functions of associations ([[Association]]), not tied to a finished stage.
 
 The three "(implementation check)" lines are near-tautological: by construction they cannot fail unless the code above is broken (review E11). They are labelled as such so that the card does not pretend to test more than it does. `PolynomialQ[e, {w, ss}]` tests whether e is a polynomial in those variables; `ConstantArray[0, dims]` is a zero matrix of the given dimensions.
 
-The last check is physical. The free response function G_{φ̄φ}(ω) = 1/Γ2_{φφ̄}(ω) must have its pole in the upper half ω-plane (causality, with the Fourier sign of `docs/CONVENTIONS.md`).
+For a scalar, the free response G_{φ̄φ}(ω) = 1/Γ2_{φφ̄}(ω) must have its pole in the upper half ω-plane. For coupled fields, the card reports the poles of the whole unregulated mixed block at one sample.
 
 :::mma Solve | `Solve[eqn, x]` gives the solutions as lists of rules `{{x -> s1}, ...}`; `x /. Solve[...]` extracts the values.
 The couplings get random positive rationals (`RandomRationalPoint`, lesson 00), q² is set to 1/2, and `Solve` finds the poles exactly. `Exponent[e, w]` is the degree of e in w; `Im` takes the imaginary part. The result is checked with [[Which]]: no pole (WARN), a pole below the real axis (FAIL), a pole on the axis (WARN, no damping), otherwise PASS.
@@ -149,7 +149,7 @@ showFailure[BuildVertices[badAnsatz]]
 ```
 
 :::why A physical convention check
-A sign error in the Fourier convention gives the time-mirrored theory: every formula is consistent, every algebraic check passes, and the flow equations are wrong. Only a physical requirement can catch it: the response function must be retarded. The check costs one `Solve` per scalar and is the first place in the pipeline where a convention is tested against physics rather than against itself (review E1).
+A sign error in the Fourier convention gives the time-mirrored theory. Testing the free response against causality catches the scalar error. The coupled diagnostic uses the determinant of the mixed block. The regulated causal conditions are set by `BuildPropagator`.
 :::
 
 ## 9. Display

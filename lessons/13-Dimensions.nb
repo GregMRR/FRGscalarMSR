@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     45393,       1158]
-NotebookOptionsPosition[     38732,       1073]
-NotebookOutlinePosition[     39069,       1088]
-CellTagsIndexPosition[     39026,       1085]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 13 - Dimensions", "Title",ExpressionUUID->"9773e533-35dd-4182-ad43-8be58cf997da"],
@@ -362,47 +351,35 @@ Cell["dims[\"Equations\"][[1]]", "Input",ExpressionUUID->"7490e343-6034-4fc2-8f4
 
 Cell["3. Solving the system", "Section",ExpressionUUID->"033352d8-f072-4514-be5b-7e8c752d4b8f"],
 
-Cell["\<\
-(* Kernel/Dimensions.wl:127-150 *)
-   basis = Prepend[refs, kk]; nb = Length[basis];
-   eqs = monomialEquations[mons, cps, fields];
-   unknownCps = Complement[cps, refs, dl];
-   cols = Join[{1}, 1 + Range[Length[fields]], 1 + Length[fields] + \
-Flatten[Position[cps, #] & /@ unknownCps]];
-   colNames = Join[{\"time\"}, fields, unknownCps];
-   nUnk = Length[cols];
-
-   (* freedoms: the homogeneous system with the references as unknowns too; \
-its solutions are the changes of units that leave
-      Gamma invariant besides k; there must be exactly N+1 of them, fixed by \
-the references *)
-   mFull = equationRow[#, Join[cols, 1 + Length[fields] + \
-Flatten[Position[cps, #] & /@ refs]], cps, fields] & /@ eqs;
-   nsFull = NullSpace[mFull];
-   mU = equationRow[#, cols, cps, fields] & /@ eqs;
-   If[Length[nsFull] =!= nS + 1,
-    (* with the references fixed, the unknowns that still move in the null \
-space are undetermined *)
-    undet = If[Length[nsFull] > nS + 1, Pick[colNames, Map[AnyTrue[#, # =!= 0 \
-&] &, Transpose[Join[NullSpace[mU], {ConstantArray[0, nUnk]}]]], True], {}];
-    FRGAssert[\"Dimensions.freedoms\", False, <|\"freedoms\" -> \
-Length[nsFull], \"expected\" -> nS + 1, \"undetermined\" -> undet|>,
-     If[Length[nsFull] > nS + 1,
-      \"the ansatz leaves more than N+1 units free: declare the amplitudes in \
-\\\"Dimensionless\\\" (e.g. Ak in nk Ak), or check the undetermined ones\",
-      \"the ansatz fixes more units than expected: is each phibar dt[phi] \
-written with coefficient 1? Is a \\\"Dimensionless\\\" coupling really \
-dimensionless?\"]]];
-   AppendTo[checks, assertCheck[\"Dimensions.freedoms\", True, Null, \"\", \
-ToString[nS + 1] <> \" free units besides k (Gamma dimensionless fixes the \
-rest)\"]];
-   refRows = nsFull[[All, nUnk + Range[nS + 1]]];
-   AppendTo[checks, assertCheck[\"Dimensions.referencesIndependent\", \
-MatrixRank[refRows] == nS + 1, refs,
-     \"the references are not independent: their dimensions are related by \
-the ansatz, choose another set (e.g. one per field pair and one for time)\",
-     \"references independent\"]];\
-\>", "Program",ExpressionUUID->"1cdf2856-2a8b-49ff-9cb3-aee253c9dfca"],
+Cell["(* Kernel/Dimensions.wl:128-151 *)\n   basis = \
+Prepend[refs, kk]; nb = Length[basis];\n   eqs = monomialEquations[mons, cps, \
+fields];\n   unknownCps = Complement[cps, refs, dl];\n   cols = Join[{1}, 1 + \
+Range[Length[fields]], 1 + Length[fields] + Flatten[Position[cps, #] & /@ \
+unknownCps]];\n   colNames = Join[{\"time\"}, fields, unknownCps];\n   nUnk = \
+Length[cols];\n\n   (* freedoms: the homogeneous system with the references \
+as unknowns too; its solutions are the changes of units that leave\n      \
+Gamma invariant besides k; there must be exactly N+1 of them, fixed by the \
+references *)\n   mFull = equationRow[#, Join[cols, 1 + Length[fields] + \
+Flatten[Position[cps, #] & /@ refs]], cps, fields] & /@ eqs;\n   nsFull = \
+NullSpace[mFull];\n   mU = equationRow[#, cols, cps, fields] & /@ eqs;\n   \
+If[Length[nsFull] =!= nS + 1,\n    (* with the references fixed, the unknowns \
+that still move in the null space are undetermined *)\n    undet = \
+If[Length[nsFull] > nS + 1, Pick[colNames, Map[AnyTrue[#, # =!= 0 &] &, \
+Transpose[Join[NullSpace[mU], {ConstantArray[0, nUnk]}]]], True], {}];\n    \
+FRGAssert[\"Dimensions.freedoms\", False, <|\"freedoms\" -> Length[nsFull], \
+\"expected\" -> nS + 1, \"undetermined\" -> undet|>,\n     If[Length[nsFull] \
+> nS + 1,\n      \"the ansatz leaves more than N+1 units free: declare the \
+amplitudes in \\\"Dimensionless\\\" (e.g. Ak in nk Ak), or check the \
+undetermined ones\",\n      \"the ansatz fixes more units than expected: is \
+each phibar dt[phi] written with coefficient 1? Is a \\\"Dimensionless\\\" \
+coupling really dimensionless?\"]]];\n   AppendTo[checks, \
+assertCheck[\"Dimensions.freedoms\", True, Null, \"\", ToString[nS + 1] <> \" \
+free units besides k (Gamma dimensionless fixes the rest)\"]];\n   refRows = \
+nsFull[[All, nUnk + Range[nS + 1]]];\n   AppendTo[checks, \
+assertCheck[\"Dimensions.referencesIndependent\", MatrixRank[refRows] == nS + \
+1, refs,\n     \"the references are not independent: their dimensions are \
+related by the ansatz, choose another set (e.g. one per field pair and one \
+for time)\",\n     \"references independent\"]];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Linear algebra",
@@ -479,28 +456,22 @@ Cell[TextData[{
  "."
 }], "Text",ExpressionUUID->"f9f526ee-9ad3-4a90-900d-7e8a4a35ded7"],
 
-Cell["\<\
-(* Kernel/Dimensions.wl:152-161 *)
-   (* solve each basis component: M u = -(const), const = (n_x - Dim, powers \
-of the references); M has full column rank here
-      (N+1 freedoms, all fixed by the references), so the normal equations \
-give the unique solution if one exists *)
-   consts = Join[{#MomentumOrder - dimSym}, \
-#CouplingPowers[[Flatten[Position[cps, #] & /@ refs]]]] & /@ eqs;
-   sol = LinearSolve[Transpose[mU] . mU, -Transpose[mU] . consts];
-   residual = Expand[mU . sol + consts];
-   If[! AllTrue[Flatten[residual], # === 0 &],
-    conflicts = MapThread[If[AllTrue[#2, # === 0 &], Nothing, \
-#1[\"Monomial\"] <> \" (\" <> inputForm[#1[\"Term\"]] <> \")\"] &, {eqs, \
-residual}];
-    FRGAssert[\"Dimensions.consistent\", False, conflicts,
-     \"these monomials give incompatible dimensions (a coupling appears in \
-several monomials with different field or derivative content); check the \
-ansatz\"]];
-   AppendTo[checks, assertCheck[\"Dimensions.consistent\", True, Null, \"\", \
-ToString[Length[eqs]] <> \" monomial equations solved exactly (overdetermined \
-system consistent)\"]];\
-\>", "Program",ExpressionUUID->"baf45a67-49a6-4494-a7c3-27f54ef58e94"],
+Cell["(* Kernel/Dimensions.wl:153-162 *)\n   (* solve \
+each basis component: M u = -(const), const = (n_x - Dim, powers of the \
+references); M has full column rank here\n      (N+1 freedoms, all fixed by \
+the references), so the normal equations give the unique solution if one \
+exists *)\n   consts = Join[{#MomentumOrder - dimSym}, \
+#CouplingPowers[[Flatten[Position[cps, #] & /@ refs]]]] & /@ eqs;\n   sol = \
+LinearSolve[Transpose[mU] . mU, -Transpose[mU] . consts];\n   residual = \
+Expand[mU . sol + consts];\n   If[! AllTrue[Flatten[residual], # === 0 &],\n  \
+  conflicts = MapThread[If[AllTrue[#2, # === 0 &], Nothing, #1[\"Monomial\"] \
+<> \" (\" <> inputForm[#1[\"Term\"]] <> \")\"] &, {eqs, residual}];\n    \
+FRGAssert[\"Dimensions.consistent\", False, conflicts,\n     \"these \
+monomials give incompatible dimensions (a coupling appears in several \
+monomials with different field or derivative content); check the \
+ansatz\"]];\n   AppendTo[checks, assertCheck[\"Dimensions.consistent\", True, \
+Null, \"\", ToString[Length[eqs]] <> \" monomial equations solved exactly \
+(overdetermined system consistent)\"]];", "Program"],
 
 Cell[TextData[{
  "The system is overdetermined (a coupling may appear in several monomials), \
@@ -568,35 +539,27 @@ xs[[2]]] - D[A, xs[[2]]] D[B, xs[[1]]]];
    ev[e]];\
 \>", "Program",ExpressionUUID->"b9419918-43e1-40ed-9bff-3f39e9f4704e"],
 
-Cell["\<\
-(* Kernel/Dimensions.wl:76-91 *)
-rescalingCheckQ[dens_, fields_, cps_, dimOf_, timeDim_, dimSym_, d_, seed_] \
-:= Module[{tt, xs, vec, den, lam, s, cv, fv, fvNew, cvNew, pt, lhs, rhs, deg \
-= 3},
-   xs = Array[Unique[\"x\"] &, d]; tt = Unique[\"t\"];
-   vec[v_] := v /. dimSym -> d;
-   den = LCM @@ Denominator[Flatten[vec /@ Join[Values[dimOf], {timeDim}]]];
-   SeedRandom[seed];
-   lam = (RandomInteger[{2, 9}, Length[timeDim]]/RandomInteger[{2, 9}, \
-Length[timeDim]])^den;
-   s[v_] := Times @@ (lam^vec[v]);
-   cv = AssociationThread[cps -> RandomInteger[{1, 30}, \
-Length[cps]]/RandomInteger[{1, 30}, Length[cps]]];
-   fv = AssociationThread[fields -> Table[Sum[RandomInteger[{-5, \
+Cell["(* Kernel/Dimensions.wl:76-92 \
+*)\nrescalingCheckQ[dens_, fields_, cps_, dimOf_, timeDim_, dimSym_, d_, \
+seed_] := BlockRandom[\n  Module[{tt, xs, vec, den, lam, s, cv, fv, fvNew, \
+cvNew, pt, lhs, rhs, deg = 3},\n   xs = Array[Unique[\"x\"] &, d]; tt = \
+Unique[\"t\"];\n   vec[v_] := v /. dimSym -> d;\n   den = LCM @@ \
+Denominator[Flatten[vec /@ Join[Values[dimOf], {timeDim}]]];\n   \
+SeedRandom[seed];\n   lam = (RandomInteger[{2, 9}, \
+Length[timeDim]]/RandomInteger[{2, 9}, Length[timeDim]])^den;\n   s[v_] := \
+Times @@ (lam^vec[v]);\n   cv = AssociationThread[cps -> RandomInteger[{1, \
+30}, Length[cps]]/RandomInteger[{1, 30}, Length[cps]]];\n   fv = \
+AssociationThread[fields -> Table[Sum[RandomInteger[{-5, \
 5}]/RandomInteger[{1, 7}] tt^a Times @@ (xs^RandomInteger[{0, deg}, d]), {a, \
-0, deg}, {3}],
-       Length[fields]]];
-   fvNew = AssociationThread[fields -> (s[dimOf[#]] (fv[#] /. \
-Prepend[Thread[xs -> First[lam] xs], tt -> tt/s[timeDim]]) & /@ fields)];
-   cvNew = AssociationThread[cps -> (s[dimOf[#]] cv[#] & /@ cps)];
-   pt = Thread[Prepend[xs, tt] -> RandomInteger[{1, 9}, d + \
-1]/RandomInteger[{1, 9}, d + 1]];
-   lhs = evalDensity[dens /. Normal[cvNew], fvNew, tt, xs] /. pt;
-   rhs = s[UnitVector[Length[timeDim], 1] dimSym - timeDim] (evalDensity[dens \
-/. Normal[cv], fv, tt, xs] /. Prepend[Thread[xs -> First[lam] xs], tt -> \
-tt/s[timeDim]] /. pt);
-   Together[lhs - rhs] === 0];\
-\>", "Program",ExpressionUUID->"a7736c09-b09e-43e5-8e81-6897862d07b6"],
+0, deg}, {3}],\n       Length[fields]]];\n   fvNew = AssociationThread[fields \
+-> (s[dimOf[#]] (fv[#] /. Prepend[Thread[xs -> First[lam] xs], tt -> \
+tt/s[timeDim]]) & /@ fields)];\n   cvNew = AssociationThread[cps -> \
+(s[dimOf[#]] cv[#] & /@ cps)];\n   pt = Thread[Prepend[xs, tt] -> \
+RandomInteger[{1, 9}, d + 1]/RandomInteger[{1, 9}, d + 1]];\n   lhs = \
+evalDensity[dens /. Normal[cvNew], fvNew, tt, xs] /. pt;\n   rhs = \
+s[UnitVector[Length[timeDim], 1] dimSym - timeDim] (evalDensity[dens /. \
+Normal[cv], fv, tt, xs] /. Prepend[Thread[xs -> First[lam] xs], tt -> \
+tt/s[timeDim]] /. pt);\n   Together[lhs - rhs] === 0]];", "Program"],
 
 Cell[TextData[{
  "The derived dimensions say how every quantity changes when the units \
@@ -689,63 +652,56 @@ an accidental agreement negligible."
 
 Cell["5. Names, \[Eta] symbols, the stage", "Section",ExpressionUUID->"968b03a7-0d88-4866-846f-cdaa8ea3997f"],
 
-Cell["\<\
-(* Kernel/Dimensions.wl:175-204 *)
-   (* names of the dimensionless couplings and of the etas *)
-   names = Association[# -> Lookup[nameOverride, #, If[AllTrue[dimOf[#], # \
-=== 0 &], #, Symbol[Context[#] <> \"a\" <> SymbolName[#]]]] & /@
-      Select[cps, ! MemberQ[refs, #] &]];
-   etaSyms = With[{ctx = Context @@ {First[refs]}}, Symbol[ctx <> \"eta\" <> \
-#] & /@ refNames];
-   aq = Symbol[\"Global`aq\"];
-   generated = Join[Cases[KeyValueMap[List, names], {c_, n_} /; c =!= n :> \
-n], etaSyms];
-   bad = Union[Select[generated, MemberQ[Join[cps, fields, {kk, aq, dimSym}], \
-#] || OwnValues[#] =!= {} || DownValues[#] =!= {} &],
-     Select[generated, Count[Join[Values[names], etaSyms], #] > 1 &]];
-   FRGAssert[\"Dimensions.names\", bad === {}, bad,
-    \"a generated name collides with a coupling, a field, k, aq or another \
-generated name, or has a value: rename with \\\"Names\\\" -> <|c -> newName|>\
-\"];
-   AppendTo[checks, assertCheck[\"Dimensions.names\", True, Null, \"\", \
-\"dimensionless names and eta symbols collision-free\"]];
-   With[{undeclared = Select[Complement[unknownCps, Keys[nameOverride]], \
-AllTrue[dimOf[#], # === 0 &] &]},
-    If[undeclared =!= {}, AppendTo[warns, infoCheck[\"INFO\", \
-\"Dimensions.derivedDimensionless\",
-       \"dimensionless without being declared (name kept): \" <> \
-StringRiffle[ToString /@ undeclared, \", \"]]]]];
-
-   (* LO: each function's reference sets its eta through f(0) = 1, so it must \
-be a running reference *)
-   If[ansatz[\"Pipeline\"] === \"LO\",
-    bad = Select[ansatz[\"Functions\"], ! MemberQ[refs, #[[2]]] || \
-refModes[[First[FirstPosition[refs, #[[2]]]]]] === \"Fixed\" &];
-    AppendTo[checks, assertCheck[\"Dimensions.functionReferences\", bad === \
-{}, bad,
-      \"the reference of each function (DefineAnsatz \\\"Functions\\\") must \
-be a running reference of DeriveDimensions: f(0) = 1 fixes its eta\",
-      \"function references are running references: \" <> \
-StringRiffle[(ToString[#[[1]]] <> \" -> \" <> ToString[#[[2]]]) & /@ \
-ansatz[\"Functions\"], \", \"]]]];
-   stage = stampStage[<|\"Stage\" -> \"Dimensions\", \"Pipeline\" -> \
-ansatz[\"Pipeline\"], \"Upstream\" -> {ansatz[\"Fingerprint\"]},
-      Sequence @@ If[ansatz[\"Pipeline\"] === \"LO\", {\"Functions\" -> \
-ansatz[\"Functions\"]}, {}],
-      \"Ansatz\" -> ansatz, \"Basis\" -> basis, \"Scale\" -> kk, \
-\"Dimension\" -> dimSym,
-      \"References\" -> refs, \"EtaNames\" -> AssociationThread[refs -> \
-refNames], \"Etas\" -> AssociationThread[refs -> etaSyms],
-      \"ReferenceModes\" -> AssociationThread[refs -> refModes], \
-\"ReferenceEquations\" -> AssociationThread[refs -> refEqs], \
-\"Dimensionless\" -> dl,
-      \"Vectors\" -> dimOf, \"Time\" -> timeDim, \"Frequency\" -> -timeDim, \
-\"Names\" -> names, \"Equations\" -> eqs,
-      \"Checks\" -> checks, \"Warnings\" -> warns, \"Timing\" -> \
-AbsoluteTime[] - t0|>];
-   ShowDimensions[stage];
-   PrintCard[stage];\
-\>", "Program",ExpressionUUID->"ed9012f5-0dca-4929-81f5-00d67f741ca9"],
+Cell["(* Kernel/Dimensions.wl:176-211 *)\n   (* names of the dimensionless \
+couplings and of the etas *)\n   FRGAssert[\"Dimensions.names\", \
+AssociationQ[nameOverride] && AllTrue[Values[nameOverride], Head[#] === \
+Symbol && Context[#] =!= \"System`\" &],\n    nameOverride, \"\\\"Names\\\" \
+-> <|coupling -> dimensionlessSymbol|>\"];\n   nameConflicts = Join[cps, \
+fields, {kk, dimSym}, First /@ Lookup[ansatz, \"Functions\", {}]];\n   names \
+= Association[# -> Which[KeyExistsQ[nameOverride, #], nameOverride[#],\n      \
+ AllTrue[dimOf[#], # === 0 &], #,\n       True, \
+freshNamedSymbol[\"Dimensions.names\", Context[#] <> \"a\" <> SymbolName[#], \
+nameConflicts]] & /@\n      Select[cps, ! MemberQ[refs, #] &]];\n   etaSyms = \
+With[{ctx = Context @@ {First[refs]}}, freshNamedSymbol[\"Dimensions.names\", \
+ctx <> \"eta\" <> #, nameConflicts] & /@ refNames];\n   generated = \
+Join[Cases[KeyValueMap[List, names], {c_, n_} /; c =!= n :> n], etaSyms];\n   \
+bad = Union[Select[generated, MemberQ[nameConflicts, #] || Context[#] <> \
+SymbolName[#] === \"Global`aq\" ||\n      OwnValues[#] =!= {} || \
+DownValues[#] =!= {} || UpValues[#] =!= {} || SubValues[#] =!= {} &],\n     \
+Select[generated, Count[Join[Values[names], etaSyms], #] > 1 &]];\n   \
+FRGAssert[\"Dimensions.names\", bad === {}, bad,\n    \"a generated name \
+collides with a model or transport symbol, or has a definition: rename with \
+\\\"Names\\\" -> <|c -> newName|>\"];\n   AppendTo[checks, \
+assertCheck[\"Dimensions.names\", True, Null, \"\", \"dimensionless names and \
+eta symbols collision-free\"]];\n   With[{undeclared = \
+Select[Complement[unknownCps, Keys[nameOverride]], AllTrue[dimOf[#], # === 0 \
+&] &]},\n    If[undeclared =!= {}, AppendTo[warns, infoCheck[\"INFO\", \
+\"Dimensions.derivedDimensionless\",\n       \"dimensionless without being \
+declared (name kept): \" <> StringRiffle[ToString /@ undeclared, \", \
+\"]]]]];\n\n   (* LO: each function's reference sets its eta through f(0) = \
+1, so it must be a running reference *)\n   If[ansatz[\"Pipeline\"] === \
+\"LO\",\n    bad = Select[DeleteCases[ansatz[\"Functions\"], _ -> 1], ! \
+MemberQ[refs, #[[2]]] || refModes[[First[FirstPosition[refs, #[[2]]]]]] === \
+\"Fixed\" &];\n    AppendTo[checks, \
+assertCheck[\"Dimensions.functionReferences\", bad === {}, bad,\n      \"the \
+reference of each function (DefineAnsatz \\\"Functions\\\") must be a running \
+reference of DeriveDimensions: f(0) = 1 fixes its eta \\\n(reference 1: no \
+eta, design/LOFLAMBDA.md F2)\",\n      \"function references are running \
+references: \" <> StringRiffle[(ToString[#[[1]]] <> \" -> \" <> \
+ToString[#[[2]]]) & /@ ansatz[\"Functions\"], \", \"]]]];\n   stage = \
+stampStage[<|\"Stage\" -> \"Dimensions\", \"Pipeline\" -> \
+ansatz[\"Pipeline\"], \"Upstream\" -> {ansatz[\"Fingerprint\"]},\n      \
+Sequence @@ If[ansatz[\"Pipeline\"] === \"LO\", {\"Functions\" -> \
+ansatz[\"Functions\"]}, {}],\n      \"Ansatz\" -> ansatz, \"Basis\" -> basis, \
+\"Scale\" -> kk, \"Dimension\" -> dimSym,\n      \"References\" -> refs, \
+\"EtaNames\" -> AssociationThread[refs -> refNames], \"Etas\" -> \
+AssociationThread[refs -> etaSyms],\n      \"ReferenceModes\" -> \
+AssociationThread[refs -> refModes], \"ReferenceEquations\" -> \
+AssociationThread[refs -> refEqs], \"Dimensionless\" -> dl,\n      \
+\"Vectors\" -> dimOf, \"Time\" -> timeDim, \"Frequency\" -> -timeDim, \
+\"Names\" -> names, \"Equations\" -> eqs,\n      \"Checks\" -> checks, \
+\"Warnings\" -> warns, \"Timing\" -> AbsoluteTime[] - t0|>];\n   \
+ShowDimensions[stage];\n   PrintCard[stage];", "Program"],
 
 Cell[TextData[{
  "A dimensionful coupling c gets the dimensionless name ",
@@ -795,50 +751,39 @@ Cell[TextData[{
 
 Cell["6. Inspection", "Section",ExpressionUUID->"ebec9ee2-5b7e-4836-bf1e-e3d3005a5c5b"],
 
-Cell["\<\
-(* Kernel/Dimensions.wl:213-221 *)
-DimensionOf[dims_Association, x_] := Block[{$FRGModule = \"Dimensions\"},
-   validateStage[dims, \"Dimensions\"];
-   Which[x === \"Frequency\" || x === \"Time\", dimForm[dims, dims[x]],
-    KeyExistsQ[dims[\"Vectors\"], x], dimForm[dims, dims[\"Vectors\"][x]],
-    True, FRGAssert[\"Dimensions.unknownSymbol\", False, x, \"not a coupling \
-or field of this ansatz (or \\\"Frequency\\\", \\\"Time\\\")\"]]];
-LinearPart[dims_Association, c_] := Block[{$FRGModule = \"Dimensions\"},
-   validateStage[dims, \"Dimensions\"];
-   FRGAssert[\"Dimensions.unknownCoupling\", \
+Cell["(* Kernel/Dimensions.wl:220-228 \
+*)\nDimensionOf[dims_Association, x_] := Block[{$FRGModule = \
+\"Dimensions\"},\n   validateStage[dims, \"Dimensions\"];\n   Which[x === \
+\"Frequency\" || x === \"Time\", dimForm[dims, dims[x]],\n    \
+KeyExistsQ[dims[\"Vectors\"], x], dimForm[dims, dims[\"Vectors\"][x]],\n    \
+True, FRGAssert[\"Dimensions.unknownSymbol\", False, x, \"not a coupling or \
+field of this ansatz (or \\\"Frequency\\\", \
+\\\"Time\\\")\"]]];\nLinearPart[dims_Association, c_] := Block[{$FRGModule = \
+\"Dimensions\"},\n   validateStage[dims, \"Dimensions\"];\n   \
+FRGAssert[\"Dimensions.unknownCoupling\", \
 MemberQ[dims[\"Ansatz\"][\"Couplings\"], c], c, \"not a coupling of this \
-ansatz\"];
-   Expand[linearPart[dims[\"Vectors\"][c], Values[dims[\"Etas\"]]]]];\
-\>", "Program",ExpressionUUID->"81ce317e-9ea1-40bf-8920-b2fd0c060a5f"],
+ansatz\"];\n   Expand[linearPart[dims[\"Vectors\"][c], \
+Values[dims[\"Etas\"]]]]];", "Program"],
 
-Cell["\<\
-(* Kernel/Dimensions.wl:243-259 *)
-CheckDimensions[dims_Association, hand_Association] := Block[{$FRGModule = \
-\"Dimensions\"},
-  Module[{basis, toVec, derived, keys, mism},
-   validateStage[dims, \"Dimensions\"]; basis = dims[\"Basis\"];
-   (* exponent vector of a product of powers of the basis symbols *)
-   toVec[e_] := Module[{lg = Expand[PowerExpand[Log[e]]]},
-     FRGAssert[\"Dimensions.handForm\", FreeQ[lg /. Thread[Log /@ basis -> \
-0], Alternatives @@ basis] && FreeQ[lg /. Thread[Log /@ basis -> 0], Log], e,
-      \"a hand value must be a product of powers of \" <> \
-displayString[basis]];
-     Coefficient[lg, Log[#]] & /@ basis];
-   keys = Keys[hand];
-   derived[x_] := Which[x === \"Frequency\" || x === \"Time\", dims[x], \
-KeyExistsQ[dims[\"Vectors\"], x], dims[\"Vectors\"][x],
-     True, FRGAssert[\"Dimensions.unknownSymbol\", False, x, \"not a coupling \
-or field of this ansatz (or \\\"Frequency\\\", \\\"Time\\\")\"]];
-   mism = Select[keys, ! AllTrue[Expand[toVec[hand[#]] - derived[#]], # === 0 \
-&] &];
-   FRGAssert[\"Dimensions.handCheck\", mism === {},
-    <|# -> <|\"hand\" -> hand[#], \"derived\" -> dimForm[dims, derived[#]]|> \
-& /@ mism|>,
-    \"hand-derived and derived dimensions differ (shown above)\"];
-   Print[\"CheckDimensions: \", Length[keys], \" hand values agree exactly: \
-\", StringRiffle[ToString /@ keys, \", \"]];
-   keys]];\
-\>", "Program",ExpressionUUID->"635b3a4b-20f9-4a54-887c-be0e9b7ac199"],
+Cell["(* Kernel/Dimensions.wl:250-266 *)\nCheckDimensions[dims_Association, \
+hand_Association] := Block[{$FRGModule = \"Dimensions\"},\n  Module[{basis, \
+toVec, derived, keys, mism},\n   validateStage[dims, \"Dimensions\"]; basis = \
+dims[\"Basis\"];\n   (* exponent vector of a product of powers of the basis \
+symbols *)\n   toVec[e_] := Module[{lg = Expand[PowerExpand[Log[e]]]},\n     \
+FRGAssert[\"Dimensions.handForm\", FreeQ[lg /. Thread[Log /@ basis -> 0], \
+Alternatives @@ basis] && FreeQ[lg /. Thread[Log /@ basis -> 0], Log], e,\n   \
+   \"a hand value must be a product of powers of \" <> \
+displayString[basis]];\n     Coefficient[lg, Log[#]] & /@ basis];\n   keys = \
+Keys[hand];\n   derived[x_] := Which[x === \"Frequency\" || x === \"Time\", \
+dims[x], KeyExistsQ[dims[\"Vectors\"], x], dims[\"Vectors\"][x],\n     True, \
+FRGAssert[\"Dimensions.unknownSymbol\", False, x, \"not a coupling or field \
+of this ansatz (or \\\"Frequency\\\", \\\"Time\\\")\"]];\n   mism = \
+Select[keys, ! AllTrue[Expand[toVec[hand[#]] - derived[#]], # === 0 &] &];\n  \
+ FRGAssert[\"Dimensions.handCheck\", mism === {},\n    <|# -> <|\"hand\" -> \
+hand[#], \"derived\" -> dimForm[dims, derived[#]]|> & /@ mism|>,\n    \
+\"hand-derived and derived dimensions differ (shown above)\"];\n   \
+Print[\"CheckDimensions: \", Length[keys], \" hand values agree exactly: \", \
+StringRiffle[ToString /@ keys, \", \"]];\n   keys]];", "Program"],
 
 Cell[TextData[{
  StyleBox["CheckDimensions",
@@ -1045,9 +990,10 @@ Cell[TextData[{
 
 Cell["Exercise: Too few references", "Subsection",ExpressionUUID->"734e4306-cfcc-4f75-be58-9d29be8c3bc6"],
 
-Cell["\<\
-Give only one reference. Which check fails, and why does KPZ need two?\
-\>", "Text",ExpressionUUID->"21f36340-6ab4-469f-ae2f-ced458a97075"],
+Cell[TextData[
+    {
+     "Give only one reference. Which check fails, and why does KPZ need two?"}\
+], "Text"],
 
 Cell[CellGroupData[{
 
@@ -1076,92 +1022,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 94, 0, 70, "Title",ExpressionUUID->"9773e533-35dd-4182-ad43-8be58cf997da"],
-Cell[651, 22, 944, 29, 70, "Text",ExpressionUUID->"ec40c260-4eef-4968-8e67-67b2c1d867bf"],
-Cell[1598, 53, 485, 14, 70, "Text",ExpressionUUID->"c73a9be2-3ce6-4f21-b27c-960f0ea0ddcf"],
-Cell[2086, 69, 233, 4, 70, "Input",ExpressionUUID->"caca861e-fb8d-43bc-b445-c78f30580ed5"],
-Cell[2322, 75, 85, 0, 70, "Section",ExpressionUUID->"aea300fe-0389-4006-a10f-5727377c3787"],
-Cell[2410, 77, 184, 5, 70, "Text",ExpressionUUID->"281c4d64-3700-4ecf-aac6-993b345d61bd"],
-Cell[2597, 84, 178, 3, 70, "Input",ExpressionUUID->"667b8e16-19f5-49f0-8476-668df4afe95b"],
-Cell[2778, 89, 1464, 62, 70, "Text",ExpressionUUID->"cf70355c-83ff-4aa9-ab93-9ee7bb008e1a"],
-Cell[4245, 153, 187, 3, 70, "Input",ExpressionUUID->"01257302-c265-4fee-83cd-d21809f4f09b"],
-Cell[4435, 158, 2671, 81, 70, "Text",ExpressionUUID->"5f07940d-857a-4830-93a4-5e423d1fd753"],
-Cell[7109, 241, 114, 0, 70, "Section",ExpressionUUID->"10acf8a7-aace-410b-807a-5437b071616c"],
-Cell[7226, 243, 245, 4, 70, "Program",ExpressionUUID->"4e6b1585-46c5-4f9e-bf8d-a1e63d210911"],
-Cell[7474, 249, 570, 11, 70, "Program",ExpressionUUID->"e2d25257-3029-44dd-9b25-366d03fe9310"],
-Cell[8047, 262, 619, 11, 70, "Program",ExpressionUUID->"68466a2f-db7a-4b2d-876a-85a52e0b109c"],
-Cell[8669, 275, 360, 6, 70, "Program",ExpressionUUID->"87e4d840-ade2-4966-ab9e-0a9645f167de"],
-Cell[9032, 283, 815, 32, 70, "Text",ExpressionUUID->"cc45ab96-4400-41f9-97b0-0cde92503e85"],
-Cell[9850, 317, 575, 23, 70, "Text",ExpressionUUID->"a886e9e0-f123-469e-8358-956c732caaf5"],
-Cell[10428, 342, 528, 16, 70, "Text",ExpressionUUID->"598a3bd9-2edd-4bf3-8ffb-97c3b181dca9"],
-Cell[10959, 360, 96, 0, 70, "Input",ExpressionUUID->"7490e343-6034-4fc2-8f45-2333341b41d8"],
-Cell[11058, 362, 95, 0, 70, "Section",ExpressionUUID->"033352d8-f072-4514-be5b-7e8c752d4b8f"],
-Cell[11156, 364, 2175, 40, 70, "Program",ExpressionUUID->"1cdf2856-2a8b-49ff-9cb3-aee253c9dfca"],
-Cell[13334, 406, 1366, 39, 70, "Text",ExpressionUUID->"ea6b0feb-7b3d-422f-a16f-7c4b9904fcb6"],
-Cell[14703, 447, 301, 7, 70, "Input",ExpressionUUID->"196f16b5-1d36-4bf2-bf50-dd59e52f1dc8"],
-Cell[15007, 456, 289, 7, 70, "Text",ExpressionUUID->"3f518328-4ae9-4789-a41b-c3e0e061b50f"],
-Cell[15299, 465, 326, 5, 70, "Input",ExpressionUUID->"c47b7fbd-636e-4d61-8cc0-4829336dfd96"],
-Cell[15628, 472, 262, 7, 70, "Text",ExpressionUUID->"f9f526ee-9ad3-4a90-900d-7e8a4a35ded7"],
-Cell[15893, 481, 1186, 21, 70, "Program",ExpressionUUID->"baf45a67-49a6-4494-a7c3-27f54ef58e94"],
-Cell[17082, 504, 841, 23, 70, "Text",ExpressionUUID->"a83adb7f-cc96-4d5a-a25b-278655c8bb75"],
-Cell[17926, 529, 107, 0, 70, "Input",ExpressionUUID->"c9b510e4-0aaa-430d-84b5-b513e18b64e6"],
-Cell[18036, 531, 289, 6, 70, "Text",ExpressionUUID->"4dbefb3f-bb9d-422b-ab95-2a0cd6a5f8f6"],
-Cell[18328, 539, 117, 0, 70, "Section",ExpressionUUID->"540f72ea-5969-41c1-8a3f-e78a930b54e6"],
-Cell[18448, 541, 1336, 27, 70, "Program",ExpressionUUID->"b9419918-43e1-40ed-9bff-3f39e9f4704e"],
-Cell[19787, 570, 1464, 28, 70, "Program",ExpressionUUID->"a7736c09-b09e-43e5-8e81-6897862d07b6"],
-Cell[21254, 600, 1158, 37, 70, "Text",ExpressionUUID->"63dea335-e77b-489a-8293-38e3473a3a02"],
-Cell[22415, 639, 930, 25, 70, "Text",ExpressionUUID->"253369ae-9750-4eca-9c50-72a647e65136"],
-Cell[23348, 666, 228, 4, 70, "Input",ExpressionUUID->"907b6f8e-e36f-4ba7-96e6-d414747f3cad"],
-Cell[23579, 672, 742, 15, 70, "Text",ExpressionUUID->"b95201e5-89b3-45e0-a7de-fa34c7c76003"],
-Cell[24324, 689, 109, 0, 70, "Section",ExpressionUUID->"968b03a7-0d88-4866-846f-cdaa8ea3997f"],
-Cell[24436, 691, 3018, 56, 70, "Program",ExpressionUUID->"ed9012f5-0dca-4929-81f5-00d67f741ca9"],
-Cell[27457, 749, 1342, 44, 70, "Text",ExpressionUUID->"47b66987-46b4-40fd-ac2c-1c906e21197f"],
-Cell[28802, 795, 87, 0, 70, "Section",ExpressionUUID->"ebec9ee2-5b7e-4836-bf1e-e3d3005a5c5b"],
-Cell[28892, 797, 839, 14, 70, "Program",ExpressionUUID->"81ce317e-9ea1-40bf-8920-b2fd0c060a5f"],
-Cell[29734, 813, 1459, 27, 70, "Program",ExpressionUUID->"635b3a4b-20f9-4a54-887c-be0e9b7ac199"],
-Cell[31196, 842, 664, 17, 70, "Text",ExpressionUUID->"84695ec8-86c5-4ae7-9146-4d37a914914c"],
-Cell[31863, 861, 1380, 43, 70, "Text",ExpressionUUID->"5735e590-11b3-4bbc-9ac3-55e5bbce0465"],
-Cell[33246, 906, 218, 4, 70, "Input",ExpressionUUID->"f31c5868-6f2d-4518-9d56-0bf9f4ac6eee"],
-Cell[33467, 912, 123, 0, 70, "Input",ExpressionUUID->"833d409a-5534-40b7-80c9-a0b08e451c26"],
-Cell[33593, 914, 121, 0, 70, "Input",ExpressionUUID->"27a3ff1a-11ce-4dbc-aae6-1b20456cedca"],
-Cell[33717, 916, 460, 12, 70, "Text",ExpressionUUID->"88ea1d35-e8e9-410c-8b1e-20cb378eceb6"],
-Cell[34180, 930, 604, 10, 70, "Program",ExpressionUUID->"7a836836-4ae0-406a-ad9d-b1d53760ab98"],
-Cell[34787, 942, 275, 6, 70, "Text",ExpressionUUID->"c87f23a2-5b6f-4eb3-b55c-caf941dad047"],
-Cell[35065, 950, 83, 0, 70, "Section",ExpressionUUID->"8d29438d-b05b-4ffd-befb-65f471c7596b"],
-Cell[35151, 952, 103, 0, 70, "Subsection",ExpressionUUID->"eb2fff21-0d56-45c4-8fef-c22bd7287edb"],
-Cell[35257, 954, 475, 16, 70, "Text",ExpressionUUID->"a092baf1-d35a-4d22-9116-766115493822"],
-Cell[CellGroupData[{
-Cell[35757, 974, 88, 0, 70, "Subsubsection",ExpressionUUID->"d3e33108-9ddb-467d-9578-56f42f4fc8fc"],
-Cell[35848, 976, 152, 2, 70, "Input",ExpressionUUID->"ea559098-a564-44fd-8d56-dba3a8275985"],
-Cell[36003, 980, 253, 5, 70, "Text",ExpressionUUID->"a5d109e0-1d18-4cb3-868f-c0d10b4953da"]
-}, Closed]],
-Cell[36271, 988, 103, 0, 70, "Subsection",ExpressionUUID->"b5919fdd-dd85-4323-aa71-c5258eac4beb"],
-Cell[36377, 990, 352, 11, 70, "Text",ExpressionUUID->"85643ca9-5533-4e7b-992a-f12d13541787"],
-Cell[CellGroupData[{
-Cell[36754, 1005, 88, 0, 70, "Subsubsection",ExpressionUUID->"3a07d42c-8cf0-42ce-9d6b-787822d130bf"],
-Cell[36845, 1007, 229, 4, 70, "Input",ExpressionUUID->"1ca77005-5675-4ec7-9025-27a72e554fed"],
-Cell[37077, 1013, 668, 29, 70, "Text",ExpressionUUID->"fd061b2e-002e-4b29-9bdf-e207ff96219d"]
-}, Closed]],
-Cell[37760, 1045, 105, 0, 70, "Subsection",ExpressionUUID->"734e4306-cfcc-4f75-be58-9d29be8c3bc6"],
-Cell[37868, 1047, 149, 2, 70, "Text",ExpressionUUID->"21f36340-6ab4-469f-ae2f-ced458a97075"],
-Cell[CellGroupData[{
-Cell[38042, 1053, 88, 0, 70, "Subsubsection",ExpressionUUID->"2fb851df-9d59-46b1-95fe-b52fb9eba821"],
-Cell[38133, 1055, 170, 3, 70, "Input",ExpressionUUID->"6bca9bcb-d9f0-4013-b701-76edd0b970be"],
-Cell[38306, 1060, 410, 10, 70, "Text",ExpressionUUID->"cfce2d8a-e112-4aee-aaed-723a0f30a7ff"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

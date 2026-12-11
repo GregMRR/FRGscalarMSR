@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     43002,       1164]
-NotebookOptionsPosition[     37095,       1087]
-NotebookOutlinePosition[     37432,       1102]
-CellTagsIndexPosition[     37389,       1099]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 05 - Propagator", "Title",ExpressionUUID->"cd73f0b8-561a-48f3-b775-518fb62cd1c8"],
@@ -265,48 +254,37 @@ shallow-water project primer, \"abstract until the end\" (",
 
 Cell["2. From \[CapitalGamma]2 + R to atoms", "Section",ExpressionUUID->"e96f9893-1206-49a8-a8e1-fb2ae2e2aeae"],
 
-Cell["\<\
-(* Kernel/Propagator.wl:28-52 *)
-BuildPropagator[vertices_, regulator_] := Block[{$FRGModule = \
-\"Propagator\"},
-  Module[{t0 = AbsoluteTime[], fields, theory, phis, bars, n, nf, pos, g2, \
-rm, full, atoms = {}, atomVals = <||>, abs, iphi, ibar, B, Bm, C,
-    detB, deg, cs, G, checks = {}, warns = {}, stage, valid, explanation, \
-ex},
-   validateStage[vertices, \"Vertices\"]; validateStage[regulator, \
-\"Regulator\"];
-   FRGAssert[\"Propagator.sameAnsatz\", regulator[\"Upstream\"] === vertices[\
-\"Upstream\"], {regulator[\"Upstream\"], vertices[\"Upstream\"]},
-    \"the regulator and the vertices were built from different ansatz \
-stages\"];
-   theory = vertices[\"Ansatz\"][\"Theory\"]; fields = vertices[\"Fields\"]; \
-phis = theory[\"Scalars\"]; bars = theory[\"ResponseFields\"];
-   nf = Length[fields]; n = Length[phis]; pos[a_] := \
-First[FirstPosition[fields, a]];
-
-   (* explicit Gamma2 + R, polynomial in w *)
-   g2 = Gamma2Matrix[vertices, ww, qv] /. scal[qv, qv] -> ss;
-   rm = RegulatorMatrix[regulator, ss];
-   full = Expand[g2 + rm];
-   FRGAssert[\"Propagator.polynomial\", AllTrue[Flatten[full], PolynomialQ[#, \
-ww] &], full, \"Gamma2 + R must be polynomial in w\"];
-
-   (* abstract atoms: coefficient of (I w)^m of entry (a, b), a <= b; numbers \
-stay numbers *)
-   abs = Table[Module[{i0 = Min[i, j], j0 = Max[i, j], e, a, b},
-      a = fields[[i0]]; b = fields[[j0]]; e = full[[i0, j0]];
-      Sum[Module[{c = Expand[Coefficient[e, ww, m] / I^m]},
-        Which[c === 0, 0, NumericQ[c], c,
-         True, (If[! KeyExistsQ[atomVals, GammaAtom[a, b, m]], \
-atomVals[GammaAtom[a, b, m]] = Function[Evaluate[{ss}], Evaluate[c]]];
-          GammaAtom[a, b, m][ss])] (I If[i <= j, 1, -1] ww)^m], {m, 0, \
-Exponent[e, ww]}]], {i, nf}, {j, nf}];
-   atoms = Keys[atomVals];
-   AppendTo[checks, assertCheck[\"Propagator.atomsReal\", FreeQ[(#[ss] & /@ \
-Values[atomVals]), Complex], atomVals,
-     \"the coefficients of (I w)^m must be real (no explicit I in the ansatz \
-or the regulator)\", ToString[Length[atoms]] <> \" real entry atoms\"]];\
-\>", "Program",ExpressionUUID->"694862ce-19f0-4ee8-960b-a6bef3fce354"],
+Cell["(* Kernel/Propagator.wl:28-53 *)\nBuildPropagator[vertices_, \
+regulator_] := Block[{$FRGModule = \"Propagator\"},\n  Module[{t0 = \
+AbsoluteTime[], fields, theory, phis, bars, n, nf, pos, g2, rm, full, \
+coefficients, atoms = {}, atomVals = <||>, abs, iphi, ibar, B, C,\n    detB, \
+explicitCoefficients, explicitDegree, deg, cs, G, checks = {}, warns = {}, \
+stage, valid, explanation, ex},\n   validateStage[vertices, \"Vertices\"]; \
+validateStage[regulator, \"Regulator\"];\n   \
+FRGAssert[\"Propagator.sameAnsatz\", regulator[\"Upstream\"] === \
+vertices[\"Upstream\"], {regulator[\"Upstream\"], vertices[\"Upstream\"]},\n  \
+  \"the regulator and the vertices were built from different ansatz \
+stages\"];\n   theory = vertices[\"Ansatz\"][\"Theory\"]; fields = \
+vertices[\"Fields\"]; phis = theory[\"Scalars\"]; bars = \
+theory[\"ResponseFields\"];\n   nf = Length[fields]; n = Length[phis]; \
+pos[a_] := First[FirstPosition[fields, a]];\n\n   (* explicit Gamma2 + R, \
+polynomial in w *)\n   g2 = Gamma2Matrix[vertices, ww, qv] /. scal[qv, qv] -> \
+ss;\n   rm = RegulatorMatrix[regulator, ss];\n   full = Expand[g2 + rm];\n   \
+FRGAssert[\"Propagator.polynomial\", AllTrue[Flatten[full], PolynomialQ[#, \
+ww] &], full, \"Gamma2 + R must be polynomial in w\"];\n   coefficients = \
+Map[MapIndexed[Expand[#1 / I^(First[#2] - 1)] &, CoefficientList[#, ww]] &, \
+full, {2}];\n   AppendTo[checks, assertCheck[\"Propagator.atomsReal\", \
+FreeQ[coefficients, _Complex], coefficients,\n     \"the coefficients of (I \
+w)^m must be real (no explicit I in the ansatz or the regulator)\", \"all \
+entry coefficients are real\"]];\n\n   (* abstract atoms: coefficient of (I \
+w)^m of entry (a, b), a <= b; numbers stay numbers *)\n   abs = \
+Table[Module[{i0 = Min[i, j], j0 = Max[i, j], e, a, b},\n      a = \
+fields[[i0]]; b = fields[[j0]]; e = coefficients[[i0, j0]];\n      \
+Total[Table[With[{c = e[[m + 1]]},\n        Which[c === 0, 0, NumericQ[c], \
+c,\n         True, (If[! KeyExistsQ[atomVals, GammaAtom[a, b, m]], \
+atomVals[GammaAtom[a, b, m]] = Function[Evaluate[{ss}], Evaluate[c]]];\n      \
+    GammaAtom[a, b, m][ss])] (I If[i <= j, 1, -1] ww)^m], {m, 0, Length[e] - \
+1}]]], {i, nf}, {j, nf}];\n   atoms = Keys[atomVals];", "Program"],
 
 Cell[TextData[{
  StyleBox["Propagator.sameAnsatz",
@@ -497,29 +475,33 @@ modified."
 
 Cell["3. The block structure and \[CapitalDelta]", "Section",ExpressionUUID->"cafcbc61-5eaf-4f1f-b6b4-3d98fe7e28a0"],
 
-Cell["\<\
-(* Kernel/Propagator.wl:56-69 *)
-   (* block structure in the order (phi_1..phi_N | phibar_1..phibar_N) *)
-   iphi = pos /@ phis; ibar = pos /@ bars;
-   AppendTo[checks, assertCheck[\"Propagator.causalBlock\", \
-Flatten[abs[[iphi, iphi]]] === ConstantArray[0, n^2], abs[[iphi, iphi]],
-     \"the (phi, phi) block of Gamma2 + R must vanish (causality)\", \"(phi, \
-phi) block = 0\"]];
-   B[w_] := abs[[iphi, ibar]] /. ww -> w;              (* rows phi at w, \
-columns phibar *)
-   C = abs[[ibar, ibar]];                              (* noise block *)
-   detB = Expand[Det[B[ww]]];
-   deg = Exponent[detB, ww];
-   AppendTo[checks, assertCheck[\"Propagator.deltaDegree\", 1 <= deg <= 2, deg,
-     If[deg == 0, \"Delta(w) does not depend on w: the frequency integrals \
-diverge (is a dt term missing?)\",
-      \"deg_w Delta = \" <> ToString[deg] <> \" > 2: not supported in v1 \
-(future extension, docs/STATUS.md)\"],
-     \"deg_w Delta = \" <> ToString[deg]]];
-   cs = Table[Expand[Coefficient[detB, ww, m] / I^m], {m, 0, 2}];
-   FRGAssert[\"Propagator.deltaCoefficients\", Expand[Sum[cs[[m + 1]] (I \
-ww)^m, {m, 0, 2}] - detB] === 0 && FreeQ[cs, ww], cs, \"internal\"];\
-\>", "Program",ExpressionUUID->"c556697d-2507-4f2e-abc9-6a1c47a3ca3c"],
+Cell["(* Kernel/Propagator.wl:57-78 *)\n   (* block structure in the order \
+(phi_1..phi_N | phibar_1..phibar_N) *)\n   iphi = pos /@ phis; ibar = pos /@ \
+bars;\n   AppendTo[checks, assertCheck[\"Propagator.causalBlock\", \
+Flatten[abs[[iphi, iphi]]] === ConstantArray[0, n^2], abs[[iphi, iphi]],\n    \
+ \"the (phi, phi) block of Gamma2 + R must vanish (causality)\", \"(phi, phi) \
+block = 0\"]];\n   B[w_] := abs[[iphi, ibar]] /. ww -> w;              (* \
+rows phi at w, columns phibar *)\n   C = abs[[ibar, ibar]];                   \
+           (* noise block *)\n   detB = Expand[Det[B[ww]]];\n   deg = \
+Exponent[detB, ww];\n   (* Exact leading-coefficient checks catch \
+cancellations between related mixed-block entries. *)\n   \
+explicitCoefficients = CoefficientList[Expand[Det[full[[iphi, ibar]]]], \
+ww];\n   explicitDegree = SelectFirst[Reverse[Range[0, \
+Length[explicitCoefficients] - 1]],\n     Together[explicitCoefficients[[# + \
+1]]] =!= 0 &, -Infinity];\n   AppendTo[checks, \
+assertCheck[\"Propagator.deltaDegreeMatch\", explicitDegree === deg,\n     \
+<|\"ExplicitDegree\" -> explicitDegree, \"AbstractDegree\" -> deg|>,\n     \
+\"frequency degree changes when the mixed-block entries become independent \
+atoms: this determinant is unsupported\",\n     \"explicit and abstract \
+mixed-block determinants have the same frequency degree\"]];\n   \
+AppendTo[checks, assertCheck[\"Propagator.deltaDegree\", 1 <= deg <= 2, \
+deg,\n     If[deg < 1, \"Delta(w) is zero or independent of w: no causal \
+frequency integral (is a dt term missing?)\",\n      \"deg_w Delta = \" <> \
+ToString[deg] <> \" > 2: not supported in v1 (future extension, \
+docs/STATUS.md)\"],\n     \"deg_w Delta = \" <> ToString[deg]]];\n   cs = \
+Table[Expand[Coefficient[detB, ww, m] / I^m], {m, 0, 2}];\n   \
+FRGAssert[\"Propagator.deltaCoefficients\", Expand[Sum[cs[[m + 1]] (I ww)^m, \
+{m, 0, 2}] - detB] === 0 && FreeQ[cs, ww], cs, \"internal\"];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Part with lists",
@@ -607,30 +589,23 @@ Cell[TextData[{
 
 Cell["4. The inverse in closed form", "Section",ExpressionUUID->"9d4e7bc5-9848-424a-955a-ed726debb481"],
 
-Cell["\<\
-(* Kernel/Propagator.wl:71-84 *)
-   (* G = M^-1 with M = [[0, B(w)], [B(-w)^T, C]] in the (phi | phibar) \
-order:
-      G_{phibar phi} = B(w)^-1, G_{phi phibar} = (B(-w)^T)^-1, G_{phi phi} = \
--(B(-w)^T)^-1 C B(w)^-1, G_{phibar phibar} = 0 *)
-   Module[{binv, dinv, gpp},
-    binv = adjugate[B[ww]]/\\[CapitalDelta][ww, ss];
-    dinv = adjugate[Transpose[B[-ww]]]/\\[CapitalDelta][-ww, ss];
-    gpp = -dinv . C . binv;
-    G = ConstantArray[0, {nf, nf}];
-    G[[iphi, iphi]] = Map[Together, gpp, {2}]; G[[iphi, ibar]] = dinv; \
-G[[ibar, iphi]] = binv];
-   ex = {\\[CapitalDelta][w_, ss] :> (detB /. ww -> w)};
-   AppendTo[checks, assertCheck[\"Propagator.inverse\",
-     ExactlyZeroQ[(G /. ex) . abs - IdentityMatrix[nf]],
-     G, \"internal: G (Gamma2 + R) != 1\", \"G.(Gamma2 + R) = 1 exactly \
-(random rationals for every atom, w, q^2)\"]];
-   AppendTo[checks, assertCheck[\"Propagator.inverseRight\", ExactlyZeroQ[abs \
-. (G /. ex) - IdentityMatrix[nf]], G, \"internal\", \"(Gamma2 + R).G = 1\"]];
-   AppendTo[checks, assertCheck[\"Propagator.responseBlock\", \
-Flatten[G[[ibar, ibar]]] === ConstantArray[0, n^2], G, \"internal\", \
-\"G_{phibar phibar} = 0\"]];\
-\>", "Program",ExpressionUUID->"6bf6159b-f7b7-4b74-aebc-5a90ede33451"],
+Cell["(* Kernel/Propagator.wl:80-93 *)\n   (* G = M^-1 with M = [[0, B(w)], \
+[B(-w)^T, C]] in the (phi | phibar) order:\n      G_{phibar phi} = B(w)^-1, \
+G_{phi phibar} = (B(-w)^T)^-1, G_{phi phi} = -(B(-w)^T)^-1 C B(w)^-1, \
+G_{phibar phibar} = 0 *)\n   Module[{binv, dinv, gpp},\n    binv = \
+adjugate[B[ww]]/\\[CapitalDelta][ww, ss];\n    dinv = \
+adjugate[Transpose[B[-ww]]]/\\[CapitalDelta][-ww, ss];\n    gpp = -dinv . C . \
+binv;\n    G = ConstantArray[0, {nf, nf}];\n    G[[iphi, iphi]] = \
+Map[Together, gpp, {2}]; G[[iphi, ibar]] = dinv; G[[ibar, iphi]] = binv];\n   \
+ex = {\\[CapitalDelta][w_, ss] :> (detB /. ww -> w)};\n   AppendTo[checks, \
+assertCheck[\"Propagator.inverse\",\n     ExactlyZeroQ[(G /. ex) . abs - \
+IdentityMatrix[nf]],\n     G, \"internal: G (Gamma2 + R) != 1\", \"G.(Gamma2 \
++ R) = 1 exactly (random rationals for every atom, w, q^2)\"]];\n   \
+AppendTo[checks, assertCheck[\"Propagator.inverseRight\", ExactlyZeroQ[abs . \
+(G /. ex) - IdentityMatrix[nf]], G, \"internal\", \"(Gamma2 + R).G = 1\"]];\n \
+  AppendTo[checks, assertCheck[\"Propagator.responseBlock\", Flatten[G[[ibar, \
+ibar]]] === ConstantArray[0, n^2], G, \"internal\", \"G_{phibar phibar} = \
+0\"]];", "Program"],
 
 Cell["\<\
 (* Kernel/Propagator.wl:26 *)
@@ -826,58 +801,35 @@ evaluations."
 
 Cell["5. Validity of the poles: an assumption, not a check", "Section",ExpressionUUID->"86a0cc79-1688-4a89-8714-924d22f79e17"],
 
-Cell["\<\
-(* Kernel/Propagator.wl:86-92 *)
-   (* validity: roots of Delta in w in the upper half plane <=> roots u = I w \
-of c0 + c1 u + c2 u^2 have negative real part *)
-   {valid, explanation} = If[deg == 2,
-     {{DeltaCoefficient[1][ss]/DeltaCoefficient[2][ss] > 0, \
-DeltaCoefficient[0][ss]/DeltaCoefficient[2][ss] > 0},
-      \"both roots of Delta(w) lie in the upper half w-plane (causal poles) \
-iff c1/c2 > 0 and c0/c2 > 0: writing u = I w, a quadratic \\
-c2 u^2 + c1 u + c0 has both roots with Re u < 0 exactly when its three \
-coefficients have the same sign\"},
-     {{DeltaCoefficient[0][ss]/DeltaCoefficient[1][ss] > 0}, \"the root of \
-Delta(w) = c0 + c1 (I w) is w = I c0/c1: upper half plane iff c0/c1 > 0\"}];
-   AppendTo[warns, infoCheck[\"ASSUMPTION\", \"Propagator.validity\", \
+Cell["(* Kernel/Propagator.wl:95-101 *)\n   (* validity: roots of Delta in \
+w in the upper half plane <=> roots u = I w of c0 + c1 u + c2 u^2 have \
+negative real part *)\n   {valid, explanation} = If[deg == 2,\n     \
+{{DeltaCoefficient[1][ss]/DeltaCoefficient[2][ss] > 0, \
+DeltaCoefficient[0][ss]/DeltaCoefficient[2][ss] > 0},\n      \"both roots of \
+Delta(w) lie in the upper half w-plane (causal poles) iff c1/c2 > 0 and c0/c2 \
+> 0: writing u = I w, a quadratic \\\nc2 u^2 + c1 u + c0 has both roots with \
+Re u < 0 exactly when its three coefficients have the same sign\"},\n     \
+{{DeltaCoefficient[0][ss]/DeltaCoefficient[1][ss] > 0}, \"the root of \
+Delta(w) = c0 + c1 (I w) is w = I c0/c1: upper half plane iff c0/c1 > \
+0\"}];\n   AppendTo[warns, infoCheck[\"ASSUMPTION\", \"Propagator.validity\", \
 displayString[valid /. ss -> Symbol[\"FRGscalarMSR`Propagator`Private`s\"]] \
 <> \" at every loop momentum q (not checked by the library: exported as \
-causal_poles by ExportJulia)\"]];\
-\>", "Program",ExpressionUUID->"7b0db565-cd15-442e-851a-28a77ae8613a"],
+causal_poles by ExportJulia)\"]];", "Program"],
 
-Cell[TextData[{
- "With u = i",
- StyleBox["\[Omega]",
-  FontFamily->"Noto Sans"],
- ", a root of ",
- StyleBox["\[CapitalDelta]",
-  FontFamily->"Noto Sans"],
- " in the upper half ",
- StyleBox["\[Omega]",
-  FontFamily->"Noto Sans"],
- "-plane is a root u with negative real part. For degree 1, ",
- StyleBox["\[CapitalDelta]",
-  FontFamily->"Noto Sans"],
- " = c0 + c1 u has its root at u = ",
- StyleBox["\[Minus]",
-  FontFamily->"Noto Sans"],
- "c0/c1, so the condition is c0/c1 > 0; for degree 2 it is c1/c2 > 0 and \
-c0/c2 > 0. The conditions are expressions like ",
- StyleBox["DeltaCoefficient[0][s]/DeltaCoefficient[1][s] > 0",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- ", which stay unevaluated as long as their atoms have no values: they are \
-data (",
- StyleBox["If and TrueQ",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- StyleBox[" (Glossary, lesson 00)",
-  FontSlant->Italic,
-  FontColor->GrayLevel[0.4]],
- " explained why such an inequality cannot be decided)."
-}], "Text",ExpressionUUID->"d412d6d7-5999-4fad-acff-bcef0b5a38da"],
+Cell[TextData[{"The constructor checks that the explicit determinant and \
+its atomized form have the same frequency degree. With u = i",
+     StyleBox["\[Omega]", FontFamily -> "Noto Sans"], ", a root of ",
+     StyleBox["\[CapitalDelta]", FontFamily -> "Noto Sans"],
+     " in the upper half ", StyleBox["\[Omega]", FontFamily -> "Noto Sans"],
+     "-plane is a root u with negative real part. For degree 1, ",
+     StyleBox["\[CapitalDelta]", FontFamily -> "Noto Sans"],
+     " = c0 + c1 u has its root at u = ", StyleBox["\[Minus]",
+      FontFamily -> "Noto Sans"], "c0/c1, so the condition is c0/c1 > 0; for \
+degree 2 it is c1/c2 > 0 and c0/c2 > 0. The conditions stay symbolic when \
+their atoms have no values (", StyleBox["If and TrueQ",
+      FontFamily -> "Source Code Pro", FontColor -> RGBColor[0.6, 0.12, 0.1],
+      Background -> GrayLevel[0.92]], StyleBox[" (Glossary, lesson 00)",
+      FontSlant -> Italic, FontColor -> GrayLevel[0.4]], ")."}], "Text"],
 
 Cell["ValidityConditions[propagator][s]", "Input",ExpressionUUID->"f2ec1c62-daf6-400f-b52a-9296c6179cd3"],
 
@@ -909,22 +861,27 @@ assumed."
 
 Cell["6. The stage and its accessors", "Section",ExpressionUUID->"3a461c60-6340-49d4-af9a-01a2aa96de7e"],
 
-Cell[BoxData[
- $CellContext`regionCells[
- "Kernel/Propagator.wl", "stage = stampStage[<", 
-  "\"Stage\" -> \"Propagator\"", 
-  "\"Checks\" -> checks, \"Warnings\" -> warns"]], "Input",ExpressionUUID->\
-"15b92f71-1118-42f0-b446-16ad4b637723"],
+Cell["(* Kernel/Propagator.wl:103-110 *)\n   stage = stampStage[<|\"Stage\" \
+-> \"Propagator\", \"Pipeline\" -> vertices[\"Pipeline\"],\n      \
+\"Upstream\" -> {vertices[\"Fingerprint\"], regulator[\"Fingerprint\"]}, \
+\"Fields\" -> fields, \"Scale\" -> regulator[\"Scale\"],\n      \"Atoms\" -> \
+atoms, \"AtomValues\" -> atomVals,\n      \"M\" -> Function[Evaluate[{ww, \
+ss}], Evaluate[abs]], \"G\" -> Function[Evaluate[{ww, ss}], Evaluate[G]],\n   \
+   \"Delta\" -> Function[Evaluate[{ww, ss}], Evaluate[detB]], \"DeltaDegree\" \
+-> deg,\n      \"DeltaCoefficients\" -> Function[Evaluate[{ss}], \
+Evaluate[cs]],\n      \"ValidityConditions\" -> Function[Evaluate[{ss}], \
+Evaluate[valid]], \"ValidityExplanation\" -> explanation,\n      \"Checks\" \
+-> checks, \"Warnings\" -> warns, \"Timing\" -> AbsoluteTime[] - t0|>];",
+   "Program"],
 
-Cell["\<\
-(* Kernel/Propagator.wl:106-110 *)
-PropagatorMatrix[p_Association, w_, s_] := p[\"G\"][w, s];
-FullMatrix[p_Association, w_, s_] := p[\"M\"][w, s];
-AtomRules[p_Association] := Normal[p[\"AtomValues\"]];
-DeltaRules[p_Association] := {\\[CapitalDelta][w_, s_] :> p[\"Delta\"][w, s], \
-DeltaCoefficient[m_][s_] :> p[\"DeltaCoefficients\"][s][[m + 1]]};
-ValidityConditions[p_Association] := p[\"ValidityConditions\"];\
-\>", "Program",ExpressionUUID->"46b2e8d6-79a9-4416-8b10-cc5f1a50f84f"],
+Cell["(* Kernel/Propagator.wl:115-119 \
+*)\nPropagatorMatrix[p_Association, w_, s_] := p[\"G\"][w, \
+s];\nFullMatrix[p_Association, w_, s_] := p[\"M\"][w, \
+s];\nAtomRules[p_Association] := \
+Normal[p[\"AtomValues\"]];\nDeltaRules[p_Association] := \
+{\\[CapitalDelta][w_, s_] :> p[\"Delta\"][w, s], DeltaCoefficient[m_][s_] :> \
+p[\"DeltaCoefficients\"][s][[m + 1]]};\nValidityConditions[p_Association] := \
+p[\"ValidityConditions\"];", "Program"],
 
 Cell[TextData[{
  StyleBox["DeltaRules",
@@ -1090,84 +1047,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"ba29c00e-65ea-4660-b8d1-86b0c8a28349"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 94, 0, 70, "Title",ExpressionUUID->"cd73f0b8-561a-48f3-b775-518fb62cd1c8"],
-Cell[651, 22, 1612, 61, 70, "Text",ExpressionUUID->"3a840f63-b6b1-49eb-9cb3-47afd33d010b"],
-Cell[2266, 85, 356, 10, 70, "Text",ExpressionUUID->"67cd8431-9f9c-4f6c-a674-a55f585bc76e"],
-Cell[2625, 97, 263, 4, 70, "Input",ExpressionUUID->"4bb478c9-0ed3-495a-ac42-38a4498b7643"],
-Cell[2891, 103, 720, 21, 70, "Text",ExpressionUUID->"2bc12340-f345-41a1-8ee7-77eb2ecee6c1"],
-Cell[3614, 126, 85, 0, 70, "Section",ExpressionUUID->"bd0bce5a-de7f-4547-9952-4c1b78c4e7e2"],
-Cell[3702, 128, 122, 0, 70, "Input",ExpressionUUID->"b75fa93e-2d0d-482c-89ad-91a04e58f30a"],
-Cell[3827, 130, 205, 7, 70, "Text",ExpressionUUID->"208bf87c-efd9-4153-ac3b-c1078fec407b"],
-Cell[4035, 139, 146, 2, 70, "Input",ExpressionUUID->"c90ecbcc-f99b-4a72-b799-50e40439b9fb"],
-Cell[4184, 143, 1059, 41, 70, "Text",ExpressionUUID->"66e24404-2a5c-4477-8a9f-f82e314f7636"],
-Cell[5246, 186, 93, 0, 70, "Input",ExpressionUUID->"93efd44a-0b7c-468d-bdb4-e877bfdff3e7"],
-Cell[5342, 188, 330, 8, 70, "Text",ExpressionUUID->"8612dfd8-5c49-45a9-b0a6-934f8de1816d"],
-Cell[5675, 198, 177, 3, 70, "Input",ExpressionUUID->"76c75ffa-1112-452d-9cec-46f0571e8317"],
-Cell[5855, 203, 2242, 60, 70, "Text",ExpressionUUID->"6780f31c-73ad-42b1-b72d-076ecde86b99"],
-Cell[8100, 265, 111, 0, 70, "Section",ExpressionUUID->"e96f9893-1206-49a8-a8e1-fb2ae2e2aeae"],
-Cell[8214, 267, 2143, 41, 70, "Program",ExpressionUUID->"694862ce-19f0-4ee8-960b-a6bef3fce354"],
-Cell[10360, 310, 665, 19, 70, "Text",ExpressionUUID->"6d03774b-2e8f-4398-90b4-3529ba85e481"],
-Cell[11028, 331, 792, 27, 70, "Text",ExpressionUUID->"1598fc57-1d69-4743-9d7f-e5085aa80efe"],
-Cell[11823, 360, 1831, 56, 70, "Text",ExpressionUUID->"8889b745-b2e8-4ece-b4d8-8310f35f480a"],
-Cell[13657, 418, 293, 7, 70, "Input",ExpressionUUID->"78cf5845-7ffb-4712-935b-769bd1bb2831"],
-Cell[13953, 427, 709, 19, 70, "Text",ExpressionUUID->"fa1d7863-60ee-4c80-9532-73d4d45e7039"],
-Cell[14665, 448, 1503, 47, 70, "Text",ExpressionUUID->"5a9b2a9f-f049-47b3-8ec7-ec4c5fbfeb43"],
-Cell[16171, 497, 116, 0, 70, "Section",ExpressionUUID->"cafcbc61-5eaf-4f1f-b6b4-3d98fe7e28a0"],
-Cell[16290, 499, 1250, 22, 70, "Program",ExpressionUUID->"c556697d-2507-4f2e-abc9-6a1c47a3ca3c"],
-Cell[17543, 523, 1361, 42, 70, "Text",ExpressionUUID->"6146a956-c42c-4ca1-afe9-d14c1b3853a2"],
-Cell[18907, 567, 292, 7, 70, "Input",ExpressionUUID->"0e8d8434-24ac-4841-a6b6-bdbf14607308"],
-Cell[19202, 576, 910, 29, 70, "Text",ExpressionUUID->"cdae90d7-dbf1-4b2a-a117-b09faa55102e"],
-Cell[20115, 607, 103, 0, 70, "Section",ExpressionUUID->"9d4e7bc5-9848-424a-955a-ed726debb481"],
-Cell[20221, 609, 1247, 23, 70, "Program",ExpressionUUID->"6bf6159b-f7b7-4b74-aebc-5a90ede33451"],
-Cell[21471, 634, 243, 4, 70, "Program",ExpressionUUID->"3834ed51-9cc7-474b-9679-c0f169dd11c9"],
-Cell[21717, 640, 1005, 27, 70, "Text",ExpressionUUID->"58d44e33-094c-403f-9568-b5fea146887c"],
-Cell[22725, 669, 2250, 79, 70, "Text",ExpressionUUID->"38579928-921d-4ac5-a659-d988bba25628"],
-Cell[24978, 750, 291, 7, 70, "Input",ExpressionUUID->"a893bc2c-db07-4509-8d44-81bce73ca150"],
-Cell[25272, 759, 1122, 36, 70, "Text",ExpressionUUID->"b9d88176-b81e-4b12-8e8e-869ddbc3e294"],
-Cell[26397, 797, 1047, 27, 70, "Text",ExpressionUUID->"76b3215e-dd6e-4abf-9158-00eb7e46e3d2"],
-Cell[27447, 826, 126, 0, 70, "Section",ExpressionUUID->"86a0cc79-1688-4a89-8714-924d22f79e17"],
-Cell[27576, 828, 1058, 17, 70, "Program",ExpressionUUID->"7b0db565-cd15-442e-851a-28a77ae8613a"],
-Cell[28637, 847, 1155, 32, 70, "Text",ExpressionUUID->"d412d6d7-5999-4fad-acff-bcef0b5a38da"],
-Cell[29795, 881, 105, 0, 70, "Input",ExpressionUUID->"f2ec1c62-daf6-400f-b52a-9296c6179cd3"],
-Cell[29903, 883, 1056, 24, 70, "Text",ExpressionUUID->"0f50cae9-c257-4b5c-93a1-d8485c58b718"],
-Cell[30962, 909, 104, 0, 70, "Section",ExpressionUUID->"3a461c60-6340-49d4-af9a-01a2aa96de7e"],
-Cell[31069, 911, 241, 5, 70, "Input",ExpressionUUID->"15b92f71-1118-42f0-b446-16ad4b637723"],
-Cell[31313, 918, 494, 8, 70, "Program",ExpressionUUID->"46b2e8d6-79a9-4416-8b10-cc5f1a50f84f"],
-Cell[31810, 928, 1170, 32, 70, "Text",ExpressionUUID->"5391e103-bbd5-4322-9f8f-ccd3580b986e"],
-Cell[32983, 962, 83, 0, 70, "Section",ExpressionUUID->"a2f3cd36-693e-479f-a0ae-730e281ec1c2"],
-Cell[33069, 964, 111, 0, 70, "Subsection",ExpressionUUID->"4851a0cd-755f-47d5-9493-ace15c6f8d40"],
-Cell[33183, 966, 461, 17, 70, "Text",ExpressionUUID->"2097df75-3ebc-4735-8305-d9e39e605e51"],
-Cell[CellGroupData[{
-Cell[33669, 987, 88, 0, 70, "Subsubsection",ExpressionUUID->"a2802503-a311-4d31-a991-c50326f636e5"],
-Cell[33760, 989, 273, 5, 70, "Input",ExpressionUUID->"12d63edf-3370-4a3c-b9c0-8d638d76d3d9"]
-}, Closed]],
-Cell[34048, 997, 113, 0, 70, "Subsection",ExpressionUUID->"95a48417-8112-41a9-96a5-bde2016b4206"],
-Cell[34164, 999, 373, 10, 70, "Text",ExpressionUUID->"690e2cbc-85cf-446d-9925-1d283af00743"],
-Cell[CellGroupData[{
-Cell[34562, 1013, 88, 0, 70, "Subsubsection",ExpressionUUID->"d10dee3b-bf46-416c-b866-e0e01ee712d6"],
-Cell[34653, 1015, 751, 25, 70, "Text",ExpressionUUID->"fc1c1409-1832-479c-9dcf-1b196694ee8f"],
-Cell[35407, 1042, 114, 0, 70, "Input",ExpressionUUID->"a9fd75a0-bc2e-49f9-8b58-9017144c2f2d"]
-}, Closed]],
-Cell[35536, 1045, 117, 0, 70, "Subsection",ExpressionUUID->"38a9feda-d664-40fe-8426-4d89c51db659"],
-Cell[35656, 1047, 541, 15, 70, "Text",ExpressionUUID->"c3c87e9e-8b3e-4aec-b9b6-e8318923e621"],
-Cell[CellGroupData[{
-Cell[36222, 1066, 88, 0, 70, "Subsubsection",ExpressionUUID->"29f5707f-a5cb-4fc7-b4cb-f5fca6ed3172"],
-Cell[36313, 1068, 376, 6, 70, "Input",ExpressionUUID->"77f35adf-5d0c-490e-a042-8345fe55260c"],
-Cell[36692, 1076, 387, 8, 70, "Text",ExpressionUUID->"04d6fb74-37ba-4e15-b2d3-f2bee17d308f"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)

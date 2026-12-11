@@ -5,17 +5,6 @@
 
 (* CreatedBy='Wolfram 14.3' *)
 
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     45939,       1278]
-NotebookOptionsPosition[     39647,       1197]
-NotebookOutlinePosition[     39984,       1212]
-CellTagsIndexPosition[     39941,       1209]
-WindowFrame->Normal*)
-
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["Lesson 04 - Regulator", "Title",ExpressionUUID->"52ec2409-9a1d-49a6-a281-7a01788d8cf1"],
@@ -85,60 +74,33 @@ ansatz = lessonUpTo[\"Ansatz\"];\
 
 Cell["1. Using it", "Section",ExpressionUUID->"256e4c16-f281-45e1-a4c9-aab74f0f23fc"],
 
-Cell[TextData[{
- "KPZ: R_{",
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- "h}(q) = ",
- StyleBox["\[Nu]",
-  FontFamily->"Noto Sans"],
- " q",
- StyleBox["\.b2",
-  FontFamily->"Noto Sans"],
- " r_n(y) and R_{",
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- "}(q) = ",
- StyleBox["\[Minus]",
-  FontFamily->"Noto Sans"],
- "2D r_d(y)."
-}], "Text",ExpressionUUID->"c0425445-f6a2-4232-8e1b-4dc04a76b14a"],
+Cell[TextData[{"KPZ: R_{", StyleBox["h\:0304", FontFamily -> "Noto Sans"],
+     "h}(q) = ", StyleBox["\[Nu]", FontFamily -> "Noto Sans"], " q",
+     StyleBox["\262", FontFamily -> "Noto Sans"], " r_n(y) and R_{",
+     StyleBox["h\:0304", FontFamily -> "Noto Sans"], "",
+     StyleBox["h\:0304", FontFamily -> "Noto Sans"], "}(q) = ",
+     StyleBox["\[Minus]", FontFamily -> "Noto Sans"], "2D r_d(y)."}],
+   "Text"],
 
 Cell["\<\
 regulator = DefineRegulator[ansatz, {hbar, h} -> nuk q^2 rn[q^2/k^2], {hbar, \
 hbar} -> -2 Dk rd[q^2/k^2], \"Shapes\" -> {rn, rd}];\
 \>", "Input",ExpressionUUID->"71fb279e-242a-4f24-a591-51b208ff2e66"],
 
-Cell[TextData[{
- "Each entry is a ",
- StyleBox["\[CapitalGamma]2-level",
-  FontWeight->Bold],
- " entry: what is added to ",
- StyleBox["\[CapitalGamma]",
-  FontFamily->"Noto Sans"],
- "2_ab, including the factor 2 of a diagonal pair (",
- StyleBox["docs/MODULES.md",
-  FontFamily->"Source Code Pro",
-  FontColor->RGBColor[0.6, 0.12, 0.1],
-  Background->GrayLevel[0.92]],
- ", convention E10), so that (",
- StyleBox["\[CapitalGamma]",
-  FontFamily->"Noto Sans"],
- "2 + R)_{",
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- StyleBox["h\:0304",
-  FontFamily->"Noto Sans"],
- "} = ",
- StyleBox["\[Minus]",
-  FontFamily->"Noto Sans"],
- "2D(1 + r_d). The accessors give matrices in field order at q",
- StyleBox["\.b2",
-  FontFamily->"Noto Sans"],
- " = s:"
-}], "Text",ExpressionUUID->"b4590ad3-9f30-4d92-9e46-c7e46a7bf92b"],
+Cell[TextData[{"Each entry is a ",
+     StyleBox["\[CapitalGamma]2-level", FontWeight -> Bold],
+     " entry: what is added to ", StyleBox["\[CapitalGamma]",
+      FontFamily -> "Noto Sans"],
+     "2_ab, including the factor 2 of a diagonal pair (",
+     StyleBox["docs/MODULES.md", FontFamily -> "Source Code Pro",
+      FontColor -> RGBColor[0.6, 0.12, 0.1], Background -> GrayLevel[0.92]],
+     ", convention E10), so that (", StyleBox["\[CapitalGamma]",
+      FontFamily -> "Noto Sans"], "2 + R)_{", StyleBox["h\:0304",
+      FontFamily -> "Noto Sans"], "", StyleBox["h\:0304",
+      FontFamily -> "Noto Sans"], "} = ", StyleBox["\[Minus]",
+      FontFamily -> "Noto Sans"],
+     "2D(1 + r_d). The accessors give matrices in field order at q",
+     StyleBox["\262", FontFamily -> "Noto Sans"], " = s:"}], "Text"],
 
 Cell["\<\
 {RegulatorMatrix[regulator, s], DsRAbstractMatrix[regulator]}\
@@ -161,34 +123,29 @@ intermediate expressions stay small."
 
 Cell["2. Arguments: rules and an option", "Section",ExpressionUUID->"92c46812-ee3f-4721-a770-050f2cdf5748"],
 
-Cell["\<\
-(* Kernel/Regulator.wl:30-46 *)
-Options[DefineRegulator] = {\"Shapes\" -> {}};
-
-DefineRegulator[ansatz_, args___] := Block[{$FRGModule = \"Regulator\"},
-  Module[{t0 = AbsoluteTime[], theory, fields, resp, cps, pairs, opts, \
-shapes, qs, ks, kk, entries, checks = {}, warns = {}, allowed, bad,
-    rmat, dsmat, dsAbs, pos, stage, used},
-   validateStage[ansatz, \"Ansatz\"];
-   theory = ansatz[\"Theory\"]; fields = theory[\"Fields\"]; resp = \
-theory[\"ResponseFields\"]; cps = ansatz[\"Couplings\"];
-   pairs = Cases[{args}, ({_, _} -> _) | ({_, _} :> _)];
-   opts = Cases[{args}, (Rule | RuleDelayed)[_String, _]];
-   FRGAssert[\"Regulator.arguments\", Length[pairs] + Length[opts] == \
-Length[{args}] && MatchQ[opts, {(\"Shapes\" -> _) ...}],
-    Complement[{args}, pairs, opts], \"arguments are {a, b} -> R_ab rules and \
-\\\"Shapes\\\" -> {r1, ...}\"];
-   shapes = Lookup[opts, \"Shapes\", {}];
-   FRGAssert[\"Regulator.shapeList\", ListQ[shapes] && shapes =!= {}, shapes, \
+Cell["(* Kernel/Regulator.wl:30-47 *)\nOptions[DefineRegulator] = \
+{\"Shapes\" -> {}};\n\nDefineRegulator[ansatz_, args___] := Block[{$FRGModule \
+= \"Regulator\"},\n  Module[{t0 = AbsoluteTime[], theory, fields, resp, cps, \
+pairs, opts, shapes, qs, ks, kk, entries, checks = {}, warns = {}, allowed, \
+bad,\n    rmat, dsmat, dsAbs, pos, stage, used, occupied},\n   \
+validateStage[ansatz, \"Ansatz\"];\n   theory = ansatz[\"Theory\"]; fields = \
+theory[\"Fields\"]; resp = theory[\"ResponseFields\"]; cps = \
+ansatz[\"Couplings\"];\n   pairs = Cases[{args}, ({_, _} -> _) | ({_, _} :> \
+_)];\n   opts = Cases[{args}, (Rule | RuleDelayed)[_String, _]];\n   \
+FRGAssert[\"Regulator.arguments\", Length[pairs] + Length[opts] == \
+Length[{args}] && MatchQ[opts, {(\"Shapes\" -> _) ...}],\n    \
+Complement[{args}, pairs, opts], \"arguments are {a, b} -> R_ab rules and \
+\\\"Shapes\\\" -> {r1, ...}\"];\n   shapes = Lookup[opts, \"Shapes\", {}];\n  \
+ FRGAssert[\"Regulator.shapeList\", ListQ[shapes] && shapes =!= {}, shapes, \
 \"\\\"Shapes\\\" -> {r1, r2, ...} is required: the shape functions stay \
-abstract\"];
-   assertFreshSymbols[\"Regulator.shapes\", shapes, \"shape functions\"];
-   FRGAssert[\"Regulator.shapesDistinct\", Intersection[shapes, Join[fields, \
-cps, {theory[\"Dimension\"]}]] === {}, Intersection[shapes, Join[fields, cps]],
-    \"a shape function has the name of a field, a coupling or the dimension\"];
-   FRGAssert[\"Regulator.pairs\", pairs =!= {}, {args}, \"give at least one \
-pair {a, b} -> R_ab\"];\
-\>", "Program",ExpressionUUID->"2d1d7bba-0ba0-4fb0-ab0b-c4fcd3e6e1de"],
+abstract\"];\n   assertFreshSymbols[\"Regulator.shapes\", shapes, \"shape \
+functions\"];\n   occupied = Join[fields, cps, {theory[\"Dimension\"]}, \
+Lookup[ansatz, \"Functions\", {}][[All, 1]]];\n   \
+FRGAssert[\"Regulator.shapesDistinct\", DisjointQ[shapes, occupied], \
+Intersection[shapes, occupied],\n    \"a regulator shape must be distinct \
+from the fields, couplings, dimension and ansatz functions\"];\n   \
+FRGAssert[\"Regulator.pairs\", pairs =!= {}, {args}, \"give at least one pair \
+{a, b} -> R_ab\"];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Sequence patterns",
@@ -274,28 +231,22 @@ Cell[TextData[{
 
 Cell["3. Which pairs are allowed", "Section",ExpressionUUID->"1c5846d1-1d5b-4b35-80c2-62da21cb33eb"],
 
-Cell["\<\
-(* Kernel/Regulator.wl:48-57 *)
-   (* pairs: fields of the theory, at least one response field, each \
-unordered pair once *)
-   AppendTo[checks, assertCheck[\"Regulator.pairFields\", AllTrue[pairs[[All, \
-1]], SubsetQ[fields, #] &], Select[pairs[[All, 1]], ! SubsetQ[fields, #] &],
-     \"regulator pairs must be fields of the theory\", \"pairs are fields of \
-the theory\"]];
-   AppendTo[checks, assertCheck[\"Regulator.responsePair\", \
+Cell["(* Kernel/Regulator.wl:49-58 *)\n   (* pairs: fields of the theory, \
+at least one response field, each unordered pair once *)\n   AppendTo[checks, \
+assertCheck[\"Regulator.pairFields\", AllTrue[pairs[[All, 1]], \
+SubsetQ[fields, #] &], Select[pairs[[All, 1]], ! SubsetQ[fields, #] &],\n     \
+\"regulator pairs must be fields of the theory\", \"pairs are fields of the \
+theory\"]];\n   AppendTo[checks, assertCheck[\"Regulator.responsePair\", \
 AllTrue[pairs[[All, 1]], IntersectingQ[#, resp] &], Select[pairs[[All, 1]], ! \
-IntersectingQ[#, resp] &],
-     \"a regulator entry between two physical fields would break causality \
-(Gamma2_{phi phi} = 0): only phibar phi and phibar phibar pairs\",
-     \"only phibar-phi / phibar-phibar pairs\"]];
-   pos[a_] := First[FirstPosition[fields, a]];
-   pairs = (SortBy[#[[1]], pos] -> #[[2]]) & /@ pairs;
-   AppendTo[checks, assertCheck[\"Regulator.pairOnce\", \
-DuplicateFreeQ[pairs[[All, 1]]], pairs[[All, 1]],
-     \"a pair is given twice ({a, b} and {b, a} are the same entry: R is \
-symmetric because it is even in q and w-independent)\", \"each pair given \
-once\"]];\
-\>", "Program",ExpressionUUID->"f880a7ec-4aa0-4acc-9c46-8d19a08b9d90"],
+IntersectingQ[#, resp] &],\n     \"a regulator entry between two physical \
+fields would break causality (Gamma2_{phi phi} = 0): only phibar phi and \
+phibar phibar pairs\",\n     \"only phibar-phi / phibar-phibar pairs\"]];\n   \
+pos[a_] := First[FirstPosition[fields, a]];\n   pairs = (SortBy[#[[1]], pos] \
+-> #[[2]]) & /@ pairs;\n   AppendTo[checks, \
+assertCheck[\"Regulator.pairOnce\", DuplicateFreeQ[pairs[[All, 1]]], \
+pairs[[All, 1]],\n     \"a pair is given twice ({a, b} and {b, a} are the \
+same entry: R is symmetric because it is even in q and w-independent)\", \
+\"each pair given once\"]];", "Program"],
 
 Cell[TextData[{
  StyleBox["SubsetQ[fields, pair]",
@@ -359,27 +310,21 @@ Cell[TextData[{
 
 Cell["4. Your q and your k", "Section",ExpressionUUID->"fc8b9694-573f-4960-964f-8eec1ac2bd9b"],
 
-Cell["\<\
-(* Kernel/Regulator.wl:59-67 *)
-   (* the user writes q (loop momentum) and k (scale): any context, matched \
-by name *)
-   qs = symbolsNamed[pairs[[All, 2]], \"q\"]; ks = symbolsNamed[pairs[[All, \
-2]], \"k\"];
-   FRGAssert[\"Regulator.momentumSymbol\", Length[qs] <= 1 && Length[ks] == \
-1, {qs, ks},
-    \"write the entries with one loop-momentum symbol q and one scale symbol \
-k, shapes as r[q^2/k^2]\"];
-   kk = First[ks];
-   FRGAssert[\"Regulator.scaleFree\", AllTrue[Join[ks, qs], OwnValues[#] === \
-{} && DownValues[#] === {} &], Join[ks, qs], \"k and q must have no \
-values\"];
-   entries = Association[(#[[1]] -> If[qs === {}, #[[2]], toS[#[[2]], \
-First[qs]]]) & /@ pairs];
-   AppendTo[checks, assertCheck[\"Regulator.evenInQ\", FreeQ[Values[entries], \
-Alternatives @@ qs], Select[entries, ! FreeQ[#, Alternatives @@ qs] &],
-     \"R_ab must depend on q through q^2 only (even powers of q)\", \"R \
-depends on q^2 only\"]];\
-\>", "Program",ExpressionUUID->"af9d70a5-f075-405e-9def-62b1752b1ce1"],
+Cell["(* Kernel/Regulator.wl:60-69 \
+*)\n   (* the user writes q (loop momentum) and k (scale): any context, \
+matched by name *)\n   qs = symbolsNamed[pairs[[All, 2]], \"q\"]; ks = \
+symbolsNamed[pairs[[All, 2]], \"k\"];\n   \
+FRGAssert[\"Regulator.momentumSymbol\", Length[qs] <= 1 && Length[ks] == 1, \
+{qs, ks},\n    \"write the entries with one loop-momentum symbol q and one \
+scale symbol k, shapes as r[q^2/k^2]\"];\n   kk = First[ks];\n   \
+FRGAssert[\"Regulator.scaleFree\", AllTrue[Join[ks, qs], OwnValues[#] === {} \
+&& DownValues[#] === {} && UpValues[#] === {} && SubValues[#] === {} &],\n    \
+Join[ks, qs], \"k and q must have no definitions\"];\n   entries = \
+Association[(#[[1]] -> If[qs === {}, #[[2]], toS[#[[2]], First[qs]]]) & /@ \
+pairs];\n   AppendTo[checks, assertCheck[\"Regulator.evenInQ\", \
+FreeQ[Values[entries], Alternatives @@ qs], Select[entries, ! FreeQ[#, \
+Alternatives @@ qs] &],\n     \"R_ab must depend on q through q^2 only (even \
+powers of q)\", \"R depends on q^2 only\"]];", "Program"],
 
 Cell["\<\
 (* Kernel/Regulator.wl:25 *)
@@ -548,36 +493,30 @@ Cell["Context[FRGscalarMSR`Private`sq]", "Input",ExpressionUUID->"0912f9e9-fa9f-
 
 Cell["5. What may appear in an entry", "Section",ExpressionUUID->"1cf5168b-2f3d-4184-901c-905f6394a481"],
 
-Cell["\<\
-(* Kernel/Regulator.wl:69-81 *)
-   allowed = Join[cps, {kk, sq}];
-   bad = Complement[Cases[Values[entries], x_Symbol /; Context[x] =!= \
-\"System`\", {0, Infinity}, Heads -> False], allowed];
-   AppendTo[checks, assertCheck[\"Regulator.knownSymbols\", bad === {}, bad,
-     \"R_ab may contain the couplings of the ansatz, q, k and the declared \
-shapes only (in particular no frequency: R is w-independent)\",
-     \"only couplings, q, k and shapes; w-independent\"]];
-   bad = Complement[Cases[Values[entries], (h_Symbol /; Context[h] =!= \
-\"System`\")[___] :> h, {0, Infinity}], shapes];
-   AppendTo[checks, assertCheck[\"Regulator.onlyDeclaredShapes\", bad === {}, \
-bad, \"every function in R_ab must be a declared shape\", \"the declared \
-shapes are the only free functions\"]];
-   bad = Cases[Values[entries], (r : Alternatives @@ shapes)[x___] /; {x} =!= \
-{sq/kk^2}, {0, Infinity}];
-   AppendTo[checks, assertCheck[\"Regulator.shapeArgument\", bad === {} && \
-FreeQ[Values[entries], Derivative[__][Alternatives @@ shapes]] && \
-FreeQ[Values[entries] /. (Alternatives @@ shapes)[sq/kk^2] -> 1, Alternatives \
-@@ shapes],
-     bad, \"shapes appear only as r[q^2/k^2] (no derivatives, no other \
-argument)\", \"shapes appear as r[q^2/k^2]\"]];
-   used = Select[shapes, ! FreeQ[Values[entries], #] &];
-   If[used =!= shapes, AppendTo[warns, infoCheck[\"WARN\", \
-\"Regulator.unusedShapes\", \"declared but unused: \" <> \
-ToString[Complement[shapes, used]]]]];
-   AppendTo[checks, assertCheck[\"Regulator.nonzero\", \
-AllTrue[Values[entries], # =!= 0 &], Select[entries, # === 0 &], \"drop pairs \
-with R_ab = 0\", \"no zero entry\"]];\
-\>", "Program",ExpressionUUID->"42265bab-0593-4428-bc31-e46a50f0d682"],
+Cell["(* Kernel/Regulator.wl:71-83 *)\n   allowed = Join[cps, {kk, sq}];\n  \
+ bad = Complement[Cases[Values[entries], x_Symbol /; Context[x] =!= \
+\"System`\", {0, Infinity}, Heads -> False], allowed];\n   AppendTo[checks, \
+assertCheck[\"Regulator.knownSymbols\", bad === {}, bad,\n     \"R_ab may \
+contain the couplings of the ansatz, q, k and the declared shapes only (in \
+particular no frequency: R is w-independent)\",\n     \"only couplings, q, k \
+and shapes; w-independent\"]];\n   bad = Complement[Cases[Values[entries], \
+(h_Symbol /; Context[h] =!= \"System`\")[___] :> h, {0, Infinity}], \
+shapes];\n   AppendTo[checks, assertCheck[\"Regulator.onlyDeclaredShapes\", \
+bad === {}, bad, \"every function in R_ab must be a declared shape\", \"the \
+declared shapes are the only free functions\"]];\n   bad = \
+Cases[Values[entries], (r : Alternatives @@ shapes)[x___] /; {x} =!= \
+{sq/kk^2}, {0, Infinity}];\n   AppendTo[checks, \
+assertCheck[\"Regulator.shapeArgument\", bad === {} && FreeQ[Values[entries], \
+Derivative[__][Alternatives @@ shapes]] && FreeQ[Values[entries] /. \
+(Alternatives @@ shapes)[sq/kk^2] -> 1, Alternatives @@ shapes],\n     bad, \
+\"shapes appear only as r[q^2/k^2] (no derivatives, no other argument)\", \
+\"shapes appear as r[q^2/k^2]\"]];\n   used = Select[shapes, ! \
+FreeQ[Values[entries], #] &];\n   If[used =!= shapes, AppendTo[warns, \
+infoCheck[\"WARN\", \"Regulator.unusedShapes\", \"declared but unused: \" <> \
+ToString[Complement[shapes, used]]]]];\n   AppendTo[checks, \
+assertCheck[\"Regulator.nonzero\", AllTrue[Values[entries], # =!= 0 &], \
+Select[entries, # === 0 &], \"drop pairs with R_ab = 0\", \"no zero \
+entry\"]];", "Program"],
 
 Cell[TextData[{
  "Three separate checks: only couplings, ",
@@ -649,26 +588,20 @@ the shapes must appear in one fixed form, r[q",
 
 Cell["6. The scale derivative, two ways", "Section",ExpressionUUID->"03c6298b-de79-4b25-b67c-70b81fb40ae0"],
 
-Cell["\<\
-(* Kernel/Regulator.wl:83-91 *)
-   (* d_s R by the chain rule: k d/dk at fixed q; couplings c(k) -> \
-dsCoupling[c] *)
-   rmat = Table[Lookup[entries, Key[SortBy[{a, b}, pos]], 0], {a, fields}, \
-{b, fields}];
-   dsmat = Map[Expand[Sum[D[#, c] dsCoupling[c], {c, cps}] + kk D[#, kk]] &, \
-rmat, {2}];
-   dsAbs = Table[If[rmat[[i, j]] === 0, 0, dsR @@ SortBy[{fields[[i]], \
-fields[[j]]}, pos]], {i, Length[fields]}, {j, Length[fields]}];
-   (* the same derivative by a second route: couplings as functions c(k), \
-total k d/dk, c'(k) -> dsCoupling[c]/k *)
-   AppendTo[checks, assertCheck[\"Regulator.dsRChainRule\",
-     AllTrue[Flatten[dsmat - Map[(kk D[# /. Thread[cps -> (cf[#][kk] & /@ \
-cps)], kk] /. Derivative[1][cf[c_]][kk] :> dsCoupling[c]/kk /. cf[c_][kk] :> \
-c) &, rmat, {2}]], ExactlyZeroQ],
-     dsmat, \"internal: the two computations of d_s R differ\",
-     \"d_s R = sum_c dR/dc dsCoupling[c] + k dR/dk  (k d/dk r(q^2/k^2) = -2 y \
-r'(y)); checked by a second route\"]];\
-\>", "Program",ExpressionUUID->"86ba9187-40b9-4924-a4b9-786d711178a9"],
+Cell["(* Kernel/Regulator.wl:85-93 *)\n   (* d_s R by the chain rule: k \
+d/dk at fixed q; couplings c(k) -> dsCoupling[c] *)\n   rmat = \
+Table[Lookup[entries, Key[SortBy[{a, b}, pos]], 0], {a, fields}, {b, \
+fields}];\n   dsmat = Map[Expand[Sum[D[#, c] dsCoupling[c], {c, cps}] + kk \
+D[#, kk]] &, rmat, {2}];\n   dsAbs = Table[If[rmat[[i, j]] === 0, 0, dsR @@ \
+SortBy[{fields[[i]], fields[[j]]}, pos]], {i, Length[fields]}, {j, \
+Length[fields]}];\n   (* the same derivative by a second route: couplings as \
+functions c(k), total k d/dk, c'(k) -> dsCoupling[c]/k *)\n   \
+AppendTo[checks, assertCheck[\"Regulator.dsRChainRule\",\n     \
+AllTrue[Flatten[dsmat - Map[(kk D[# /. Thread[cps -> (cf[#][kk] & /@ cps)], \
+kk] /. Derivative[1][cf[c_]][kk] :> dsCoupling[c]/kk /. cf[c_][kk] :> c) &, \
+rmat, {2}]], ExactlyZeroQ],\n     dsmat, \"internal: the two computations of \
+d_s R differ\",\n     \"d_s R = sum_c dR/dc dsCoupling[c] + k dR/dk  (k d/dk \
+r(q^2/k^2) = -2 y r'(y)); checked by a second route\"]];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: D and unknown functions",
@@ -832,21 +765,24 @@ Cell[TextData[{
 
 Cell["7. The stage stores functions", "Section",ExpressionUUID->"e31f1a77-5419-4bf0-976f-55344ea78bb4"],
 
-Cell[BoxData[
- $CellContext`regionCells[
- "Kernel/Regulator.wl", "stage = stampStage[<", "\"Stage\" -> \"Regulator\"", 
-  "\"Checks\" -> checks, \"Warnings\" -> warns"]], "Input",ExpressionUUID->\
-"31b87866-d4e2-4300-a6e1-6673fb2bef4d"],
+Cell["(* Kernel/Regulator.wl:95-99 *)\n   stage = stampStage[<|\"Stage\" -> \
+\"Regulator\", \"Pipeline\" -> ansatz[\"Pipeline\"], \"Upstream\" -> \
+{ansatz[\"Fingerprint\"]},\n      \"Fields\" -> fields, \"Scale\" -> kk, \
+\"LoopMomentum\" -> If[qs === {}, None, First[qs]], \"Shapes\" -> shapes, \
+\"Couplings\" -> cps,\n      \"Entries\" -> entries, \"RMatrix\" -> \
+Function[Evaluate[{sq}], Evaluate[rmat]], \"DsRMatrix\" -> \
+Function[Evaluate[{sq}], Evaluate[dsmat]],\n      \"DsRAbstract\" -> dsAbs, \
+\"DsCouplings\" -> Union[Cases[dsmat, _dsCoupling, Infinity]],\n      \
+\"Checks\" -> checks, \"Warnings\" -> warns, \"Timing\" -> AbsoluteTime[] - \
+t0|>];", "Program"],
 
-Cell["\<\
-(* Kernel/Regulator.wl:102-105 *)
-RegulatorMatrix[r_Association, s_] := r[\"RMatrix\"][s];
-DsRegulatorMatrix[r_Association, s_] := r[\"DsRMatrix\"][s];
-DsRAbstractMatrix[r_Association] := r[\"DsRAbstract\"];
-DsRRules[r_Association, s_] := \
+Cell["(* Kernel/Regulator.wl:104-107 \
+*)\nRegulatorMatrix[r_Association, s_] := \
+r[\"RMatrix\"][s];\nDsRegulatorMatrix[r_Association, s_] := \
+r[\"DsRMatrix\"][s];\nDsRAbstractMatrix[r_Association] := \
+r[\"DsRAbstract\"];\nDsRRules[r_Association, s_] := \
 DeleteDuplicates[DeleteCases[Flatten[MapThread[Rule, {r[\"DsRAbstract\"], \
-r[\"DsRMatrix\"][s]}, 2]], 0 -> _]];\
-\>", "Program",ExpressionUUID->"98853c7d-d2a4-4905-bc9f-b5c635db334b"],
+r[\"DsRMatrix\"][s]}, 2]], 0 -> _]];", "Program"],
 
 Cell[TextData[{
  StyleBox["Mathematica: Function and Evaluate",
@@ -1200,88 +1136,3 @@ FrontEndVersion->"14.3 for Linux x86 (64-bit) (July 8, 2025)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"9b870762-18b4-4809-a4e0-3c03aba93fd9"
 ]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 93, 0, 70, "Title",ExpressionUUID->"52ec2409-9a1d-49a6-a281-7a01788d8cf1"],
-Cell[650, 22, 961, 33, 70, "Text",ExpressionUUID->"c3904a55-bd41-4e4c-8d6c-5a628e0df5a2"],
-Cell[1614, 57, 707, 20, 70, "Text",ExpressionUUID->"aa896325-ef25-4fec-b357-462eb41c3db4"],
-Cell[2324, 79, 233, 4, 70, "Input",ExpressionUUID->"ab214be8-e34b-44ba-9a90-6aa7a014e3fb"],
-Cell[2560, 85, 85, 0, 70, "Section",ExpressionUUID->"256e4c16-f281-45e1-a4c9-aab74f0f23fc"],
-Cell[2648, 87, 451, 19, 70, "Text",ExpressionUUID->"c0425445-f6a2-4232-8e1b-4dc04a76b14a"],
-Cell[3102, 108, 211, 3, 70, "Input",ExpressionUUID->"71fb279e-242a-4f24-a591-51b208ff2e66"],
-Cell[3316, 113, 814, 27, 70, "Text",ExpressionUUID->"b4590ad3-9f30-4d92-9e46-c7e46a7bf92b"],
-Cell[4133, 142, 141, 2, 70, "Input",ExpressionUUID->"a2756f5d-08d7-4a35-88ec-ad9d9bf47a2e"],
-Cell[4277, 146, 94, 0, 70, "Input",ExpressionUUID->"d7308023-59d2-41c1-86e7-122bdb03879d"],
-Cell[4374, 148, 491, 11, 70, "Text",ExpressionUUID->"82111360-091d-4c38-8d13-fc0dd0ee7a5f"],
-Cell[4868, 161, 107, 0, 70, "Section",ExpressionUUID->"92c46812-ee3f-4721-a770-050f2cdf5748"],
-Cell[4978, 163, 1564, 27, 70, "Program",ExpressionUUID->"2d1d7bba-0ba0-4fb0-ab0b-c4fcd3e6e1de"],
-Cell[6545, 192, 2138, 64, 70, "Text",ExpressionUUID->"be2c95c1-c8dd-4b49-8358-abbed117217a"],
-Cell[8686, 258, 511, 14, 70, "Text",ExpressionUUID->"29963615-9fc5-4586-a952-e54d702647a4"],
-Cell[9200, 274, 100, 0, 70, "Section",ExpressionUUID->"1c5846d1-1d5b-4b35-80c2-62da21cb33eb"],
-Cell[9303, 276, 1193, 21, 70, "Program",ExpressionUUID->"f880a7ec-4aa0-4acc-9c46-8d19a08b9d90"],
-Cell[10499, 299, 781, 23, 70, "Text",ExpressionUUID->"8efd3ca9-da61-44c3-953c-36b71813b8ce"],
-Cell[11283, 324, 169, 3, 70, "Input",ExpressionUUID->"38473c32-3553-49e5-9a4f-016566291c55"],
-Cell[11455, 329, 942, 28, 70, "Text",ExpressionUUID->"4f786916-1afa-4534-b721-f34c1bf651ba"],
-Cell[12400, 359, 94, 0, 70, "Section",ExpressionUUID->"fc8b9694-573f-4960-964f-8eec1ac2bd9b"],
-Cell[12497, 361, 1019, 20, 70, "Program",ExpressionUUID->"af9d70a5-f075-405e-9def-62b1752b1ce1"],
-Cell[13519, 383, 222, 4, 70, "Program",ExpressionUUID->"f07fbb9a-0891-4e2a-9a27-b8b9abf139d4"],
-Cell[13744, 389, 241, 4, 70, "Program",ExpressionUUID->"8279d561-e5f2-4f2b-8a2c-6928e4ade049"],
-Cell[13988, 395, 1610, 50, 70, "Text",ExpressionUUID->"6a21df7f-8466-4085-8cd6-e7e81400fd4a"],
-Cell[15601, 447, 2105, 70, 70, "Text",ExpressionUUID->"41199a76-c177-4430-ab74-d2cb589bebc8"],
-Cell[17709, 519, 168, 3, 70, "Input",ExpressionUUID->"b3961e28-a2e5-4b6a-afe3-b228fbdace5b"],
-Cell[17880, 524, 761, 20, 70, "Text",ExpressionUUID->"87093be6-9f07-41a0-9bde-374d2b6b8dd7"],
-Cell[18644, 546, 104, 0, 70, "Input",ExpressionUUID->"0912f9e9-fa9f-4fb0-8a5b-f86c441aba53"],
-Cell[18751, 548, 104, 0, 70, "Section",ExpressionUUID->"1cf5168b-2f3d-4184-901c-905f6394a481"],
-Cell[18858, 550, 1724, 29, 70, "Program",ExpressionUUID->"42265bab-0593-4428-bc31-e46a50f0d682"],
-Cell[20585, 581, 841, 25, 70, "Text",ExpressionUUID->"b92848ab-a537-40ee-8b52-624c0f310c8a"],
-Cell[21429, 608, 174, 3, 70, "Input",ExpressionUUID->"99a0cc9e-85ce-4cda-8ff1-fd8efe4fe9b5"],
-Cell[21606, 613, 1265, 34, 70, "Text",ExpressionUUID->"ff15a16c-93a3-4cfc-82f8-f2c856df8567"],
-Cell[22874, 649, 107, 0, 70, "Section",ExpressionUUID->"03c6298b-de79-4b25-b67c-70b81fb40ae0"],
-Cell[22984, 651, 1069, 19, 70, "Program",ExpressionUUID->"86ba9187-40b9-4924-a4b9-786d711178a9"],
-Cell[24056, 672, 2102, 74, 70, "Text",ExpressionUUID->"5a0c5a58-26b8-496a-9daa-f35e2c9148aa"],
-Cell[26161, 748, 206, 4, 70, "Input",ExpressionUUID->"8cd8f71a-3824-4587-9deb-6f9436d37ff7"],
-Cell[26370, 754, 989, 30, 70, "Text",ExpressionUUID->"3349450a-a3e8-45ba-b53e-3788bfe7ebf5"],
-Cell[27362, 786, 1357, 44, 70, "Text",ExpressionUUID->"7b9587fb-1c7a-4817-bdc7-ed45b56caac7"],
-Cell[28722, 832, 103, 0, 70, "Section",ExpressionUUID->"e31f1a77-5419-4bf0-976f-55344ea78bb4"],
-Cell[28828, 834, 236, 4, 70, "Input",ExpressionUUID->"31b87866-d4e2-4300-a6e1-6673fb2bef4d"],
-Cell[29067, 840, 435, 8, 70, "Program",ExpressionUUID->"98853c7d-d2a4-4905-bc9f-b5c635db334b"],
-Cell[29505, 850, 2729, 88, 70, "Text",ExpressionUUID->"3d9530b2-d815-49bf-ac1e-5a1c30c9a7d5"],
-Cell[32237, 940, 299, 7, 70, "Input",ExpressionUUID->"964990ce-0054-4820-8124-f477e5ac12ab"],
-Cell[32539, 949, 933, 27, 70, "Text",ExpressionUUID->"540bc215-8ba0-4ddb-87eb-ad2b7a1e53c0"],
-Cell[33475, 978, 1100, 32, 70, "Text",ExpressionUUID->"e9f29343-2092-4a67-9c7e-ae1681fc4b6a"],
-Cell[34578, 1012, 83, 0, 70, "Section",ExpressionUUID->"caa1e900-b14f-440b-a430-60db4fafca0b"],
-Cell[34664, 1014, 109, 0, 70, "Subsection",ExpressionUUID->"32a60a36-008a-4e00-8a9b-e9ff050d0509"],
-Cell[34776, 1016, 598, 25, 70, "Text",ExpressionUUID->"a5df22f5-8079-43d1-8fb4-3489f5493ea3"],
-Cell[CellGroupData[{
-Cell[35399, 1045, 88, 0, 70, "Subsubsection",ExpressionUUID->"9008b5b2-c7c1-4c1e-9d67-68b006384d01"],
-Cell[35490, 1047, 1109, 52, 70, "Text",ExpressionUUID->"4a56fab0-02f9-4f8b-9b9e-e19d23ac84f9"],
-Cell[36602, 1101, 94, 0, 70, "Input",ExpressionUUID->"db6a9130-a2d2-45e1-95ee-bc6101e59691"]
-}, Closed]],
-Cell[36711, 1104, 102, 0, 70, "Subsection",ExpressionUUID->"ada3e8da-b2d5-421a-8790-2eba41609d98"],
-Cell[36816, 1106, 485, 15, 70, "Text",ExpressionUUID->"9893e5d7-d386-4b8f-90d6-defe6030363f"],
-Cell[CellGroupData[{
-Cell[37326, 1125, 88, 0, 70, "Subsubsection",ExpressionUUID->"ec5df1f9-a637-4baa-a6f0-953abfd056a2"],
-Cell[37417, 1127, 164, 3, 70, "Input",ExpressionUUID->"63c3c6e2-b960-47cf-ac06-daf80c44726a"],
-Cell[37584, 1132, 340, 8, 70, "Text",ExpressionUUID->"cf0e4eb3-0fc9-4f44-bb50-90ca8252cd12"]
-}, Closed]],
-Cell[37939, 1143, 106, 0, 70, "Subsection",ExpressionUUID->"c6fe0416-fd0d-4d07-b78e-8891de78b9bc"],
-Cell[38048, 1145, 420, 12, 70, "Text",ExpressionUUID->"e26dd7b6-08ed-44e5-9c6d-b1ba6e83687f"],
-Cell[CellGroupData[{
-Cell[38493, 1161, 88, 0, 70, "Subsubsection",ExpressionUUID->"08d95882-77a1-4ef2-8c5f-76affae52097"],
-Cell[38584, 1163, 172, 3, 70, "Input",ExpressionUUID->"95ca9ac6-93d7-4edc-bf95-f1fea40ac800"],
-Cell[38759, 1168, 872, 26, 70, "Text",ExpressionUUID->"a2f230f7-8c9a-47d0-9c19-6ff80084d7eb"]
-}, Closed]]
-}
-]
-*)
-
-(* End of internal cache information *)
